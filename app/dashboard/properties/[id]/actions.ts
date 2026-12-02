@@ -4,15 +4,13 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { getSession } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
-import { invalidatePublicListings } from "@/lib/public-cache"
-import { del } from "@vercel/blob"
+import * as propertyService from "@/lib/services/properties"
 import { setOnboardingFlag } from "@/lib/onboarding-server"
 import { trackEvent } from "@/lib/analytics"
 import { generateShareMessage as generateShareMessageWithAI } from "@/lib/share-message"
 import { SHARE_INFO_IDS, SHARE_MESSAGE_KINDS } from "@/lib/share-message-options"
-import { propertyLimit, pinnedLimit, hasProAccess, aiMessageLimit } from "@/lib/plans"
+import { hasProAccess, aiMessageLimit } from "@/lib/plans"
 import { reportError } from "@/lib/report-error"
-import { notifyIfReachedFreeLimit } from "@/lib/lifecycle"
 
 export async function togglePublished(
   propertyId: string,
@@ -21,34 +19,7 @@ export async function togglePublished(
   const session = await getSession()
   if (!session) return { success: false, error: "Sesión expirada. Vuelve a iniciar sesión." }
 
-  const proAccess = hasProAccess(session.user)
-  let activeCountAfter = 0
-  if (published) {
-    const limit = propertyLimit(proAccess)
-    const activeCount = await prisma.property.count({
-      where: { userId: session.user.id, published: true, id: { not: propertyId } },
-    })
-    activeCountAfter = activeCount + 1
-    if (activeCount >= limit) {
-      return {
-        success: false,
-        error: proAccess
-          ? `Has alcanzado el máximo de ${limit} propiedades activas de tu plan Pro. Contáctanos para un plan personalizado.`
-          : `Has alcanzado el límite de ${limit} propiedades activas del plan gratuito. Actualiza a Pro para activar más.`,
-      }
-    }
-  }
-
-  await prisma.property.update({
-    where: { id: propertyId, userId: session.user.id },
-    data: { published },
-  })
-
-  invalidatePublicListings()
-
-  if (published) await notifyIfReachedFreeLimit(session.user.id, activeCountAfter, proAccess)
-
-  return { success: true }
+  return propertyService.setPublished(session.user, propertyId, published)
 }
 
 export async function togglePinned(
@@ -57,35 +28,10 @@ export async function togglePinned(
   const session = await getSession()
   if (!session) return { success: false, error: "Sesión expirada. Vuelve a iniciar sesión." }
 
-  const property = await prisma.property.findUnique({
-    where: { id: propertyId, userId: session.user.id },
-    select: { pinnedAt: true },
-  })
-  if (!property) return { success: false, error: "Propiedad no encontrada" }
+  const result = await propertyService.togglePinned(session.user, propertyId)
+  if (!result.success) return result
 
-  const willPin = property.pinnedAt == null
-
-  if (willPin) {
-    const limit = pinnedLimit()
-    const pinnedCount = await prisma.property.count({
-      where: { userId: session.user.id, pinnedAt: { not: null }, id: { not: propertyId } },
-    })
-    if (pinnedCount >= limit) {
-      return {
-        success: false,
-        error: `Ya tienes ${limit} propiedades fijadas. Desfija una para fijar esta.`,
-      }
-    }
-  }
-
-  await prisma.property.update({
-    where: { id: propertyId, userId: session.user.id },
-    data: { pinnedAt: willPin ? new Date() : null },
-  })
-
-  invalidatePublicListings()
   revalidatePath(`/dashboard/properties/${propertyId}`)
-
   return { success: true }
 }
 
@@ -93,11 +39,7 @@ export async function toggleShowContact(propertyId: string, showContact: boolean
   const session = await getSession()
   if (!session) throw new Error("No autenticado")
 
-  await prisma.property.update({
-    where: { id: propertyId, userId: session.user.id },
-    data: { showContact },
-  })
-  invalidatePublicListings()
+  await propertyService.setShowContact(session.user, propertyId, showContact)
 }
 
 export async function incrementShares(propertyId: string) {
@@ -191,23 +133,12 @@ export async function deleteProperty(propertyId: string) {
   const session = await getSession()
   if (!session) throw new Error("No autenticado")
 
-  const property = await prisma.property.findUnique({
-    where: { id: propertyId, userId: session.user.id },
-    select: { images: true },
-  })
-  if (!property) throw new Error("Propiedad no encontrada")
-
+  let result: Awaited<ReturnType<typeof propertyService.deleteProperty>>
   try {
-    if (property.images.length > 0) {
-      await del(property.images)
-    }
-
-    await prisma.property.delete({
-      where: { id: propertyId, userId: session.user.id },
-    })
-    invalidatePublicListings()
+    result = await propertyService.deleteProperty(session.user, propertyId)
   } catch (err) {
     console.error("deleteProperty failed:", err)
     throw err
   }
+  if (!result.success) throw new Error(result.error)
 }
