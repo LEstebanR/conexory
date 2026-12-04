@@ -23,6 +23,27 @@ function estimateReadingTime(content: string): number {
   return Math.max(1, Math.ceil(words / 200))
 }
 
+function calendarDay(value: unknown): string | undefined {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    const year = value.getUTCFullYear()
+    const month = String(value.getUTCMonth() + 1).padStart(2, "0")
+    const day = String(value.getUTCDate()).padStart(2, "0")
+    return `${year}-${month}-${day}`
+  }
+  if (typeof value === "string") {
+    const day = value.trim().slice(0, 10)
+    return day || undefined
+  }
+  return undefined
+}
+
+// Date-only on purpose. `new Date("2026-12-04")` is UTC midnight, which in
+// Colombia is still the previous evening, so a sitemap lastmod built from a
+// Date would show the day before the post was actually updated.
+export function postLastModified(post: { date: string; dateModified?: string }): string {
+  return post.dateModified || post.date
+}
+
 export function getAllPosts(): PostMeta[] {
   if (!fs.existsSync(BLOG_DIR)) return []
 
@@ -36,8 +57,8 @@ export function getAllPosts(): PostMeta[] {
       return {
         slug,
         title: data.title ?? slug,
-        date: data.date ?? "",
-        dateModified: data.dateModified,
+        date: calendarDay(data.date) ?? "",
+        dateModified: calendarDay(data.dateModified),
         description: data.description ?? "",
         tags: data.tags ?? [],
         readingTime: estimateReadingTime(content),
@@ -76,8 +97,8 @@ export function getPost(slug: string): Post | null {
   return {
     slug,
     title: data.title ?? slug,
-    date: data.date ?? "",
-    dateModified: data.dateModified,
+    date: calendarDay(data.date) ?? "",
+    dateModified: calendarDay(data.dateModified),
     description: data.description ?? "",
     tags: data.tags ?? [],
     readingTime: estimateReadingTime(content),

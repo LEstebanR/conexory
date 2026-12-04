@@ -1,7 +1,8 @@
 ---
-title: "Fincaraíz, Metrocuadrado y los portales gratuitos: cómo usarlos junto a tu propio link"
+title: "Fincaraíz y portales gratis, junto a tu propio link"
 date: "2026-08-01"
-description: "Los portales inmobiliarios gratuitos y tu propio link no compiten entre sí. Aprende a usarlos juntos para conseguir más visibilidad sin perder el control de la conversación con tus clientes."
+dateModified: "2026-12-04"
+description: "Fincaraíz y Metrocuadrado dan el alcance. Tu link guarda la conversación. Cómo usar los dos sin soltar al cliente."
 tags: ["portales inmobiliarios", "Fincaraíz", "Metrocuadrado", "estrategia"]
 ---
 

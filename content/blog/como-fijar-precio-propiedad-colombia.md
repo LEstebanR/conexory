@@ -1,7 +1,8 @@
 ---
-title: "Cómo fijar el precio de una propiedad en Colombia: lo que ningún portal te dice"
+title: "Fijar el precio de una propiedad en Colombia y cerrar antes"
 date: "2026-07-17"
-description: "Guía práctica para asesores inmobiliarios: cómo analizar el mercado, qué factores afectan el precio y cuándo y cómo ajustarlo para vender o arrendar más rápido."
+dateModified: "2026-12-04"
+description: "Un precio alto deja el inmueble meses sin moverse. Uno bajo le quita plata al propietario. Cómo acertar y cuándo ajustarlo."
 tags: ["precio", "valoración inmobiliaria", "Colombia", "asesor inmobiliario", "ventas"]
 ---
 

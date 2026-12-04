@@ -1,17 +1,9 @@
 import type { MetadataRoute } from "next"
+import { buildRobots } from "@/lib/indexing"
 import { getAppUrl } from "@/lib/urls"
 
 const BASE_URL = getAppUrl()
 
 export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: ["/dashboard", "/admin", "/api/"],
-      },
-    ],
-    sitemap: `${BASE_URL}/sitemap.xml`,
-  }
+  return buildRobots(process.env.VERCEL_ENV, `${BASE_URL}/sitemap.xml`)
 }

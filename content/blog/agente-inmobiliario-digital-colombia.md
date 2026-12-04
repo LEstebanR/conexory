@@ -1,8 +1,8 @@
 ---
-title: "El asesor inmobiliario digital en Colombia: cómo adaptarse en 2026"
+title: "Asesor inmobiliario digital en Colombia: cómo adaptarse"
 date: "2026-05-30"
-dateModified: "2026-08-01"
-description: "El mercado inmobiliario colombiano cambió. Los asesors que cierran más negocios hoy combinan relaciones personales con herramientas digitales. Aquí te contamos cómo hacerlo."
+dateModified: "2026-12-04"
+description: "El cliente ya comparó en el celular. Quien cierra en Colombia une el trato personal con un link profesional. Cómo dar ese paso."
 tags: ["asesor inmobiliario", "Colombia", "digital", "tendencias"]
 ---
 

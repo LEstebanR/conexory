@@ -19,10 +19,12 @@ const bricolage = Bricolage_Grotesque({
 
 const APP_URL = getAppUrl()
 
+const HOME_TITLE = "Conexory — Comparte tus propiedades por WhatsApp en segundos"
+
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   title: {
-    default: "Conexory — Comparte tus propiedades por WhatsApp en segundos",
+    default: HOME_TITLE,
     template: "%s — Conexory",
   },
   description:
@@ -41,7 +43,7 @@ export const metadata: Metadata = {
   creator: "Conexory",
   publisher: "Conexory",
   openGraph: {
-    title: "Conexory — Crea. Comparte. Vende.",
+    title: { absolute: HOME_TITLE },
     description:
       "Crea la ficha de tu propiedad en 60 segundos y compártela por WhatsApp. Diseñado para asesores inmobiliarios colombianos.",
     url: APP_URL,
@@ -51,7 +53,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Conexory — Comparte propiedades por WhatsApp",
+    title: { absolute: HOME_TITLE },
     description:
       "Crea la ficha de tu propiedad en 60 segundos y compártela por WhatsApp. Diseñado para agentes colombianos.",
   },

@@ -1,7 +1,8 @@
 ---
-title: "Cómo hacer seguimiento a un cliente potencial sin ser invasivo"
+title: "Seguimiento a un cliente potencial sin ser invasivo"
 date: "2026-08-01"
-description: "El miedo a molestar hace que muchos agentes abandonen leads que sí estaban interesados. Aprende cuándo y cómo hacer seguimiento de forma que se sienta útil, no insistente."
+dateModified: "2026-12-04"
+description: "El silencio no siempre es un no. Cuándo escribir y qué decir para hacer seguimiento sin que el cliente te bloquee."
 tags: ["seguimiento", "clientes", "ventas", "whatsapp"]
 ---
 
