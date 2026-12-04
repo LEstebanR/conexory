@@ -1,5 +1,5 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react"
-import { X, Loader2, AlertCircle } from "lucide-react"
+import { X, Loader2, AlertCircle, RotateCw } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export type ImageItem = {
@@ -13,6 +13,7 @@ export type ImageItem = {
 export type PhotoGridProps = {
   items: ImageItem[]
   onRemove: (id: string) => void
+  onRetry?: (id: string) => void
   addButton: ReactNode
 }
 
@@ -22,6 +23,7 @@ export function PhotoTile({
   item,
   index,
   onRemove,
+  onRetry,
   ref,
   style,
   className,
@@ -30,6 +32,7 @@ export function PhotoTile({
   item: ImageItem
   index: number
   onRemove: (id: string) => void
+  onRetry?: (id: string) => void
   ref?: Ref<HTMLDivElement>
   style?: CSSProperties
   className?: string
@@ -57,6 +60,16 @@ export function PhotoTile({
         <div className="absolute inset-0 bg-danger-500/50 flex flex-col items-center justify-center gap-1 pointer-events-none">
           <AlertCircle className="w-5 h-5 text-white" />
           <span className="text-[10px] text-white font-bold">Error</span>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={() => onRetry(item.id)}
+              className="pointer-events-auto relative z-10 mt-0.5 inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 text-[10px] font-bold text-ink"
+            >
+              <RotateCw className="w-3 h-3" strokeWidth={2.5} />
+              Reintentar
+            </button>
+          )}
         </div>
       )}
 
@@ -78,11 +91,11 @@ export function PhotoTile({
   )
 }
 
-export function PhotoGrid({ items, onRemove, addButton }: PhotoGridProps) {
+export function PhotoGrid({ items, onRemove, onRetry, addButton }: PhotoGridProps) {
   return (
     <div className={PHOTO_GRID_CLASS}>
       {items.map((item, index) => (
-        <PhotoTile key={item.id} item={item} index={index} onRemove={onRemove} />
+        <PhotoTile key={item.id} item={item} index={index} onRemove={onRemove} onRetry={onRetry} />
       ))}
       {addButton}
     </div>
