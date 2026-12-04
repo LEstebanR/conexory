@@ -1,13 +1,16 @@
 ---
-title: "Qué debe tener una ficha de propiedad perfecta: guía paso a paso"
+title: "Ficha de propiedad perfecta: más consultas en WhatsApp"
 date: "2026-07-17"
-description: "Todo lo que debe incluir una ficha de propiedad para generar consultas: datos esenciales, título, descripción, fotos y el link que realmente funciona en WhatsApp."
+dateModified: "2026-12-04"
+description: "Precio, fotos con luz y un link con vista previa. Si falta uno, la ficha se queda sin consultas en WhatsApp."
 tags: ["ficha de propiedad", "inmobiliaria", "consejos", "ventas"]
 ---
 
-La diferencia entre una propiedad que recibe consultas todos los días y una que lleva semanas sin una sola llamada no siempre es el precio. Muchas veces es cómo está presentada. Una ficha bien armada hace el trabajo de ventas antes de que el cliente te contacte: responde las preguntas más frecuentes, genera confianza y despierta el deseo de conocer el inmueble en persona.
+Una ficha de propiedad perfecta le responde al cliente antes de que escriba: tipo de inmueble, precio, área, barrio, habitaciones, baños y parqueaderos, un título con lo que la hace distinta, una descripción concreta, fotos con luz natural y un link con vista previa en WhatsApp.
 
-Esta guía cubre cada elemento que debe tener una ficha para funcionar de verdad: no solo para verse bien, sino para convertir interés en consultas concretas.
+La diferencia entre una propiedad que recibe consultas y una que lleva semanas en silencio no siempre es el precio. Muchas veces es cómo está presentada. Una ficha bien armada hace el trabajo de ventas antes de que el cliente te contacte: responde las preguntas más frecuentes, genera confianza y despierta el deseo de conocer el inmueble en persona.
+
+Esta guía recorre cada uno de esos elementos para que la ficha no solo se vea bien, sino que convierta ese interés en una consulta.
 
 ## 1. Los datos que no pueden faltar
 
@@ -23,7 +26,7 @@ Si falta alguno de estos datos, el cliente asume que hay algo que esconder, o si
 
 ## 2. Cómo escribir un título que llama la atención
 
-El título es lo único que el cliente lee antes de decidir si abre la ficha o sigue scrolleando. Tiene que ser específico y debe comunicar valor de inmediato.
+El título es lo único que el cliente lee antes de decidir si abre la ficha o sigue de largo. Tiene que ser específico y debe comunicar valor de inmediato.
 
 Una fórmula que funciona bien: **[tipo de inmueble] + [diferencial principal] + [ubicación]**.
 
@@ -55,7 +58,7 @@ La descripción no es una lista de características: eso ya lo hacen los campos 
 
 Las fotos son el elemento que más influye en si el cliente decide seguir leyendo o cerrar la ficha. Una propiedad con fotos de calidad puede justificar el 100% del precio; una con fotos oscuras o mal encuadradas parece valer menos de lo que vale.
 
-**Foto de portada:** la más importante. Debe mostrar la fachada (si es casa) o el espacio más atractivo del inmueble: generalmente la sala, el living o la terraza. Luz natural, sin desorden visible.
+**Foto de portada:** la más importante. Debe mostrar la fachada (si es casa) o el espacio más atractivo del inmueble: generalmente la sala, el comedor o la terraza. Luz natural, sin desorden visible.
 
 **Recorrido lógico:** después de la portada, sigue el orden en que un visitante recorrería la propiedad. Sala, comedor, cocina, habitaciones, baños, áreas comunes. El cliente debe poder "caminar" por el inmueble mirando las fotos.
 

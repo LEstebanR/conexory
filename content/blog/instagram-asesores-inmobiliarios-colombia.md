@@ -1,7 +1,8 @@
 ---
-title: "Instagram para asesores inmobiliarios en Colombia: cómo conseguir clientes sin pagar pauta"
+title: "Instagram para asesores inmobiliarios sin pagar pauta"
 date: "2026-07-17"
-description: "Estrategia práctica para usar Instagram como canal de captación de clientes inmobiliarios en Colombia: qué publicar, cómo armar el perfil y cómo convertir seguidores en consultas reales."
+dateModified: "2026-12-04"
+description: "Instagram no es una vitrina de apartamentos: es la tuya. Qué publicar para pasar del seguidor a la consulta, sin pagar pauta."
 tags: ["instagram", "redes sociales", "marketing inmobiliario", "Colombia", "clientes"]
 ---
 

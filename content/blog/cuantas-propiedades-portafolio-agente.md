@@ -1,8 +1,8 @@
 ---
-title: "¿Cuántas propiedades debería tener en portafolio un agente activo?"
+title: "¿Cuántas propiedades tener en portafolio para vender más?"
 date: "2026-06-01"
-dateModified: "2026-08-01"
-description: "Más propiedades no siempre significa más ventas. Descubre cuál es el número óptimo de inmuebles para gestionar bien tu portafolio y cerrar más negocios."
+dateModified: "2026-12-04"
+description: "Más propiedades no son más ventas. Cuántas puedes atender bien y cuáles te están quitando cierres del portafolio."
 tags: ["portafolio", "gestión", "productividad", "asesor inmobiliario"]
 ---
 

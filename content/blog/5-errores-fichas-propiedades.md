@@ -1,8 +1,8 @@
 ---
-title: "5 errores que arruinan tus fichas de propiedades (y cómo evitarlos)"
+title: "5 errores en fichas de propiedades que frenan consultas"
 date: "2026-05-25"
-dateModified: "2026-08-01"
-description: "Estas equivocaciones hacen que los clientes ignoren tus propiedades. Aprende a identificarlas y corregirlas para generar más interés y consultas."
+dateModified: "2026-12-04"
+description: "Sin precio, con fotos oscuras o en PDF: el cliente pasa de largo. Los 5 errores y cómo corregir cada uno hoy."
 tags: ["fichas", "propiedades", "fotografía", "consejos"]
 ---
 

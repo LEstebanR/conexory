@@ -1,7 +1,8 @@
 ---
-title: "Cómo conseguir clientes como asesor inmobiliario en Colombia: guía completa"
+title: "Conseguir clientes inmobiliarios en Colombia: 5 canales"
 date: "2026-07-10"
-description: "La mayoría de los asesores inmobiliarios depende solo del voz a voz. En 2026 eso no es suficiente. Aquí tienes los cinco canales que realmente funcionan para conseguir clientes en Colombia."
+dateModified: "2026-12-04"
+description: "El voz a voz se agota. Cinco canales para conseguir clientes en Colombia esta semana, sin presupuesto de pauta."
 tags: ["clientes", "ventas", "asesor inmobiliario", "Colombia", "estrategia"]
 ---
 
