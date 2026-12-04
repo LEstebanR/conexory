@@ -21,7 +21,10 @@ const mockRenderFlyerJpeg = mock((input: RenderInput) => {
   void input
   return Promise.resolve(Buffer.from("fake-jpeg-bytes"))
 })
-const mockImageBufferAsDataUrl = mock(() => Promise.resolve<string | null>("data:image/jpeg;base64,AAAA"))
+const mockImageBufferAsDataUrl = mock((...args: [Buffer, number, number?]) => {
+  void args
+  return Promise.resolve<string | null>("data:image/jpeg;base64,AAAA")
+})
 // mock.module() is process-wide: keep every export another route imports.
 mock.module("@/lib/flyer", () => ({
   renderFlyerJpeg: mockRenderFlyerJpeg,
@@ -79,6 +82,7 @@ describe("POST /api/flyer-generator", () => {
     expect(input.watermark).toBe(true)
     expect(input.publicPath).toBeNull()
     expect(input.photos).toHaveLength(1)
+    expect(mockImageBufferAsDataUrl.mock.calls[0]).toEqual([expect.any(Buffer), 1400, 40_000_000])
     expect(input.property.price).toBe(650000000)
     expect(Buffer.from(await res.arrayBuffer()).toString()).toBe("fake-jpeg-bytes")
   })

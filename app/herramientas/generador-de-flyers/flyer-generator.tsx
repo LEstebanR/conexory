@@ -77,7 +77,11 @@ export default function FlyerGenerator() {
   const resultRef = useRef<HTMLDivElement>(null)
   const photoLimit = flyerPhotoLimit(template)
 
-  useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p.url)), [photos])
+  const photosRef = useRef(photos)
+  useEffect(() => {
+    photosRef.current = photos
+  }, [photos])
+  useEffect(() => () => photosRef.current.forEach((p) => URL.revokeObjectURL(p.url)), [])
   useEffect(() => () => { if (result) URL.revokeObjectURL(result.url) }, [result])
 
   function addPhotos(files: FileList | null) {
@@ -91,12 +95,15 @@ export default function FlyerGenerator() {
   }
 
   function removePhoto(id: string) {
-    setPhotos((prev) => prev.filter((p) => p.id !== id))
+    photos.filter((p) => p.id === id).forEach((p) => URL.revokeObjectURL(p.url))
+    setPhotos(photos.filter((p) => p.id !== id))
   }
 
   function selectTemplate(next: PublicFlyerTemplate) {
     setTemplate(next)
-    setPhotos((prev) => prev.slice(0, flyerPhotoLimit(next)))
+    const limit = flyerPhotoLimit(next)
+    photos.slice(limit).forEach((p) => URL.revokeObjectURL(p.url))
+    setPhotos(photos.slice(0, limit))
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

@@ -202,9 +202,13 @@ export function truncate(text: string, max: number): string {
   return atWord.trimEnd().replace(/[.,;:]$/, "") + "…"
 }
 
-export async function imageBufferAsDataUrl(buf: Buffer, maxSide: number): Promise<string | null> {
+export async function imageBufferAsDataUrl(
+  buf: Buffer,
+  maxSide: number,
+  limitInputPixels?: number
+): Promise<string | null> {
   try {
-    const jpeg = await sharp(buf)
+    const jpeg = await sharp(buf, limitInputPixels ? { limitInputPixels } : undefined)
       .rotate()
       .resize({ width: maxSide, height: maxSide, fit: "inside", withoutEnlargement: true })
       .jpeg({ quality: 86 })
@@ -689,7 +693,6 @@ export function footerBar(d: FlyerData): ReactElement {
       {d.watermark ? (
         <div style={{ display: "flex", marginLeft: "auto" }}>{watermarkRow(d.watermark, onColor)}</div>
       ) : (
-        d.publicPath &&
         !showContactBlock && <div style={{ display: "flex", marginLeft: "auto" }}>{brandRow(onColor, 24)}</div>
       )}
     </div>

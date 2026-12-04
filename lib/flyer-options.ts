@@ -60,6 +60,9 @@ export type PublicFlyerTemplate = (typeof PUBLIC_FLYER_TEMPLATE_IDS)[number]
 // "1" when the returned flyer carries the Conexory credit (anonymous visitor).
 export const PUBLIC_FLYER_WATERMARK_HEADER = "X-Flyer-Watermark"
 export const PUBLIC_FLYER_MAX_PHOTO_BYTES = 1_500_000
+// A small compressed file can still decode to a huge bitmap; the browser
+// already shrinks photos to 1600 px, so anything bigger is refused.
+export const PUBLIC_FLYER_MAX_INPUT_PIXELS = 40_000_000
 
 export function flyerPhotoLimit(template: FlyerTemplate): number {
   return FLYER_TEMPLATE_PHOTO_LIMITS[template]

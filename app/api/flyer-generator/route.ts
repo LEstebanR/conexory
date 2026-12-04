@@ -11,6 +11,7 @@ import { getSession } from "@/lib/auth"
 import { imageBufferAsDataUrl, renderFlyerJpeg } from "@/lib/flyer"
 import {
   DEFAULT_ACCENT_COLOR,
+  PUBLIC_FLYER_MAX_INPUT_PIXELS,
   PUBLIC_FLYER_MAX_PHOTO_BYTES,
   PUBLIC_FLYER_WATERMARK_HEADER,
   flyerPhotoLimit,
@@ -61,7 +62,9 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   const photos = (
     await Promise.all(
-      files.map(async (file, i) => imageBufferAsDataUrl(Buffer.from(await file.arrayBuffer()), i === 0 ? 1400 : 800))
+      files.map(async (file, i) =>
+        imageBufferAsDataUrl(Buffer.from(await file.arrayBuffer()), i === 0 ? 1400 : 800, PUBLIC_FLYER_MAX_INPUT_PIXELS)
+      )
     )
   ).filter((p): p is string => p !== null)
 
