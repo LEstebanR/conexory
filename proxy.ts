@@ -51,7 +51,8 @@ export async function proxy(request: NextRequest) {
     return response
   }
 
-  const response = landingResponse(request)
+  // /register only stores the attribution; its own page handles a signed-in visitor.
+  const response = pathname === "/register" ? NextResponse.next() : landingResponse(request)
   const source = signupSourceToRemember(
     request.nextUrl.searchParams,
     request.cookies.get(SIGNUP_SOURCE_COOKIE)?.value
@@ -70,5 +71,5 @@ function landingResponse(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/p/:slug"],
+  matcher: ["/", "/login", "/register", "/p/:slug"],
 }

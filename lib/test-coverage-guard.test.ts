@@ -13,7 +13,6 @@ const UNTESTED_ALLOWLIST: Record<string, string> = {
   "lib/faq-data.ts": "static FAQ copy",
   "lib/property-types.ts": "static labels, exercised by city-seo and properties tests",
   "lib/share-message-options.ts": "static options, exercised by share-message tests",
-  "lib/flyer-options.ts": "static options, exercised by the flyer route test",
   "lib/public-cache.ts": "exercised end to end by featured-properties, properties and public-pages tests",
   "lib/services/types.ts": "type declarations only, no runtime code",
   "lib/orphan-subscriptions.ts": "exercised by the billing cron and Mercado Pago webhook route tests",

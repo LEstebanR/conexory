@@ -46,6 +46,30 @@ describe("proxy on the landing", () => {
   })
 })
 
+describe("proxy on /register", () => {
+  function register(query: string, cookies: Record<string, string> = {}) {
+    const cookie = Object.entries(cookies).map(([name, value]) => `${name}=${value}`).join("; ")
+    return new NextRequest(`http://localhost:3000/register${query}`, { headers: cookie ? { cookie } : {} })
+  }
+
+  test("remembers the flyer tool source", async () => {
+    const response = await proxy(register("?utm_source=flyer_tool&utm_medium=tool"))
+    expect(response.headers.get("location")).toBeNull()
+    expect(response.cookies.get("signup_source")?.value).toBe("flyer_tool")
+  })
+
+  test("keeps the first valid source", async () => {
+    const response = await proxy(register("?utm_source=flyer_tool", { signup_source: "property_page" }))
+    expect(response.cookies.get("signup_source")).toBeUndefined()
+  })
+
+  test("doesn't bounce a visitor with a session cookie", async () => {
+    const response = await proxy(register("?utm_source=flyer_tool", { "better-auth.session_token": "x" }))
+    expect(response.headers.get("location")).toBeNull()
+    expect(response.cookies.get("landing_bounce")).toBeUndefined()
+  })
+})
+
 describe("proxy on a public listing", () => {
   const listing = () => new NextRequest("http://localhost:3000/p/abc123")
 

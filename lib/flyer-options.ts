@@ -54,6 +54,27 @@ export const FLYER_TEMPLATE_PHOTO_LIMITS: Record<FlyerTemplate, number> = {
   panorama: 1,
 }
 
+// The public generator offers a short selection; the app has every template.
+export const PUBLIC_FLYER_TEMPLATE_IDS = ["clasica", "ficha", "poster"] as const satisfies readonly FlyerTemplate[]
+export type PublicFlyerTemplate = (typeof PUBLIC_FLYER_TEMPLATE_IDS)[number]
+// "1" when the returned flyer carries the Conexory credit (anonymous visitor).
+export const PUBLIC_FLYER_WATERMARK_HEADER = "X-Flyer-Watermark"
+export const PUBLIC_FLYER_MAX_PHOTO_BYTES = 1_500_000
+// Under Vercel's 4.5 MB request body limit for functions.
+export const PUBLIC_FLYER_MAX_BODY_BYTES = 4_400_000
+// Room left for the text fields and multipart boundaries.
+const PUBLIC_FLYER_FORM_MARGIN_BYTES = 100_000
+
+// Bytes each photo may take so all of them together fit in one request.
+export function publicFlyerPhotoBudget(photoCount: number): number {
+  if (photoCount <= 0) return PUBLIC_FLYER_MAX_PHOTO_BYTES
+  const share = Math.floor((PUBLIC_FLYER_MAX_BODY_BYTES - PUBLIC_FLYER_FORM_MARGIN_BYTES) / photoCount)
+  return Math.min(PUBLIC_FLYER_MAX_PHOTO_BYTES, share)
+}
+// A small compressed file can still decode to a huge bitmap; the browser
+// already shrinks photos to 1600 px, so anything bigger is refused.
+export const PUBLIC_FLYER_MAX_INPUT_PIXELS = 40_000_000
+
 export function flyerPhotoLimit(template: FlyerTemplate): number {
   return FLYER_TEMPLATE_PHOTO_LIMITS[template]
 }
