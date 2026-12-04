@@ -11,13 +11,13 @@ import { getSession } from "@/lib/auth"
 import { imageBufferAsDataUrl, renderFlyerJpeg } from "@/lib/flyer"
 import {
   DEFAULT_ACCENT_COLOR,
+  PUBLIC_FLYER_MAX_BODY_BYTES,
   PUBLIC_FLYER_MAX_INPUT_PIXELS,
   PUBLIC_FLYER_MAX_PHOTO_BYTES,
   PUBLIC_FLYER_WATERMARK_HEADER,
   flyerPhotoLimit,
 } from "@/lib/flyer-options"
 import {
-  PUBLIC_FLYER_MAX_BODY_BYTES,
   PublicFlyerSchema,
   publicFlyerInclude,
 } from "@/lib/validations/public-flyer"

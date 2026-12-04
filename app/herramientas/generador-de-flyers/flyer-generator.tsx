@@ -15,10 +15,10 @@ import {
   FLYER_TEMPLATE_DESCRIPTIONS,
   FLYER_TEMPLATE_IDS,
   FLYER_TEMPLATE_LABELS,
-  PUBLIC_FLYER_MAX_PHOTO_BYTES,
   PUBLIC_FLYER_TEMPLATE_IDS,
   PUBLIC_FLYER_WATERMARK_HEADER,
   flyerPhotoLimit,
+  publicFlyerPhotoBudget,
   type PublicFlyerTemplate,
 } from "@/lib/flyer-options"
 import { formatCOP } from "@/lib/format"
@@ -26,29 +26,37 @@ import { PROPERTY_TYPES, TRANSACTION_TYPES } from "@/lib/property-types"
 import { cn } from "@/lib/utils"
 
 const SIGNUP_HREF = attributedHref("/register", "flyer_tool", "tool")
-const MAX_PHOTO_SIDE = 1600
+const PHOTO_SIDES = [1600, 1200]
 
 type Photo = { id: string; file: File; url: string }
 type Result = { url: string; watermark: boolean }
 
 // Phone photos are often 5–10 MB; shrinking them in the browser keeps the
 // request under the server's body limit and makes the upload fast.
-async function shrinkPhoto(file: File): Promise<File> {
+// maxBytes is each photo's share of the request, so all of them fit together.
+async function shrinkPhoto(file: File, maxBytes: number): Promise<File> {
   const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, MAX_PHOTO_SIDE / Math.max(bitmap.width, bitmap.height))
-  const canvas = document.createElement("canvas")
-  canvas.width = Math.round(bitmap.width * scale)
-  canvas.height = Math.round(bitmap.height * scale)
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-  bitmap.close()
-  for (const quality of [0.85, 0.7, 0.55]) {
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality))
-    if (blob && blob.size <= PUBLIC_FLYER_MAX_PHOTO_BYTES) {
-      return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" })
+  try {
+    for (const side of PHOTO_SIDES) {
+      const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height))
+      const canvas = document.createElement("canvas")
+      canvas.width = Math.round(bitmap.width * scale)
+      canvas.height = Math.round(bitmap.height * scale)
+      canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+      for (const quality of [0.85, 0.7, 0.55]) {
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality))
+        if (blob && blob.size <= maxBytes) {
+          return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" })
+        }
+      }
     }
+  } finally {
+    bitmap.close()
   }
-  throw new Error("photo too large")
+  throw new PhotoTooLargeError()
 }
+
+class PhotoTooLargeError extends Error {}
 
 function Field({ label, htmlFor, hint, children }: { label: string; htmlFor: string; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -116,7 +124,9 @@ export default function FlyerGenerator() {
       body.set("template", template)
       body.set("price", price)
       body.set("accentColor", accentColor)
-      for (const p of photos.slice(0, photoLimit)) body.append("photos", await shrinkPhoto(p.file))
+      const selected = photos.slice(0, photoLimit)
+      const budget = publicFlyerPhotoBudget(selected.length)
+      for (const p of selected) body.append("photos", await shrinkPhoto(p.file, budget))
 
       const res = await fetch("/api/flyer-generator", { method: "POST", body })
       if (!res.ok) {
@@ -128,9 +138,11 @@ export default function FlyerGenerator() {
       window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50)
     } catch (e) {
       setError(
-        e instanceof Error && e.message !== "photo too large"
-          ? e.message
-          : "Alguna foto no se pudo procesar. Prueba con otra imagen."
+        e instanceof PhotoTooLargeError
+          ? "Las fotos pesan demasiado incluso comprimidas. Usa menos fotos o imágenes más livianas."
+          : e instanceof Error && e.message
+            ? e.message
+            : "Alguna foto no se pudo procesar. Prueba con otra imagen."
       )
     } finally {
       setLoading(false)

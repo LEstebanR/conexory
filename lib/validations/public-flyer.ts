@@ -7,8 +7,6 @@ import {
 } from "@/lib/flyer-options"
 import { PROPERTY_TYPE_IDS, TRANSACTION_TYPE_IDS } from "@/lib/property-types"
 
-// Under Vercel's 4.5 MB request body limit for functions.
-export const PUBLIC_FLYER_MAX_BODY_BYTES = 4_400_000
 
 const optionalText = (max: number) =>
   z
