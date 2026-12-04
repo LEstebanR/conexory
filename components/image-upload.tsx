@@ -6,6 +6,13 @@ import imageCompression from "browser-image-compression"
 import { ImagePlus, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { captureClientError } from "@/lib/posthog-client"
+import {
+  MAX_CONCURRENT_UPLOADS,
+  UploadFailedError,
+  UploadResponseError,
+  createLimiter,
+  uploadWithRetry,
+} from "@/lib/upload-retry"
 import { PhotoGrid, type ImageItem, type PhotoGridProps } from "./photo-grid"
 
 const MAX_SIZE_MB = 20
@@ -24,10 +31,26 @@ const SortablePhotoGrid = dynamic(() => import("./sortable-photo-grid"), {
   loading: () => <PhotoGridFallback />,
 })
 
-class UploadResponseError extends Error {
-  constructor(status: number) {
-    super(`Upload failed with status ${status}`)
-  }
+// Shared across instances: the cap is about the phone's connection and memory,
+// not about one grid.
+const limitUploads = createLimiter(MAX_CONCURRENT_UPLOADS)
+
+// Failed responses are reported by the server; only browser-side failures
+// (compression, network, timeouts) are new information here.
+function reportUploadFailure(err: unknown, original: File, compressed?: File) {
+  const attempts = err instanceof UploadFailedError ? err.attempts : 0
+  const cause = err instanceof UploadFailedError ? err.cause : err
+  if (cause instanceof UploadResponseError) return
+  void captureClientError(cause, {
+    source: "image-upload",
+    attempts,
+    original_type: original.type,
+    original_size: original.size,
+    compressed_size: compressed?.size ?? null,
+    on_line: typeof navigator === "undefined" ? null : navigator.onLine,
+    was_hidden: err instanceof UploadFailedError ? err.wasHidden : null,
+    visibility_state: typeof document === "undefined" ? null : document.visibilityState,
+  })
 }
 
 export default function ImageUpload({
@@ -52,6 +75,8 @@ export default function ImageUpload({
   )
   const [dropActive, setDropActive] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  // Originals (and, once compressed, the blob to send) kept so a failed photo can be retried.
+  const pendingFiles = useRef(new Map<string, { original: File; compressed?: File }>())
 
   const onUrlsChangeRef = useRef(onUrlsChange)
   const onUploadingChangeRef = useRef(onUploadingChange)
@@ -65,29 +90,44 @@ export default function ImageUpload({
     onUploadingChangeRef.current(items.some((i) => i.uploading))
   }, [items])
 
-  async function uploadOne(file: File, itemId: string) {
-    try {
-      const compressed = await imageCompression(file, {
-        maxSizeMB: 1,
-        maxWidthOrHeight: 1920,
-        useWebWorker: true,
-      })
-      const fd = new FormData()
-      fd.append("file", compressed, file.name)
-      const res = await fetch("/api/upload", { method: "POST", body: fd })
-      if (!res.ok) throw new UploadResponseError(res.status)
-      const { url } = await res.json()
-      setItems((prev) =>
-        prev.map((i) => (i.id === itemId ? { ...i, url, uploading: false } : i))
-      )
-    } catch (err) {
-      // Failed responses are reported by the server; only browser-side
-      // failures (compression, network) are new information here.
-      if (!(err instanceof UploadResponseError)) void captureClientError(err, { source: "image-upload" })
-      setItems((prev) =>
-        prev.map((i) => (i.id === itemId ? { ...i, uploading: false, error: true } : i))
-      )
-    }
+  function uploadOne(itemId: string) {
+    const entry = pendingFiles.current.get(itemId)
+    if (!entry) return
+    return limitUploads(async () => {
+      try {
+        const compressed =
+          entry.compressed ??
+          (await imageCompression(entry.original, {
+            maxSizeMB: 1,
+            maxWidthOrHeight: 1920,
+            useWebWorker: true,
+          }))
+        entry.compressed = compressed
+        const { url } = await uploadWithRetry(async (signal) => {
+          const fd = new FormData()
+          fd.append("file", compressed, entry.original.name)
+          const res = await fetch("/api/upload", { method: "POST", body: fd, signal })
+          if (!res.ok) throw new UploadResponseError(res.status)
+          return (await res.json()) as { url: string }
+        })
+        pendingFiles.current.delete(itemId)
+        setItems((prev) =>
+          prev.map((i) => (i.id === itemId ? { ...i, url, uploading: false, error: false } : i))
+        )
+      } catch (err) {
+        reportUploadFailure(err, entry.original, entry.compressed)
+        setItems((prev) =>
+          prev.map((i) => (i.id === itemId ? { ...i, uploading: false, error: true } : i))
+        )
+      }
+    })
+  }
+
+  function retry(id: string) {
+    setItems((prev) =>
+      prev.map((i) => (i.id === id ? { ...i, uploading: true, error: false } : i))
+    )
+    void uploadOne(id)
   }
 
   function handleFiles(files: File[]) {
@@ -105,13 +145,17 @@ export default function ImageUpload({
       error: false,
     }))
     setItems((prev) => [...prev, ...newItems])
-    valid.forEach((file, i) => uploadOne(file, newItems[i].id))
+    valid.forEach((file, i) => {
+      pendingFiles.current.set(newItems[i].id, { original: file })
+      void uploadOne(newItems[i].id)
+    })
   }
 
   function remove(id: string) {
     setItems((prev) => {
       const item = prev.find((i) => i.id === id)
       if (item && !item.id.startsWith("existing-")) URL.revokeObjectURL(item.preview)
+      pendingFiles.current.delete(id)
       return prev.filter((i) => i.id !== id)
     })
   }
@@ -119,6 +163,7 @@ export default function ImageUpload({
   const gridProps: PhotoGridProps = {
     items,
     onRemove: remove,
+    onRetry: retry,
     addButton: items.length < maxImages && (
       <button
         type="button"

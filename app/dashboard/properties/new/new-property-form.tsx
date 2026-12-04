@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, useTransition } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, unstable_isUnrecognizedActionError } from "next/navigation"
 import Link from "next/link"
 import {
   ArrowLeft,
@@ -171,7 +171,22 @@ export default function NewPropertyForm({ isPremium }: { isPremium: boolean }) {
     setFieldErrors({})
 
     startTransition(async () => {
-      const result = await createProperty(data)
+      // Not retried automatically: if the request reached the server before the
+      // connection dropped, a retry could create the property twice. The form
+      // keeps its state, so the user can press Publish again.
+      let result: Awaited<ReturnType<typeof createProperty>>
+      try {
+        result = await createProperty(data)
+      } catch (err) {
+        if (unstable_isUnrecognizedActionError(err)) {
+          setError("La página quedó desactualizada. Recárgala para publicar (perderás lo escrito).")
+        } else {
+          setError(
+            "No pudimos publicar la propiedad por un problema de conexión. Revisa tu internet y vuelve a pulsar Publicar. Antes, revisa en tu panel que no se haya creado."
+          )
+        }
+        return
+      }
       if (!result.success) {
         setError(result.error)
         return

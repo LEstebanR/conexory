@@ -21,10 +21,12 @@ function SortablePhoto({
   item,
   index,
   onRemove,
+  onRetry,
 }: {
   item: ImageItem
   index: number
   onRemove: (id: string) => void
+  onRetry?: (id: string) => void
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: item.id })
@@ -35,6 +37,7 @@ function SortablePhoto({
       item={item}
       index={index}
       onRemove={onRemove}
+      onRetry={onRetry}
       className="touch-none"
       style={{
         transform: CSS.Transform.toString(transform),
@@ -50,6 +53,7 @@ function SortablePhoto({
 export default function SortablePhotoGrid({
   items,
   onRemove,
+  onRetry,
   addButton,
   onReorder,
 }: PhotoGridProps & {
@@ -74,7 +78,7 @@ export default function SortablePhotoGrid({
       <SortableContext items={items.map((i) => i.id)} strategy={rectSortingStrategy}>
         <div className={PHOTO_GRID_CLASS}>
           {items.map((item, index) => (
-            <SortablePhoto key={item.id} item={item} index={index} onRemove={onRemove} />
+            <SortablePhoto key={item.id} item={item} index={index} onRemove={onRemove} onRetry={onRetry} />
           ))}
           {addButton}
         </div>
