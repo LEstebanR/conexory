@@ -39,6 +39,7 @@ const links = {
     { label: "Funciones", href: "/#features" },
     { label: "Precios", href: "/precios" },
     { label: "Propiedades", href: "/propiedades" },
+    { label: "Generador de flyers", href: "/herramientas/generador-de-flyers" },
     { label: "Blog", href: "/blog" },
   ],
   Legal: [

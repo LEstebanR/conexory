@@ -1,7 +1,8 @@
 ---
-title: "Arrendar o vender: cómo asesorar a tu cliente en esa decisión"
+title: "Arrendar o vender: cómo asesorar sin sesgar la decisión"
 date: "2026-08-01"
-description: "Muchos propietarios llegan a un agente sin saber si les conviene más arrendar o vender su propiedad. Aquí está el marco que puedes usar para asesorarlos bien, sin sesgar la recomendación por tu propia comisión."
+dateModified: "2026-12-04"
+description: "¿Arrendar o vender? Un marco para asesorar al propietario con claridad, sin empujar el negocio que más comisión te deja."
 tags: ["arriendo", "venta", "asesoría", "clientes"]
 ---
 

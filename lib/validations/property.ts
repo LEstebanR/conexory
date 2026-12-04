@@ -62,7 +62,7 @@ export const PropertySchema = z.object({
   parking: optionalNonNegativeInt,
   description: optionalString(1000),
   descriptionEn: optionalLocalizedString(1000),
-  // Absolute ceiling (Pro plan). The per-plan limit (10 free / 20 pro) is enforced by the actions.
+  // Absolute ceiling (Pro plan). The per-plan limit (10 free / 20 pro) is enforced by lib/services/properties.ts.
   images: z.array(z.string()).max(PRO_PHOTO_LIMIT, `Puedes subir máximo ${PRO_PHOTO_LIMIT} fotos por propiedad.`),
   videoUrl: z
     .string()

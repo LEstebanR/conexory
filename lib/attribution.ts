@@ -1,9 +1,10 @@
-export const SIGNUP_SOURCES = ["property_page", "agent_profile"] as const
+export const SIGNUP_SOURCES = ["property_page", "agent_profile", "flyer_tool"] as const
 export type SignupSource = (typeof SIGNUP_SOURCES)[number]
 
 export const SIGNUP_SOURCE_LABELS: Record<SignupSource, string> = {
   property_page: "Ficha",
   agent_profile: "Perfil",
+  flyer_tool: "Flyers",
 }
 
 export const SIGNUP_SOURCE_COOKIE = "signup_source"
@@ -22,8 +23,8 @@ export function parseSignupSource(value: unknown): SignupSource | null {
   return SIGNUP_SOURCES.includes(value as SignupSource) ? (value as SignupSource) : null
 }
 
-export function attributedHref(path: string, source: SignupSource): string {
-  return `${path}?utm_source=${source}&utm_medium=footer`
+export function attributedHref(path: string, source: SignupSource, medium = "footer"): string {
+  return `${path}?utm_source=${source}&utm_medium=${medium}`
 }
 
 type CookieContext = {

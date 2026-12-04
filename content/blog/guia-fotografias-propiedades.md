@@ -1,8 +1,8 @@
 ---
-title: "Fotografía inmobiliaria para agentes: guía práctica sin cámara profesional"
+title: "Fotos de propiedades con el celular que consiguen visitas"
 date: "2026-05-28"
-dateModified: "2026-08-01"
-description: "No necesitas equipo costoso para tomar fotos que vendan propiedades. Esta guía te enseña cómo aprovechar el teléfono que ya tienes para capturar imágenes que generen visitas."
+dateModified: "2026-12-04"
+description: "Sin cámara profesional. Con el celular, luz de día y el orden correcto, las fotos de la propiedad consiguen la visita."
 tags: ["fotografía", "inmuebles", "consejos", "fotos"]
 ---
 

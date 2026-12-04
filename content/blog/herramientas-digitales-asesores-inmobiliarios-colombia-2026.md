@@ -1,7 +1,8 @@
 ---
-title: "Las mejores herramientas digitales para asesores inmobiliarios en Colombia (2026)"
+title: "Herramientas para asesores inmobiliarios en Colombia"
 date: "2026-07-10"
-description: "Una selección práctica de las herramientas que usan los asesores inmobiliarios colombianos para presentar propiedades, comunicarse con clientes y cerrar más negocios sin complicarse."
+dateModified: "2026-12-04"
+description: "Ni un software caro ni un equipo técnico. Las herramientas con las que un asesor en Colombia muestra, responde y cierra en 2026."
 tags: ["herramientas", "apps", "productividad", "asesor inmobiliario", "Colombia"]
 ---
 

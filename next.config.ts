@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { noindexHeaders } from "./lib/indexing";
 import { posthogRewrites, trailingSlashRedirects } from "./lib/posthog";
 
 const nextConfig: NextConfig = {
@@ -16,6 +17,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return trailingSlashRedirects();
+  },
+  async headers() {
+    return noindexHeaders(process.env.VERCEL_ENV);
   },
   images: {
     remotePatterns: [

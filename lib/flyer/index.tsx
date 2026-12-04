@@ -16,8 +16,10 @@ import {
   relativeLuminance,
   type Agent,
   type FlyerData,
+  type FlyerProperty,
   loadFont,
   photoAsDataUrl,
+  imageBufferAsDataUrl,
   FLYER_RENDER_VERSION,
 } from "./shared"
 import { templateClasica } from "./clasica"
@@ -34,7 +36,7 @@ import {
   templateSplit,
 } from "./extra"
 
-export { FLYER_RENDER_VERSION }
+export { FLYER_RENDER_VERSION, imageBufferAsDataUrl }
 
 const templateRenderers: Record<FlyerTemplate, (data: FlyerData) => ReactElement> = {
   clasica: templateClasica,
@@ -59,20 +61,47 @@ export async function generateFlyerJpeg(
   agent: Agent,
   options: FlyerOptions = DEFAULT_FLYER_OPTIONS
 ): Promise<Buffer> {
+  const photos = (
+    await Promise.all(
+      (options.photos?.length ? options.photos : property.images.slice(0, 6)).map((url, i) =>
+        photoAsDataUrl(url, i === 0 ? 1400 : 800)
+      )
+    )
+  ).filter((p): p is string => p !== null)
+
+  return renderFlyerJpeg({
+    property,
+    agent,
+    options,
+    photos,
+    publicPath: `${appHost()}/p/${property.slug}`,
+  })
+}
+
+export type RenderFlyerInput = {
+  property: FlyerProperty
+  agent: Agent
+  options: FlyerOptions
+  // Already-encoded data URLs, in display order.
+  photos: string[]
+  publicPath: string | null
+  watermark?: boolean
+}
+
+// Renders without reading the database or storage, so the public generator
+// can use it for anonymous visitors.
+export async function renderFlyerJpeg({
+  property,
+  agent,
+  options,
+  photos,
+  publicPath,
+  watermark = false,
+}: RenderFlyerInput): Promise<Buffer> {
   const typeLabel = PROPERTY_TYPE_LABELS[property.type] ?? property.type
   const transactionLabel = property.transactionType
     ? TRANSACTION_TYPE_LABELS[property.transactionType] ?? null
     : null
-  const publicPath = `${getAppUrl().replace(/^https?:\/\//, "")}/p/${property.slug}`
-
-  const photos = (
-    await Promise.all(
-    (options.photos?.length ? options.photos : property.images.slice(0, 6)).map((url, i) =>
-      photoAsDataUrl(url, i === 0 ? 1400 : 800)
-    )
-    )
-  ).filter((p): p is string => p !== null)
-
   const accentColor = options.accentColor || INK
 
   const data: FlyerData = {
@@ -82,6 +111,7 @@ export async function generateFlyerJpeg(
     typeLabel,
     transactionLabel,
     publicPath,
+    watermark: watermark ? `Hecho con Conexory · ${appHost().replace(/^www\./, "")}` : null,
     photos,
     accentColor,
     accentOnColor: readableOn(accentColor),
@@ -100,4 +130,8 @@ export async function generateFlyerJpeg(
     await new ImageResponse(node, { width: W, height: H, fonts }).arrayBuffer()
   )
   return sharp(png).jpeg({ quality: 84, mozjpeg: true }).toBuffer()
+}
+
+function appHost(): string {
+  return getAppUrl().replace(/^https?:\/\//, "")
 }

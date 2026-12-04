@@ -44,8 +44,11 @@ const mockGenerateFlyerJpeg = mock((...args: [unknown, unknown, unknown]) => {
   void args
   return Promise.resolve(Buffer.from("fake-jpeg-bytes"))
 })
+// mock.module() is process-wide: keep every export another route imports.
 mock.module("@/lib/flyer", () => ({
   generateFlyerJpeg: mockGenerateFlyerJpeg,
+  renderFlyerJpeg: mock(() => Promise.resolve(Buffer.from(""))),
+  imageBufferAsDataUrl: mock(() => Promise.resolve(null)),
   FLYER_RENDER_VERSION: "v1",
 }))
 

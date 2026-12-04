@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowLeft, Clock, Tag } from "lucide-react"
-import { getAllPosts, getPost, getRelatedPosts } from "@/lib/blog"
+import { getAllPosts, getPost, getRelatedPosts, postLastModified } from "@/lib/blog"
 import { getAppUrl } from "@/lib/urls"
 import { Button } from "@/components/ui/button"
 import { marked } from "marked"
@@ -72,7 +72,7 @@ export default async function BlogPostPage({
     headline: post.title,
     description: post.description,
     datePublished: post.date,
-    dateModified: post.dateModified ?? post.date,
+    dateModified: postLastModified(post),
     author: {
       "@type": "Organization",
       name: "Conexory",

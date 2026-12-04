@@ -2,6 +2,7 @@
 
 import { useEffect } from "react"
 import Link from "next/link"
+import { unstable_isUnrecognizedActionError } from "next/navigation"
 import { ArrowLeft, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -11,6 +12,15 @@ import { captureBoundaryError } from "@/lib/posthog-client"
 // Set once we've already reloaded for this error, so a persistent failure
 // (not just a stale client bundle) doesn't reload in a loop.
 const STALE_ACTION_RELOAD_KEY = "conexory:stale-server-action-reload"
+
+// The browser throws UnrecognizedActionError ("Server Action ... was not found
+// on the server"); "Failed to find Server Action" is the server-side message,
+// kept as a fallback in case it ever reaches the client.
+export function isStaleServerActionError(error: unknown): boolean {
+  if (unstable_isUnrecognizedActionError(error)) return true
+  if (!(error instanceof Error)) return false
+  return error.name === "UnrecognizedActionError" || error.message.includes("Failed to find Server Action")
+}
 
 export type ErrorBoundaryProps = {
   error: Error & { digest?: string }
@@ -24,10 +34,7 @@ export function ErrorFallback({
   className,
 }: ErrorBoundaryProps & { boundary: string; className?: string }) {
   useEffect(() => {
-    if (
-      error.message.includes("Failed to find Server Action") &&
-      !sessionStorage.getItem(STALE_ACTION_RELOAD_KEY)
-    ) {
+    if (isStaleServerActionError(error) && !sessionStorage.getItem(STALE_ACTION_RELOAD_KEY)) {
       sessionStorage.setItem(STALE_ACTION_RELOAD_KEY, "1")
       window.location.reload()
       return

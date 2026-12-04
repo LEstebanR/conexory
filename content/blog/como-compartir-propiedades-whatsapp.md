@@ -1,16 +1,18 @@
 ---
-title: "Cómo compartir propiedades por WhatsApp y cerrar más negocios"
+title: "Cómo compartir propiedades por WhatsApp y que las abran"
 date: "2026-05-20"
-dateModified: "2026-08-01"
-description: "Aprende la estrategia que usan los mejores agentes inmobiliarios en Colombia para compartir propiedades por WhatsApp y convertir más contactos en clientes."
+dateModified: "2026-12-04"
+description: "Deja el PDF. Un link con foto y precio se ve en el chat antes del clic, y tu cliente lo reenvía a la familia."
 tags: ["WhatsApp", "estrategia", "ventas"]
 ---
+
+Para compartir una propiedad por WhatsApp, envía un link con vista previa (foto, título y precio), no un PDF. El cliente lo abre sin descargar nada y se lo reenvía a su pareja o a su familia. El mensaje lleva los datos clave en pocas líneas, y el seguimiento espera unas horas, no minutos.
 
 WhatsApp es el canal de ventas más poderoso que tiene un asesor inmobiliario en Colombia. Con más de 40 millones de usuarios activos en el país, prácticamente todos tus clientes potenciales ya están ahí. El problema no es el canal: es cómo lo estás usando.
 
 ## El error más común: el PDF
 
-Durante años, el estándar del sector fue enviar fichas en PDF. El agente descargaba el PDF, lo adjuntaba al chat y esperaba. El problema es que los PDF son difíciles de abrir en móvil, no se pueden compartir fácilmente y no tienen un diseño adaptado a la pantalla del teléfono. Muchos ni siquiera cargan bien con datos móviles lentos, que siguen siendo la realidad de buena parte de Colombia fuera de las ciudades principales.
+Durante años, el estándar del sector fue enviar fichas en PDF. El agente descargaba el PDF, lo adjuntaba al chat y esperaba. El problema es que los PDF son difíciles de abrir en el celular, no se pueden compartir fácilmente y no tienen un diseño adaptado a la pantalla del teléfono. Muchos ni siquiera cargan bien con datos móviles lentos, que siguen siendo la realidad de buena parte de Colombia fuera de las ciudades principales.
 
 Tus clientes los abren una vez y los olvidan. Y si el cliente quiere reenviárselo a su pareja o a un familiar, tiene que buscar el archivo entre docenas de PDFs de otros agentes que probablemente también le enviaron.
 

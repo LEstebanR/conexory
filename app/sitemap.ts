@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next"
-import { getAllPosts } from "@/lib/blog"
+import { getAllPosts, postLastModified } from "@/lib/blog"
 import { prisma } from "@/lib/prisma"
 import { getAppUrl } from "@/lib/urls"
 import { getCityIndex, MIN_CITY_LISTINGS } from "@/lib/properties"
@@ -13,11 +13,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/blog`, priority: 0.8, changeFrequency: "weekly" },
     { url: `${BASE_URL}/contacto`, priority: 0.5, changeFrequency: "monthly" },
     { url: `${BASE_URL}/propiedades`, priority: 0.7, changeFrequency: "weekly" },
+    { url: `${BASE_URL}/herramientas/generador-de-flyers`, priority: 0.7, changeFrequency: "monthly" },
   ]
 
   const blogPosts = getAllPosts().map((post) => ({
     url: `${BASE_URL}/blog/${post.slug}`,
-    lastModified: new Date(post.dateModified ?? post.date),
+    lastModified: postLastModified(post),
     priority: 0.7,
     changeFrequency: "monthly" as const,
   }))

@@ -1,10 +1,8 @@
 "use server"
 
 import { getSession } from "@/lib/auth"
-import { prisma } from "@/lib/prisma"
-import { invalidatePublicListings } from "@/lib/public-cache"
-import { PropertySchema, type PropertyInput } from "@/lib/validations/property"
-import { photoLimit, hasProAccess } from "@/lib/plans"
+import type { PropertyInput } from "@/lib/validations/property"
+import * as propertyService from "@/lib/services/properties"
 import { reportError } from "@/lib/report-error"
 
 type UpdateResult = { success: true } | { success: false; error: string }
@@ -17,57 +15,7 @@ export async function updateProperty(
     const session = await getSession()
     if (!session) return { success: false, error: "Sesión expirada. Vuelve a iniciar sesión." }
 
-    const parsed = PropertySchema.safeParse(data)
-    if (!parsed.success) return { success: false, error: parsed.error.issues[0].message }
-
-    const maxPhotos = photoLimit(hasProAccess(session.user))
-    if (parsed.data.images.length > maxPhotos) {
-      return { success: false, error: `Tu plan permite máximo ${maxPhotos} fotos por propiedad.` }
-    }
-
-    const current = await prisma.property.findUnique({
-      where: { id: propertyId, userId: session.user.id },
-      select: { price: true },
-    })
-
-    const newPrice = parsed.data.price
-    const previousPrice =
-      current && Number(newPrice) < Number(current.price)
-        ? current.price
-        : null
-
-    await prisma.property.update({
-      where: { id: propertyId, userId: session.user.id },
-      data: {
-        title: parsed.data.title,
-        titleEn: parsed.data.titleEn,
-        type: parsed.data.type,
-        transactionType: parsed.data.transactionType,
-        price: newPrice,
-        previousPrice,
-        state: parsed.data.state,
-        city: parsed.data.city,
-        neighborhood: parsed.data.neighborhood,
-        area: parsed.data.area,
-        landArea: parsed.data.landArea,
-        gatedCommunity: parsed.data.gatedCommunity,
-        bedrooms: parsed.data.bedrooms,
-        bathrooms: parsed.data.bathrooms,
-        parking: parsed.data.parking,
-        description: parsed.data.description,
-        descriptionEn: parsed.data.descriptionEn,
-        englishAvailable: parsed.data.englishAvailable,
-        images: parsed.data.images,
-        videoUrl: parsed.data.videoUrl,
-        latitude: parsed.data.latitude ?? null,
-        longitude: parsed.data.longitude ?? null,
-        showContact: parsed.data.showContact,
-      },
-    })
-
-    invalidatePublicListings()
-
-    return { success: true }
+    return await propertyService.updateProperty(session.user, propertyId, data)
   } catch (err) {
     await reportError("updateProperty failed", err)
     return {
