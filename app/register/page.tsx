@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useActionState } from "react"
+import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { Eye, EyeOff, ArrowRight, ArrowLeft } from "lucide-react"
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { signIn } from "@/lib/auth-client"
+import { signedOAuthQuery } from "@/lib/oauth-query"
 import { registerAction } from "./actions"
 
 function GoogleIcon() {
@@ -29,6 +31,7 @@ export default function RegisterPage() {
   const [terms, setTerms] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [state, formAction, isPending] = useActionState(registerAction, {})
+  const oauthQuery = signedOAuthQuery(useSearchParams().toString())
   const [redirectTo] = useState(() => {
     if (typeof window === "undefined") return "/dashboard"
     const r = new URLSearchParams(window.location.search).get("redirect")
@@ -115,6 +118,7 @@ export default function RegisterPage() {
           <form action={formAction} noValidate className="space-y-4">
             <input type="hidden" name="redirect" value={redirectTo} />
             <input type="hidden" name="ref" value={ref} />
+            <input type="hidden" name="oauth_query" value={oauthQuery ?? ""} />
             <div className="space-y-1.5">
               <label htmlFor="name" className="block text-sm font-semibold text-ink">
                 Nombre completo
@@ -277,7 +281,13 @@ export default function RegisterPage() {
         <p className="text-center text-sm text-body mt-6">
           ¿Ya tienes cuenta?{" "}
           <Link
-            href={redirectTo !== "/dashboard" ? `/login?redirect=${encodeURIComponent(redirectTo)}` : "/login"}
+            href={
+              oauthQuery
+                ? `/login?${oauthQuery}`
+                : redirectTo !== "/dashboard"
+                  ? `/login?redirect=${encodeURIComponent(redirectTo)}`
+                  : "/login"
+            }
             className="font-bold text-ink hover:opacity-70 transition-opacity"
           >
             Iniciar sesión

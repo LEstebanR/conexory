@@ -84,6 +84,21 @@ describe("registerAction", () => {
     })
   })
 
+  test("resumes an MCP authorization after sign-up, keeping the agent slug", async () => {
+    mockSignUpEmail.mockImplementationOnce(() =>
+      Promise.resolve({ redirect: true, url: "http://localhost:3000/oauth/consentimiento?sig=x" })
+    )
+    const fd = formData({ ...validFields, oauth_query: "client_id=abc&exp=1&sig=xyz" })
+    await expect(registerAction({}, fd)).rejects.toThrow(
+      "REDIRECT:http://localhost:3000/oauth/consentimiento?sig=x"
+    )
+    const call = mockSignUpEmail.mock.calls.at(-1)?.[0] as { body: Record<string, unknown>; request?: unknown }
+    expect(call.body.oauth_query).toBe("client_id=abc&exp=1&sig=xyz")
+    // oauth-provider rejects direct calls without a Request ("request not found").
+    expect(call.request).toBeInstanceOf(Request)
+    expect(mockUserUpdate).toHaveBeenCalled()
+  })
+
   test("links referredById when a valid ref slug is provided", async () => {
     mockUserFindUnique.mockImplementation((args) => {
       if (args.where.email) return Promise.resolve({ id: "new-user" })

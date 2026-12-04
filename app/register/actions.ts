@@ -2,11 +2,13 @@
 
 import { redirect } from "next/navigation"
 import { headers } from "next/headers"
-import { APIError } from "better-auth/api"
+import { isAPIError } from "better-auth/api"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { generateAgentSlug } from "@/lib/agent-slug"
 import { trackAnonymousEvent } from "@/lib/analytics"
+import { oauthRedirectURL } from "@/lib/oauth-query"
+import { oauthRequestContext } from "@/lib/oauth-request"
 import { registerSchema, type RegisterErrors } from "@/lib/schemas/auth.schema"
 
 const AUTH_ERRORS: Record<string, string> = {
@@ -31,6 +33,7 @@ export async function registerAction(
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
     terms: formData.get("terms"),
+    oauthQuery: formData.get("oauth_query") || undefined,
   })
 
   if (!parsed.success) {
@@ -42,7 +45,7 @@ export async function registerAction(
     return { errors }
   }
 
-  const { name, email, password } = parsed.data
+  const { name, email, password, oauthQuery } = parsed.data
 
   const redirectTo = formData.get("redirect")
   const destination =
@@ -50,11 +53,16 @@ export async function registerAction(
       ? redirectTo
       : "/dashboard"
 
+  // oauth_query isn't in signUpEmail's typed body: the oauth-provider plugin
+  // reads it to resume an MCP authorization started before sign-up.
+  const body = { name, email, password, callbackURL: destination, oauth_query: oauthQuery }
+  let oauthRedirect: string | undefined
   try {
-    await auth.api.signUpEmail({
-      body: { name, email, password, callbackURL: destination },
-      headers: await headers(),
+    const result = await auth.api.signUpEmail({
+      body,
+      ...(oauthQuery ? await oauthRequestContext("/sign-up/email") : { headers: await headers() }),
     })
+    oauthRedirect = oauthRedirectURL(result)
     // Generate agent slug for the new user (best-effort, non-blocking)
     const newUser = await prisma.user.findUnique({ where: { email }, select: { id: true } })
     if (newUser) {
@@ -73,7 +81,7 @@ export async function registerAction(
       await prisma.user.update({ where: { id: newUser.id }, data })
     }
   } catch (error) {
-    if (error instanceof APIError) {
+    if (isAPIError(error)) {
       return {
         error:
           AUTH_ERRORS[error.body?.code ?? ""] ?? "Algo salió mal. Intenta de nuevo.",
@@ -82,5 +90,5 @@ export async function registerAction(
     throw error
   }
 
-  redirect(destination)
+  redirect(oauthRedirect ?? destination)
 }
