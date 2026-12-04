@@ -1,0 +1,242 @@
+import { del } from "@vercel/blob"
+import { prisma } from "@/lib/prisma"
+import { invalidatePublicListings } from "@/lib/public-cache"
+import { PropertySchema, type PropertyInput } from "@/lib/validations/property"
+import { propertyLimit, photoLimit, pinnedLimit, hasProAccess, PRO_PROPERTY_LIMIT } from "@/lib/plans"
+import { setOnboardingFlag } from "@/lib/onboarding-server"
+import { trackEvent } from "@/lib/analytics"
+import { notifyIfReachedFreeLimit } from "@/lib/lifecycle"
+import type { Actor, Db, ServiceResult } from "./types"
+
+const SLUG_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789"
+
+async function generateUniqueSlug(db: Db): Promise<string> {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const slug = Array.from({ length: 7 }, () =>
+      SLUG_CHARS[Math.floor(Math.random() * SLUG_CHARS.length)]
+    ).join("")
+    const existing = await db.property.findUnique({ where: { slug } })
+    if (!existing) return slug
+  }
+  throw new Error("No se pudo generar un slug único")
+}
+
+function proLimitReachedError(limit: number) {
+  return `Has alcanzado el máximo de ${limit} propiedades activas de tu plan Pro. Contáctanos para un plan personalizado.`
+}
+
+type ValidatedProperty =
+  | { success: true; data: ReturnType<typeof PropertySchema.parse> }
+  | { success: false; error: string }
+
+function validateProperty(actor: Actor, input: PropertyInput): ValidatedProperty {
+  const parsed = PropertySchema.safeParse(input)
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0].message }
+
+  const maxPhotos = photoLimit(hasProAccess(actor))
+  if (parsed.data.images.length > maxPhotos) {
+    return { success: false, error: `Tu plan permite máximo ${maxPhotos} fotos por propiedad.` }
+  }
+  return { success: true, data: parsed.data }
+}
+
+function editableFields(data: ReturnType<typeof PropertySchema.parse>) {
+  return {
+    title: data.title,
+    titleEn: data.titleEn,
+    type: data.type,
+    transactionType: data.transactionType,
+    price: data.price,
+    state: data.state,
+    city: data.city,
+    neighborhood: data.neighborhood,
+    area: data.area,
+    landArea: data.landArea,
+    gatedCommunity: data.gatedCommunity,
+    bedrooms: data.bedrooms,
+    bathrooms: data.bathrooms,
+    parking: data.parking,
+    description: data.description,
+    descriptionEn: data.descriptionEn,
+    englishAvailable: data.englishAvailable,
+    images: data.images,
+    videoUrl: data.videoUrl,
+    latitude: data.latitude ?? null,
+    longitude: data.longitude ?? null,
+    showContact: data.showContact,
+  }
+}
+
+export async function createProperty(
+  actor: Actor,
+  input: PropertyInput,
+  db: Db = prisma,
+): Promise<ServiceResult<{ id: string; slug: string }>> {
+  const validated = validateProperty(actor, input)
+  if (!validated.success) return validated
+
+  const proAccess = hasProAccess(actor)
+  const limit = propertyLimit(proAccess)
+  const activeCount = await db.property.count({
+    where: { userId: actor.id, published: true },
+  })
+  if (activeCount >= limit) {
+    return {
+      success: false,
+      error: proAccess
+        ? proLimitReachedError(limit)
+        : `Has alcanzado el límite de ${limit} propiedades activas del plan gratuito. Actualiza a Pro para publicar hasta ${PRO_PROPERTY_LIMIT} propiedades.`,
+    }
+  }
+
+  const slug = await generateUniqueSlug(db)
+  const property = await db.property.create({
+    data: { slug, userId: actor.id, ...editableFields(validated.data) },
+  })
+
+  invalidatePublicListings()
+
+  // Best-effort: a flag-write failure must not fail the (already committed) create.
+  const isFirstProperty = await setOnboardingFlag(actor.id, "firstPropertyCreated").catch(() => false)
+  if (isFirstProperty) await trackEvent(actor.id, "first_property_created")
+  await notifyIfReachedFreeLimit(actor.id, activeCount + 1, proAccess)
+
+  return { success: true, id: property.id, slug }
+}
+
+export async function updateProperty(
+  actor: Actor,
+  propertyId: string,
+  input: PropertyInput,
+  db: Db = prisma,
+): Promise<ServiceResult> {
+  const validated = validateProperty(actor, input)
+  if (!validated.success) return validated
+
+  const current = await db.property.findUnique({
+    where: { id: propertyId, userId: actor.id },
+    select: { price: true },
+  })
+
+  const newPrice = validated.data.price
+  const previousPrice =
+    current && Number(newPrice) < Number(current.price) ? current.price : null
+
+  await db.property.update({
+    where: { id: propertyId, userId: actor.id },
+    data: { ...editableFields(validated.data), previousPrice },
+  })
+
+  invalidatePublicListings()
+
+  return { success: true }
+}
+
+export async function setPublished(
+  actor: Actor,
+  propertyId: string,
+  published: boolean,
+  db: Db = prisma,
+): Promise<ServiceResult> {
+  const proAccess = hasProAccess(actor)
+  let activeCountAfter = 0
+  if (published) {
+    const limit = propertyLimit(proAccess)
+    const activeCount = await db.property.count({
+      where: { userId: actor.id, published: true, id: { not: propertyId } },
+    })
+    activeCountAfter = activeCount + 1
+    if (activeCount >= limit) {
+      return {
+        success: false,
+        error: proAccess
+          ? proLimitReachedError(limit)
+          : `Has alcanzado el límite de ${limit} propiedades activas del plan gratuito. Actualiza a Pro para activar más.`,
+      }
+    }
+  }
+
+  await db.property.update({
+    where: { id: propertyId, userId: actor.id },
+    data: { published },
+  })
+
+  invalidatePublicListings()
+
+  if (published) await notifyIfReachedFreeLimit(actor.id, activeCountAfter, proAccess)
+
+  return { success: true }
+}
+
+export async function togglePinned(
+  actor: Actor,
+  propertyId: string,
+  db: Db = prisma,
+): Promise<ServiceResult<{ pinned: boolean }>> {
+  const property = await db.property.findUnique({
+    where: { id: propertyId, userId: actor.id },
+    select: { pinnedAt: true },
+  })
+  if (!property) return { success: false, error: "Propiedad no encontrada" }
+
+  const willPin = property.pinnedAt == null
+
+  if (willPin) {
+    const limit = pinnedLimit()
+    const pinnedCount = await db.property.count({
+      where: { userId: actor.id, pinnedAt: { not: null }, id: { not: propertyId } },
+    })
+    if (pinnedCount >= limit) {
+      return {
+        success: false,
+        error: `Ya tienes ${limit} propiedades fijadas. Desfija una para fijar esta.`,
+      }
+    }
+  }
+
+  await db.property.update({
+    where: { id: propertyId, userId: actor.id },
+    data: { pinnedAt: willPin ? new Date() : null },
+  })
+
+  invalidatePublicListings()
+
+  return { success: true, pinned: willPin }
+}
+
+export async function setShowContact(
+  actor: Actor,
+  propertyId: string,
+  showContact: boolean,
+  db: Db = prisma,
+): Promise<ServiceResult> {
+  await db.property.update({
+    where: { id: propertyId, userId: actor.id },
+    data: { showContact },
+  })
+  invalidatePublicListings()
+  return { success: true }
+}
+
+export async function deleteProperty(
+  actor: Actor,
+  propertyId: string,
+  db: Db = prisma,
+): Promise<ServiceResult> {
+  const property = await db.property.findUnique({
+    where: { id: propertyId, userId: actor.id },
+    select: { images: true },
+  })
+  if (!property) return { success: false, error: "Propiedad no encontrada" }
+
+  if (property.images.length > 0) {
+    await del(property.images)
+  }
+
+  await db.property.delete({
+    where: { id: propertyId, userId: actor.id },
+  })
+  invalidatePublicListings()
+
+  return { success: true }
+}
