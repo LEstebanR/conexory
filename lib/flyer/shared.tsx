@@ -45,13 +45,34 @@ export const DARK_SHADOW = "0 18px 40px rgba(0,0,0,0.30)"
 
 export type Agent = { name: string; image: string | null; phone: string | null }
 
+// The property fields the templates read. A saved Property satisfies it; the
+// public flyer generator builds one from form input without touching the DB.
+export type FlyerProperty = Pick<
+  Property,
+  | "title"
+  | "type"
+  | "transactionType"
+  | "city"
+  | "neighborhood"
+  | "area"
+  | "landArea"
+  | "bedrooms"
+  | "bathrooms"
+  | "parking"
+  | "gatedCommunity"
+  | "description"
+> & { price: Property["price"] | number }
+
 export type FlyerData = {
-  property: Property
+  property: FlyerProperty
   agent: Agent
   options: FlyerOptions
   typeLabel: string
   transactionLabel: string | null
-  publicPath: string
+  // null when the flyer has no public page to point to (public generator).
+  publicPath: string | null
+  // "Made with Conexory" credit drawn in the footer for anonymous flyers.
+  watermark: string | null
   photos: string[]
   // The single color the agent picked, used as-is for solid fills (chips,
   // price box, footer bar) — paired with accentOnColor for whatever
@@ -181,17 +202,24 @@ export function truncate(text: string, max: number): string {
   return atWord.trimEnd().replace(/[.,;:]$/, "") + "…"
 }
 
-export async function photoAsDataUrl(url: string, maxSide: number): Promise<string | null> {
+export async function imageBufferAsDataUrl(buf: Buffer, maxSide: number): Promise<string | null> {
   try {
-    const res = await fetch(url)
-    if (!res.ok) return null
-    const buf = Buffer.from(await res.arrayBuffer())
     const jpeg = await sharp(buf)
       .rotate()
       .resize({ width: maxSide, height: maxSide, fit: "inside", withoutEnlargement: true })
       .jpeg({ quality: 86 })
       .toBuffer()
     return `data:image/jpeg;base64,${jpeg.toString("base64")}`
+  } catch {
+    return null
+  }
+}
+
+export async function photoAsDataUrl(url: string, maxSide: number): Promise<string | null> {
+  try {
+    const res = await fetch(url)
+    if (!res.ok) return null
+    return await imageBufferAsDataUrl(Buffer.from(await res.arrayBuffer()), maxSide)
   } catch {
     return null
   }
@@ -285,7 +313,7 @@ export function icon(name: keyof typeof ICONS, size: number, color: string): Rea
 
 export type Feature = { icon: keyof typeof ICONS; label: string }
 
-export function featureList(property: Property): Feature[] {
+export function featureList(property: FlyerProperty): Feature[] {
   const items: (Feature | null)[] = [
     property.bedrooms != null
       ? { icon: "bed" as const, label: `${property.bedrooms} ${property.bedrooms === 1 ? "habitación" : "habitaciones"}` }
@@ -315,7 +343,7 @@ export function has(d: FlyerData, info: FlyerInfo) {
 
 export { formatCOP }
 
-export function locationLine(property: Property): string {
+export function locationLine(property: FlyerProperty): string {
   return [property.neighborhood, property.city].filter(Boolean).join(", ")
 }
 
@@ -402,6 +430,16 @@ export function brandRow(onColor: string, size = 26): ReactElement {
       <span style={{ fontSize: size, fontWeight: 900, color: onColor, letterSpacing: -0.5 }}>
         conexory
       </span>
+    </div>
+  )
+}
+
+function watermarkRow(text: string, onColor: string): ReactElement {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 9, flexShrink: 0, opacity: 0.85 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={onColor === "#ffffff" ? markWhite : markBlack} alt="" style={{ width: 22, height: 22 }} />
+      <span style={{ fontSize: 19, fontWeight: 700, color: onColor }}>{text}</span>
     </div>
   )
 }
@@ -645,10 +683,14 @@ export function footerBar(d: FlyerData): ReactElement {
       }}
     >
       {showContactBlock && footerGroup("phone", "Contáctame", d.agent.phone as string, onColor, labelColor)}
-      {showContactBlock && <div style={{ display: "flex", width: 2, height: 50, background: "#333" }} />}
-      {footerGroup("globe", "Mira la propiedad completa en", truncate(d.publicPath, showContactBlock ? 34 : 48), onColor, labelColor)}
-      {!showContactBlock && (
-        <div style={{ display: "flex", marginLeft: "auto" }}>{brandRow(onColor, 24)}</div>
+      {showContactBlock && d.publicPath && <div style={{ display: "flex", width: 2, height: 50, background: "#333" }} />}
+      {d.publicPath &&
+        footerGroup("globe", "Mira la propiedad completa en", truncate(d.publicPath, showContactBlock ? 34 : 48), onColor, labelColor)}
+      {d.watermark ? (
+        <div style={{ display: "flex", marginLeft: "auto" }}>{watermarkRow(d.watermark, onColor)}</div>
+      ) : (
+        d.publicPath &&
+        !showContactBlock && <div style={{ display: "flex", marginLeft: "auto" }}>{brandRow(onColor, 24)}</div>
       )}
     </div>
   )

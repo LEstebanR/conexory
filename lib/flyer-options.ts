@@ -54,6 +54,13 @@ export const FLYER_TEMPLATE_PHOTO_LIMITS: Record<FlyerTemplate, number> = {
   panorama: 1,
 }
 
+// The public generator offers a short selection; the app has every template.
+export const PUBLIC_FLYER_TEMPLATE_IDS = ["clasica", "ficha", "poster"] as const satisfies readonly FlyerTemplate[]
+export type PublicFlyerTemplate = (typeof PUBLIC_FLYER_TEMPLATE_IDS)[number]
+// "1" when the returned flyer carries the Conexory credit (anonymous visitor).
+export const PUBLIC_FLYER_WATERMARK_HEADER = "X-Flyer-Watermark"
+export const PUBLIC_FLYER_MAX_PHOTO_BYTES = 1_500_000
+
 export function flyerPhotoLimit(template: FlyerTemplate): number {
   return FLYER_TEMPLATE_PHOTO_LIMITS[template]
 }
