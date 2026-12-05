@@ -5,6 +5,9 @@ process.env.MERCADOPAGO_ACCESS_TOKEN = "test_access_token_stub"
 process.env.MERCADOPAGO_WEBHOOK_SECRET = "test_webhook_secret"
 delete process.env.MERCADOPAGO_API_BASE
 process.env.BETTER_AUTH_SECRET = "test_better_auth_secret"
+// The oauth-provider plugin needs a static issuer URL at init; CI has neither
+// BETTER_AUTH_URL nor VERCEL_URL, so any test loading the real lib/auth fails.
+process.env.BETTER_AUTH_URL = "http://localhost:3000"
 
 import { mock } from "bun:test"
 import { AsyncLocalStorage } from "node:async_hooks"
