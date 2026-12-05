@@ -25,6 +25,7 @@ Rules that only apply to this repo. `AGENTS.md` is the source of truth: if it di
 - Auth `baseURL`/origin uses the **current deploy's host** (`window.location.origin` / `VERCEL_URL` + `trustedOrigins`), never `getAppUrl()`.
 - Protected pages redirect to `/login` without session; `/login`/`/register` redirect to `/dashboard` with session.
 - `emailVerified` exists but is not enforced; don't build logic that assumes it is (unless the issue is exactly about enforcing it).
+- OAuth for the MCP connector (`lib/oauth.ts`, `lib/mcp/**`): access tokens must be verified with the same issuer (`<base>/api/auth`), JWKS URL (`<base>/api/auth/jwks`) and audience (`<base>/api/mcp`) that `lib/auth.ts` issues them with — better-auth's resource client defaults issuer/JWKS to the bare base URL and would reject every valid token. The protected-resource metadata `resource` must equal the URL clients connect to (production needs `BETTER_AUTH_URL` set to the canonical domain, not the per-deploy `VERCEL_URL`). A mismatch is 🔴.
 - Session cookie names: `better-auth.session_token` and `__Secure-better-auth.session_token`. Code that clears/sets cookies must handle both.
 
 ## Public routes — no data leaks
