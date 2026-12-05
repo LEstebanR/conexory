@@ -28,7 +28,7 @@ Parse `$ARGUMENTS`:
 Flags:
 - `--quick` → skip Phase 2 (automated checks). Use for small iterations.
 - `--deep` → Phase 3 is split across parallel subagents (see "Deep mode"). Only when the user passes it: it's expensive.
-- `--since <ref>` → re-review: run Phase 3 only on `git diff <ref>...HEAD` (the commits added after an earlier review), but keep the whole-branch checks (Phase 2, parallel work, PR body vs. final diff, CI). Use it for the post-PR step of `/dev-issue`.
+- `--since <ref>` → re-review: run Phase 3 only on the branch's own commits added after an earlier review, but keep the whole-branch checks (Phase 2, parallel work, PR body vs. final diff, CI). Use it for the post-PR step of `/dev-issue`. Don't use `git diff <ref>...HEAD`: once `main` was merged into the branch it pulls in everything `main` brought. Review instead each commit from `git log --first-parent --no-merges <ref>..HEAD` (`git show <sha>`), plus, for every merge commit in that range, only its conflict resolutions (`git show --cc <merge>`, empty when the merge was clean).
 - `--comment` → after the report, offer to post the findings on the PR (Phase 6). Requires a PR target.
 
 ## Guard

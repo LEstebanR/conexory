@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test"
 import { authBaseURL, mcpProtectedResourceMetadata } from "./oauth"
 
-const ENV_KEYS = ["BETTER_AUTH_URL", "VERCEL_URL"] as const
+const ENV_KEYS = [
+  "BETTER_AUTH_URL",
+  "VERCEL_URL",
+  "VERCEL_ENV",
+  "VERCEL_PROJECT_PRODUCTION_URL",
+] as const
 const saved: Partial<Record<(typeof ENV_KEYS)[number], string>> = {}
 
 beforeEach(() => {
@@ -29,6 +34,20 @@ describe("authBaseURL", () => {
     process.env.BETTER_AUTH_URL = ""
     process.env.VERCEL_URL = "conexory-abc.vercel.app"
     expect(authBaseURL()).toBe("https://conexory-abc.vercel.app")
+  })
+
+  test("uses the stable production domain in production, not the per-deploy URL", () => {
+    process.env.VERCEL_ENV = "production"
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = "conexory.com"
+    process.env.VERCEL_URL = "conexory-abc.vercel.app"
+    expect(authBaseURL()).toBe("https://conexory.com")
+  })
+
+  test("keeps the current deploy on previews even when a production domain exists", () => {
+    process.env.VERCEL_ENV = "preview"
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = "conexory.com"
+    process.env.VERCEL_URL = "conexory-git-feat-abc.vercel.app"
+    expect(authBaseURL()).toBe("https://conexory-git-feat-abc.vercel.app")
   })
 
   test("is undefined when nothing is configured", () => {
