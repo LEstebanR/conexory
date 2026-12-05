@@ -52,6 +52,10 @@ model User {
   referrals             User[]         @relation("UserReferrals")
   feedback              Feedback[]
   lifecycleEmails       LifecycleEmail[]
+  oauthClients          OauthClient[]
+  oauthRefreshTokens    OauthRefreshToken[]
+  oauthAccessTokens     OauthAccessToken[]
+  oauthConsents         OauthConsent[]
 
   @@index([referredById])
   @@map("users")
@@ -157,6 +161,9 @@ model Session {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  oauthRefreshTokens OauthRefreshToken[]
+  oauthAccessTokens  OauthAccessToken[]
+
   @@map("sessions")
 }
 
@@ -188,6 +195,122 @@ model Verification {
   updatedAt  DateTime? @updatedAt
 
   @@map("verifications")
+}
+
+// ── OAuth 2.1 authorization server (@better-auth/oauth-provider + jwt) ──────
+
+model Jwks {
+  id         String    @id @default(cuid())
+  publicKey  String
+  privateKey String
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime?
+
+  @@map("jwks")
+}
+
+model OauthClient {
+  id                      String    @id @default(cuid())
+  clientId                String    @unique
+  clientSecret            String?
+  disabled                Boolean?  @default(false)
+  skipConsent             Boolean?
+  enableEndSession        Boolean?
+  subjectType             String?
+  scopes                  String[]
+  userId                  String?
+  user                    User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt               DateTime? @default(now())
+  updatedAt               DateTime? @updatedAt
+  name                    String?
+  uri                     String?
+  icon                    String?
+  contacts                String[]
+  tos                     String?
+  policy                  String?
+  softwareId              String?
+  softwareVersion         String?
+  softwareStatement       String?
+  redirectUris            String[]
+  postLogoutRedirectUris  String[]
+  tokenEndpointAuthMethod String?
+  grantTypes              String[]
+  responseTypes           String[]
+  public                  Boolean?
+  type                    String?
+  requirePKCE             Boolean?
+  referenceId             String?
+  metadata                Json?
+
+  refreshTokens OauthRefreshToken[]
+  accessTokens  OauthAccessToken[]
+  consents      OauthConsent[]
+
+  @@index([userId])
+  @@map("oauth_clients")
+}
+
+model OauthRefreshToken {
+  id          String      @id @default(cuid())
+  token       String      @unique
+  clientId    String
+  client      OauthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  sessionId   String?
+  session     Session?    @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  referenceId String?
+  expiresAt   DateTime?
+  createdAt   DateTime?   @default(now())
+  revoked     DateTime?
+  authTime    DateTime?
+  scopes      String[]
+
+  accessTokens OauthAccessToken[]
+
+  @@index([clientId])
+  @@index([sessionId])
+  @@index([userId])
+  @@map("oauth_refresh_tokens")
+}
+
+model OauthAccessToken {
+  id          String             @id @default(cuid())
+  token       String?            @unique
+  clientId    String
+  client      OauthClient        @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  sessionId   String?
+  session     Session?           @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  userId      String?
+  user        User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  referenceId String?
+  refreshId   String?
+  refresh     OauthRefreshToken? @relation(fields: [refreshId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime?
+  createdAt   DateTime?          @default(now())
+  scopes      String[]
+
+  @@index([clientId])
+  @@index([sessionId])
+  @@index([userId])
+  @@index([refreshId])
+  @@map("oauth_access_tokens")
+}
+
+model OauthConsent {
+  id          String      @id @default(cuid())
+  clientId    String
+  client      OauthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  userId      String?
+  user        User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  referenceId String?
+  scopes      String[]
+  createdAt   DateTime?   @default(now())
+  updatedAt   DateTime?   @updatedAt
+
+  @@index([clientId])
+  @@index([userId])
+  @@map("oauth_consents")
 }
 
 model Suggestion {

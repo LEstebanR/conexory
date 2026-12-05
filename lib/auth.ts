@@ -1,24 +1,25 @@
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
 import { nextCookies } from "better-auth/next-js"
+import { jwt } from "better-auth/plugins"
+import { oauthProvider } from "@better-auth/oauth-provider"
 import { headers } from "next/headers"
 import { unstable_rethrow } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import { authBaseURL, MCP_RESOURCE_PATH, MCP_SCOPES } from "@/lib/oauth"
 import { sendResetPasswordEmail, sendVerificationEmail, sendWelcome } from "@/lib/email"
 import { reportError } from "@/lib/report-error"
 import { forgetSignupSource, signupSourceFromCookies } from "@/lib/attribution"
 import { trackSignupCompleted } from "@/lib/analytics"
+
+const baseURL = authBaseURL()
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
 
-  // On Vercel previews the URL is dynamic: if there's no fixed BETTER_AUTH_URL,
-  // derive the base from the current deploy so the origin check doesn't fail.
-  baseURL:
-    process.env.BETTER_AUTH_URL ??
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined),
+  baseURL,
 
   trustedOrigins: [
     ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
@@ -126,7 +127,25 @@ export const auth = betterAuth({
   },
 
   // Must stay last: lets Server Actions set the session cookie via next/headers.
-  plugins: [nextCookies()],
+  plugins: [
+    jwt(),
+    oauthProvider({
+      loginPage: "/login",
+      consentPage: "/oauth/consentimiento",
+      scopes: [...MCP_SCOPES],
+      // Every token must belong to an agent who consented; client_credentials
+      // would let any self-registered client mint user-less tokens.
+      grantTypes: ["authorization_code", "refresh_token"],
+      // Claude and ChatGPT register themselves on the fly as public clients
+      // (PKCE, no secret); there's no pre-shared credential to require.
+      allowDynamicClientRegistration: true,
+      allowUnauthenticatedClientRegistration: true,
+      validAudiences: baseURL ? [`${baseURL}${MCP_RESOURCE_PATH}`] : undefined,
+      // Served from app/.well-known/oauth-authorization-server.
+      silenceWarnings: { oauthAuthServerConfig: true },
+    }),
+    nextCookies(),
+  ],
 })
 
 export type Session = typeof auth.$Infer.Session

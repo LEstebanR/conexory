@@ -3,6 +3,7 @@ import { z } from "zod"
 export const loginSchema = z.object({
   email: z.email("Ingresa un correo electrónico válido."),
   password: z.string().min(1, "La contraseña es obligatoria."),
+  oauthQuery: z.string().max(4096).optional(),
 })
 
 export const registerSchema = z
@@ -12,6 +13,7 @@ export const registerSchema = z
     password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres."),
     confirmPassword: z.string().min(1, "Confirma tu contraseña."),
     terms: z.literal("on", { message: "Debes aceptar los términos para continuar." }),
+    oauthQuery: z.string().max(4096).optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Las contraseñas no coinciden.",

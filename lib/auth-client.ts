@@ -2,6 +2,7 @@
 
 import { createAuthClient } from "better-auth/react"
 import { inferAdditionalFields } from "better-auth/client/plugins"
+import { oauthProviderClient } from "@better-auth/oauth-provider/client"
 import type { auth } from "@/lib/auth"
 
 export const authClient = createAuthClient({
@@ -11,7 +12,9 @@ export const authClient = createAuthClient({
     typeof window !== "undefined"
       ? window.location.origin
       : "http://localhost:3000",
-  plugins: [inferAdditionalFields<typeof auth>()],
+  // oauthProviderClient forwards the signed OAuth query on sign-in calls, so a
+  // Google login started from an MCP authorization resumes that flow.
+  plugins: [inferAdditionalFields<typeof auth>(), oauthProviderClient()],
 })
 
 export const { signIn, signUp, signOut, useSession, getSession } = authClient

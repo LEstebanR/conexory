@@ -1,12 +1,14 @@
 "use client"
 
 import { useState, useActionState } from "react"
+import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { Eye, EyeOff, ArrowRight, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { signIn } from "@/lib/auth-client"
+import { signedOAuthQuery } from "@/lib/oauth-query"
 import { loginAction } from "./actions"
 
 function GoogleIcon() {
@@ -29,6 +31,8 @@ export default function LoginPage() {
     const r = new URLSearchParams(window.location.search).get("redirect")
     return r?.startsWith("/") ? r : "/dashboard"
   })
+
+  const oauthQuery = signedOAuthQuery(useSearchParams().toString())
 
   const [passwordReset] = useState(() => {
     if (typeof window === "undefined") return false
@@ -116,6 +120,7 @@ export default function LoginPage() {
 
           <form action={formAction} noValidate className="space-y-4">
             <input type="hidden" name="redirect" value={redirectTo} />
+            <input type="hidden" name="oauth_query" value={oauthQuery ?? ""} />
             <div className="space-y-1.5">
               <label htmlFor="email" className="block text-sm font-semibold text-ink">
                 Correo electrónico
@@ -187,7 +192,13 @@ export default function LoginPage() {
         <p className="text-center text-sm text-body mt-6">
           ¿No tienes cuenta?{" "}
           <Link
-            href={redirectTo !== "/dashboard" ? `/register?redirect=${encodeURIComponent(redirectTo)}` : "/register"}
+            href={
+              oauthQuery
+                ? `/register?${oauthQuery}`
+                : redirectTo !== "/dashboard"
+                  ? `/register?redirect=${encodeURIComponent(redirectTo)}`
+                  : "/register"
+            }
             className="font-bold text-ink hover:opacity-70 transition-opacity"
           >
             Crear cuenta gratis

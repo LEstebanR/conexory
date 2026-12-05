@@ -44,6 +44,23 @@ describe("loginAction", () => {
     await expect(loginAction({}, fd)).rejects.toThrow("REDIRECT:/dashboard")
   })
 
+  test("forwards the signed OAuth query to better-auth", async () => {
+    const fd = formData({ ...validFields, oauth_query: "client_id=abc&exp=1&sig=xyz" })
+    await expect(loginAction({}, fd)).rejects.toThrow("REDIRECT:/dashboard")
+    const call = mockSignInEmail.mock.calls.at(-1)?.[0] as { body: Record<string, unknown> }
+    expect(call.body.oauth_query).toBe("client_id=abc&exp=1&sig=xyz")
+  })
+
+  test("follows the authorization server's redirect when resuming an OAuth flow", async () => {
+    mockSignInEmail.mockImplementationOnce(() =>
+      Promise.resolve({ redirect: true, url: "http://localhost:3000/oauth/consentimiento?sig=x" })
+    )
+    const fd = formData({ ...validFields, oauth_query: "client_id=abc&sig=xyz" })
+    await expect(loginAction({}, fd)).rejects.toThrow(
+      "REDIRECT:http://localhost:3000/oauth/consentimiento?sig=x"
+    )
+  })
+
   test("maps a known APIError code to a friendly message", async () => {
     mockSignInEmail.mockImplementationOnce(() =>
       Promise.reject(new APIError("UNAUTHORIZED", { code: "INVALID_EMAIL_OR_PASSWORD" }))

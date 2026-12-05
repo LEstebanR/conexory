@@ -24,6 +24,8 @@ const UNTESTED_ALLOWLIST: Record<string, string> = {
   "lib/flyer/fotos.tsx": "image rendering template",
   "lib/flyer/sin-fotos.tsx": "image rendering template",
   "app/api/auth/[...all]/route.ts": "one-line better-auth handler re-export",
+  "app/.well-known/oauth-authorization-server/[[...issuer]]/route.ts": "one-line oauth-provider metadata handler re-export",
+  "app/.well-known/oauth-protected-resource/[[...resource]]/route.ts": "bun test skips dot-folders; the metadata it serves is tested in lib/oauth.test.ts",
   "app/p/[slug]/og.jpg/route.tsx": "OG image rendering, checked with a link preview",
 }
 
@@ -33,12 +35,15 @@ function isTestOrHelper(path: string) {
   return /\.test\.tsx?$/.test(path) || path.startsWith("lib/test-utils/")
 }
 
+// bun test's discovery skips dot-folders, so a test there would never run.
 function hasSiblingTest(path: string) {
+  if (path.split("/").some((segment) => segment.startsWith("."))) return false
   const base = path.replace(/\.tsx?$/, "")
   return existsSync(`${base}.test.ts`) || existsSync(`${base}.test.tsx`)
 }
 
-const sources = SOURCE_GLOBS.flatMap((pattern) => [...new Glob(pattern).scanSync(".")])
+// dot: true so routes under app/.well-known aren't silently skipped.
+const sources = SOURCE_GLOBS.flatMap((pattern) => [...new Glob(pattern).scanSync({ cwd: ".", dot: true })])
   .map((path) => path.replaceAll("\\", "/"))
   .filter((path) => !isTestOrHelper(path))
 
