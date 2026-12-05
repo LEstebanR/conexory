@@ -1,13 +1,16 @@
 export const MCP_SCOPES = ["account:read", "offline_access"] as const
 export const MCP_RESOURCE_PATH = "/api/mcp"
 
-// On Vercel previews the URL is dynamic: if there's no fixed BETTER_AUTH_URL,
-// derive the base from the current deploy so the origin check doesn't fail.
+// The base doubles as the OAuth issuer, so production must use its stable
+// domain: VERCEL_URL changes on every deploy and would invalidate the tokens
+// of every connected assistant. Previews have no stable domain, so they fall
+// back to the current deploy so the origin check doesn't fail.
 export function authBaseURL(): string | undefined {
-  return (
-    process.env.BETTER_AUTH_URL ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined)
-  )
+  if (process.env.BETTER_AUTH_URL) return process.env.BETTER_AUTH_URL
+  if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  }
+  return process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined
 }
 
 // RFC 9728 metadata for the MCP endpoint: tells Claude/ChatGPT which
