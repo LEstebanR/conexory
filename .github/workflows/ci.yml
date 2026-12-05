@@ -112,6 +112,8 @@ jobs:
       DIRECT_URL: postgresql://postgres:postgres@localhost:5432/conexory_e2e
       # Throwaway — signs sessions in the ephemeral Postgres container above.
       BETTER_AUTH_SECRET: e2e-ci-only-throwaway-secret-not-used-anywhere-else
+      # The oauth-provider plugin needs a static issuer URL; matches playwright.config.ts.
+      BETTER_AUTH_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
