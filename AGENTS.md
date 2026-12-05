@@ -236,7 +236,7 @@ The system is **monochrome white/black/grays**, inspired by Uber (see `DESIGN.md
 ### URLs and domain
 
 - The canonical public URL is resolved with `getAppUrl()` (`lib/urls.ts`): `APP_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → `VERCEL_URL` → `localhost`. Use it for every absolute link (public link `/p/[slug]`, `metadataBase`/OG, sitemap, robots). **Never hardcode the URL or read `NEXT_PUBLIC_APP_URL`.**
-- **Auth is different:** better-auth's `baseURL`/origin check needs the **current deploy's host**, not the canonical one — client-side `window.location.origin`, server-side it's derived from `VERCEL_URL` (+ `trustedOrigins` so previews pass the origin check). Don't use `getAppUrl()` for auth.
+- **Auth is different:** better-auth's `baseURL`/origin check needs the **current deploy's host**, not the canonical one — client-side `window.location.origin`, server-side `authBaseURL()` (`lib/oauth.ts`) derives it from `VERCEL_URL` on previews (+ `trustedOrigins` so they pass the origin check) and from `VERCEL_PROJECT_PRODUCTION_URL` in production, because the base is also the OAuth issuer and must not change between deploys. Don't use `getAppUrl()` for auth.
 - URL env vars can come through **empty** (`""`) in some Vercel scopes; when deriving, treat `""` as absent (use `||`, not `??`).
 
 ---
@@ -250,7 +250,7 @@ See `.env.example` for the full list. The critical ones:
 | `DATABASE_URL` | Pooled connection to Neon (for Prisma in edge/serverless) |
 | `DIRECT_URL` | Direct connection to Neon (for migrations) |
 | `BETTER_AUTH_SECRET` | Session signing |
-| `BETTER_AUTH_URL` | Optional — auth base; derived from the request / `VERCEL_URL` if missing |
+| `BETTER_AUTH_URL` | Auth base and OAuth issuer (`lib/oauth.ts` → `authBaseURL()`). **Required locally** (`http://localhost:3000`): the OAuth provider plugin fails at init without a static URL. On Vercel it's optional: production derives it from `VERCEL_PROJECT_PRODUCTION_URL` (stable issuer), previews from `VERCEL_URL` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob (the SDK reads it on its own) |
 | `GOOGLE_AI_API_KEY` | Google AI Studio (Gemini Flash, free tier) to improve the WhatsApp message with AI; if missing, the action returns a friendly error |
