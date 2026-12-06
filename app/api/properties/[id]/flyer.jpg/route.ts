@@ -1,6 +1,7 @@
 import { createHash } from "crypto"
 import { list, put } from "@vercel/blob"
 import { z } from "zod"
+import { trackEvent } from "@/lib/analytics"
 import { getSession } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { generateFlyerJpeg, FLYER_RENDER_VERSION } from "@/lib/flyer"
@@ -89,6 +90,9 @@ export async function GET(
     addRandomSuffix: false,
     allowOverwrite: true,
   }).catch(() => null)
+
+  // Cached downloads are not new generations.
+  await trackEvent(session.user.id, "dashboard_flyer_generated", { template: query.template })
 
   return new Response(new Uint8Array(jpeg), {
     headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, no-store" },
