@@ -1,4 +1,5 @@
-import { describe, test, expect, mock, beforeEach } from "bun:test"
+import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from "bun:test"
+import * as analytics from "@/lib/analytics"
 
 type Session = { user: { id: string } } | null
 
@@ -55,6 +56,7 @@ mock.module("@/lib/flyer", () => ({
 // next/headers is mocked globally in test-setup.ts.
 
 const { GET } = await import("./route")
+let trackEventSpy: ReturnType<typeof spyOn<typeof analytics, "trackEvent">>
 
 function makeRequest(search = ""): Request {
   return new Request(`https://conexory.com/api/properties/p1/flyer.jpg${search}`)
@@ -65,6 +67,7 @@ function ctx(id: string) {
 }
 
 beforeEach(() => {
+  trackEventSpy = spyOn(analytics, "trackEvent").mockImplementation(async () => {})
   mockGetSession.mockImplementation(() => Promise.resolve({ user: { id: "u1" } }))
   mockPropertyFindUnique.mockImplementation(() => Promise.resolve(baseProperty))
   mockList.mockImplementation(() => Promise.resolve({ blobs: [] }))
@@ -73,17 +76,23 @@ beforeEach(() => {
   mockGenerateFlyerJpeg.mockImplementation(() => Promise.resolve(Buffer.from("fake-jpeg-bytes")))
 })
 
+afterEach(() => {
+  trackEventSpy.mockRestore()
+})
+
 describe("GET /api/properties/[id]/flyer.jpg", () => {
   test("returns 401 when unauthenticated", async () => {
     mockGetSession.mockImplementation(() => Promise.resolve(null))
     const res = await GET(makeRequest(), ctx("p1"))
     expect(res.status).toBe(401)
+    expect(trackEventSpy).not.toHaveBeenCalled()
   })
 
   test("returns 404 when the property isn't the user's", async () => {
     mockPropertyFindUnique.mockImplementation(() => Promise.resolve(null))
     const res = await GET(makeRequest(), ctx("p1"))
     expect(res.status).toBe(404)
+    expect(trackEventSpy).not.toHaveBeenCalled()
   })
 
   test("generates and returns a fresh JPEG when nothing is cached", async () => {
@@ -92,6 +101,8 @@ describe("GET /api/properties/[id]/flyer.jpg", () => {
     expect(res.headers.get("Content-Type")).toBe("image/jpeg")
     expect(mockGenerateFlyerJpeg).toHaveBeenCalledTimes(1)
     expect(mockPut).toHaveBeenCalledTimes(1)
+    expect(trackEventSpy).toHaveBeenCalledTimes(1)
+    expect(trackEventSpy).toHaveBeenCalledWith("u1", "dashboard_flyer_generated", { template: "clasica" })
     const body = await res.arrayBuffer()
     expect(Buffer.from(body).toString()).toBe("fake-jpeg-bytes")
   })
@@ -104,6 +115,7 @@ describe("GET /api/properties/[id]/flyer.jpg", () => {
     expect(res.status).toBe(302)
     expect(res.headers.get("location")).toBe("https://blob.example.com/cached.jpg")
     expect(mockGenerateFlyerJpeg).not.toHaveBeenCalled()
+    expect(trackEventSpy).not.toHaveBeenCalled()
   })
 
   test("strips the contacto info block when the agent hid contact for this property", async () => {
