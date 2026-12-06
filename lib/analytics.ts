@@ -12,6 +12,7 @@ type FunnelEventProperties = {
   upgrade_page_viewed: Record<string, never>
   upgrade_completed: { source: "card" | "webhook" }
   flyer_tool_generated: { template: string; watermark: boolean; photos: number }
+  dashboard_flyer_generated: { template: string }
 }
 
 export type FunnelEvent = keyof FunnelEventProperties
