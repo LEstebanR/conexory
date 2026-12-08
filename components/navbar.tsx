@@ -6,11 +6,13 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Menu, X } from "lucide-react"
 import { FLYER_TOOL_PATH } from "@/lib/urls"
+import { cn } from "@/lib/utils"
 
 const navLinks = [
   { label: "Funciones", href: "/#features" },
   { label: "Precios", href: "/#pricing" },
-  { label: "Generador de flyers", href: FLYER_TOOL_PATH },
+  // Between md and lg the desktop row has no room for a third link; the hero CTA covers it there.
+  { label: "Generador de flyers", href: FLYER_TOOL_PATH, desktopFromLg: true },
 ]
 
 export default function Navbar() {
@@ -41,7 +43,10 @@ export default function Navbar() {
               <a
                 key={link.label}
                 href={link.href}
-                className="text-sm font-medium text-body hover:text-ink hover:bg-canvas-soft rounded-full px-4 py-2 transition-colors"
+                className={cn(
+                  "whitespace-nowrap text-sm font-medium text-body hover:text-ink hover:bg-canvas-soft rounded-full px-4 py-2 transition-colors",
+                  link.desktopFromLg && "hidden lg:inline-block"
+                )}
               >
                 {link.label}
               </a>
