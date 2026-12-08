@@ -5,10 +5,12 @@ import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Menu, X } from "lucide-react"
+import { FLYER_TOOL_PATH } from "@/lib/urls"
 
 const navLinks = [
   { label: "Funciones", href: "/#features" },
   { label: "Precios", href: "/#pricing" },
+  { label: "Generador de flyers", href: FLYER_TOOL_PATH },
 ]
 
 export default function Navbar() {
