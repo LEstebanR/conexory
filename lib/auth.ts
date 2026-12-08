@@ -153,6 +153,9 @@ export const auth = betterAuth({
       // Clients self-register through DCR and are never linked to a resource
       // row, so the default per-client check would refuse every MCP token.
       enforcePerClientResources: false,
+      // The config is the source of truth for the MCP resource: "merge" updates
+      // the stored row when MCP_SCOPES changes, instead of keeping the first seed.
+      resourceSeedMode: "merge",
     }),
     nextCookies(),
   ],

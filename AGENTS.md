@@ -2,7 +2,7 @@
 
 ## Critical warning: Next.js 16
 
-This app uses **Next.js 16.2.6** — a version with breaking changes relative to 15.x. Before writing any code related to routing, metadata, headers or caching, read the relevant guide in `node_modules/next/dist/docs/`. Do not assume the behavior of earlier versions.
+This app uses **Next.js 16.4.6** — a version with breaking changes relative to 15.x. Before writing any code related to routing, metadata, headers or caching, read the relevant guide in `node_modules/next/dist/docs/`. Do not assume the behavior of earlier versions.
 
 Key changes already present in this project:
 - `headers()`, `cookies()`, `params` and `searchParams` are **Promises** — always use `await`
@@ -23,12 +23,12 @@ Key changes already present in this project:
 
 | Layer | Technology | Version |
 |---|---|---|
-| Framework | Next.js (App Router) | 16.2.6 |
+| Framework | Next.js (App Router) | 16.4.6 |
 | UI | React | 19.2.4 |
 | Language | TypeScript | 5 |
 | Styling | Tailwind CSS | 4 |
 | Components | Radix UI + Lucide React | — |
-| Auth | better-auth | 1.6.13 |
+| Auth | better-auth | 1.7.30 |
 | ORM | Prisma | 5 |
 | Database | PostgreSQL (Neon serverless) | — |
 | Storage | Vercel Blob | 2.4.0 |
