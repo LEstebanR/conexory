@@ -1,7 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Mail } from "lucide-react"
-import { SUPPORT_EMAIL } from "@/lib/urls"
+import { FLYER_TOOL_PATH, SUPPORT_EMAIL } from "@/lib/urls"
 
 function InstagramIcon({ className }: { className?: string }) {
   return (
@@ -39,7 +39,7 @@ const links = {
     { label: "Funciones", href: "/#features" },
     { label: "Precios", href: "/precios" },
     { label: "Propiedades", href: "/propiedades" },
-    { label: "Generador de flyers", href: "/herramientas/generador-de-flyers" },
+    { label: "Generador de flyers", href: FLYER_TOOL_PATH },
     { label: "Blog", href: "/blog" },
   ],
   Legal: [
