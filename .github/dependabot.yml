@@ -1,0 +1,19 @@
+# "bun" rather than "npm": the repo only has bun.lock, which the npm ecosystem
+# would leave out of sync with package.json (CI installs with --frozen-lockfile).
+version: 2
+updates:
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "America/Bogota"
+    open-pull-requests-limit: 5
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+        patterns: ["*"]
