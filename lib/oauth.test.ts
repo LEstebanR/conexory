@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test"
-import { authBaseURL, mcpProtectedResourceMetadata } from "./oauth"
+import { authBaseURL, isLoopbackRedirect, mcpProtectedResourceMetadata } from "./oauth"
 
 const ENV_KEYS = [
   "BETTER_AUTH_URL",
@@ -70,5 +70,20 @@ describe("mcpProtectedResourceMetadata", () => {
     expect(mcpProtectedResourceMetadata("http://localhost:3000").resource).toBe(
       "http://localhost:3000/api/mcp"
     )
+  })
+})
+
+describe("isLoopbackRedirect", () => {
+  test("accepts the loopback callbacks local MCP clients register", () => {
+    expect(isLoopbackRedirect(new URL("http://localhost:33418/callback"))).toBe(true)
+    expect(isLoopbackRedirect(new URL("http://127.0.0.1:6274/oauth/callback"))).toBe(true)
+    expect(isLoopbackRedirect(new URL("http://[::1]:8080/cb"))).toBe(true)
+  })
+
+  test("rejects every other host", () => {
+    expect(isLoopbackRedirect(new URL("http://example.com/cb"))).toBe(false)
+    expect(isLoopbackRedirect(new URL("http://localhost.example.com/cb"))).toBe(false)
+    expect(isLoopbackRedirect(new URL("http://127.0.0.1.nip.io/cb"))).toBe(false)
+    expect(isLoopbackRedirect(new URL("http://192.168.1.10/cb"))).toBe(false)
   })
 })
