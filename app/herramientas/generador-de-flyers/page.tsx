@@ -7,10 +7,10 @@ import { attributedHref } from "@/lib/attribution"
 import { PUBLIC_FLYER_TEMPLATE_IDS } from "@/lib/flyer-options"
 import { serializeJsonLd } from "@/lib/json-ld"
 import { pageMetadata } from "@/lib/page-metadata"
-import { getAppUrl } from "@/lib/urls"
+import { FLYER_TOOL_PATH, getAppUrl } from "@/lib/urls"
 import FlyerGenerator from "./flyer-generator"
 
-const PATH = "/herramientas/generador-de-flyers"
+const PATH = FLYER_TOOL_PATH
 const TITLE = "Generador de flyers inmobiliarios gratis"
 const DESCRIPTION =
   "Crea flyers y volantes inmobiliarios gratis en segundos: llena los datos del inmueble, sube tus fotos y descarga una imagen lista para Instagram y WhatsApp. Sin registrarte."

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import TrackedLink from "@/components/tracked-link";
+import { FLYER_TOOL_PATH } from "@/lib/urls";
 
 // Real screenshot of /p/[slug] — see components/hero.tsx history for the
 // CSS mock this replaced. Regenerate via the same demo-data flow if the
@@ -79,12 +80,17 @@ export default function Hero() {
           </p>
 
           <div
-            className="mt-10 animate-fade-up"
+            className="mt-10 flex flex-col sm:flex-row gap-3 animate-fade-up"
             style={{ animationDelay: "240ms" }}
           >
             <Button size="xl" className="h-14 px-8 w-full sm:w-auto" asChild>
               <TrackedLink href="/register" cta="register" location="hero">
                 Crear cuenta gratis
+              </TrackedLink>
+            </Button>
+            <Button size="xl" variant="secondary" className="h-14 px-8 w-full sm:w-auto" asChild>
+              <TrackedLink href={FLYER_TOOL_PATH} cta="flyer_tool" location="hero">
+                Crear un flyer gratis
               </TrackedLink>
             </Button>
           </div>

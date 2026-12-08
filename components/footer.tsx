@@ -1,7 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Mail } from "lucide-react"
-import { SUPPORT_EMAIL } from "@/lib/urls"
+import { FLYER_TOOL_PATH, SUPPORT_EMAIL } from "@/lib/urls"
 import TrackedLink from "@/components/tracked-link"
 
 function InstagramIcon({ className }: { className?: string }) {
@@ -29,7 +29,6 @@ function YouTubeIcon({ className }: { className?: string }) {
   )
 }
 
-const FLYER_TOOL_PATH = "/herramientas/generador-de-flyers"
 const footerLinkClass = "text-sm text-mute hover:text-white transition-colors"
 
 const socialLinks = [
