@@ -12,6 +12,7 @@ import PricingTeaser from "@/components/pricing-teaser"
 import SignupCTA from "@/components/signup-cta"
 import Footer from "@/components/footer"
 import AccountDeletedToast from "@/components/account-deleted-toast"
+import TrackPageview from "@/components/track-pageview"
 import { reportError } from "@/lib/report-error"
 
 export const metadata: Metadata = {
@@ -87,6 +88,7 @@ export default async function Home() {
       <SignupCTA />
       <Footer />
       <AccountDeletedToast />
+      <TrackPageview />
     </main>
   )
 }

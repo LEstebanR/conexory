@@ -3,9 +3,17 @@ import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test"
 const mockInit = mock((...args: [string, Record<string, unknown>]) => void args)
 const mockCaptureException = mock((...args: [unknown, unknown]) => void args)
 const mockRegister = mock((...args: [Record<string, unknown>]) => void args)
+const mockCapture = mock((...args: [string, Record<string, unknown>?]) => void args)
+const ANON_ID = "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
 
 mock.module("posthog-js", () => ({
-  default: { init: mockInit, captureException: mockCaptureException, register: mockRegister },
+  default: {
+    init: mockInit,
+    captureException: mockCaptureException,
+    register: mockRegister,
+    capture: mockCapture,
+    get_distinct_id: () => ANON_ID,
+  },
 }))
 
 const {
@@ -13,6 +21,8 @@ const {
   captureClientError,
   captureBoundaryError,
   captureUncaughtErrors,
+  captureClientEvent,
+  capturePageview,
   stripUrlQueries,
   resetPostHogClientForTests,
 } = await import(
@@ -23,15 +33,31 @@ type Listener = (event: Record<string, unknown>) => void
 
 const originalKey = process.env.NEXT_PUBLIC_POSTHOG_KEY
 const hadWindow = "window" in globalThis
+const hadDocument = "document" in globalThis
 let listeners: Record<string, Listener> = {}
+let cookies: string[] = []
 
 function setWindow(value: object | undefined) {
   if (value === undefined) delete (globalThis as { window?: unknown }).window
   else (globalThis as { window?: unknown }).window = value
 }
 
+function setDocument(value: object | undefined) {
+  if (value === undefined) delete (globalThis as { document?: unknown }).document
+  else (globalThis as { document?: unknown }).document = value
+}
+
+function fakeDocument() {
+  return {
+    set cookie(value: string) {
+      cookies.push(value)
+    },
+  }
+}
+
 function fakeWindow() {
   return {
+    location: { protocol: "https:" },
     addEventListener: (type: string, listener: Listener) => {
       listeners[type] = listener
     },
@@ -43,18 +69,23 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 beforeEach(() => {
   process.env.NEXT_PUBLIC_POSTHOG_KEY = "phc_test"
   listeners = {}
+  cookies = []
   setWindow(fakeWindow())
+  setDocument(fakeDocument())
   resetPostHogClientForTests()
   mockInit.mockClear()
   mockInit.mockImplementation(() => {})
   mockCaptureException.mockClear()
   mockRegister.mockClear()
+  mockCapture.mockClear()
+  mockCapture.mockImplementation(() => {})
 })
 
 afterAll(() => {
   if (originalKey === undefined) delete process.env.NEXT_PUBLIC_POSTHOG_KEY
   else process.env.NEXT_PUBLIC_POSTHOG_KEY = originalKey
   if (!hadWindow) setWindow(undefined)
+  if (!hadDocument) setDocument(undefined)
   resetPostHogClientForTests()
 })
 
@@ -74,6 +105,7 @@ describe("loadPostHog", () => {
       autocapture: false,
       capture_pageview: false,
       disable_session_recording: true,
+      persistence: "sessionStorage",
       before_send: stripUrlQueries,
     })
   })
@@ -181,6 +213,54 @@ describe("captureUncaughtErrors", () => {
     process.env.NEXT_PUBLIC_POSTHOG_KEY = ""
     captureUncaughtErrors()
     expect(listeners).toEqual({})
+  })
+})
+
+describe("capturePageview", () => {
+  test("sends a pageview without touching cookies by default", async () => {
+    await capturePageview()
+
+    expect(mockCapture).toHaveBeenCalledWith("$pageview")
+    expect(cookies).toEqual([])
+  })
+
+  test("hands the anonymous id to the server for the sign-up page", async () => {
+    await capturePageview({ linkSignup: true })
+
+    expect(mockCapture).toHaveBeenCalledWith("$pageview")
+    expect(cookies).toEqual([`ph_anon_id=${ANON_ID}; path=/; max-age=86400; samesite=lax; secure`])
+  })
+
+  test("does nothing without a key", async () => {
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = ""
+    await capturePageview({ linkSignup: true })
+
+    expect(mockCapture).not.toHaveBeenCalled()
+    expect(cookies).toEqual([])
+  })
+
+  test("never rejects", async () => {
+    mockCapture.mockImplementationOnce(() => {
+      throw new Error("blocked")
+    })
+    await expect(capturePageview()).resolves.toBeUndefined()
+  })
+})
+
+describe("captureClientEvent", () => {
+  test("sends the event with its properties", async () => {
+    await captureClientEvent("landing_cta_clicked", { cta: "register", location: "hero" })
+
+    expect(mockCapture).toHaveBeenCalledWith("landing_cta_clicked", { cta: "register", location: "hero" })
+  })
+
+  test("never rejects", async () => {
+    mockCapture.mockImplementationOnce(() => {
+      throw new Error("blocked")
+    })
+    await expect(
+      captureClientEvent("landing_cta_clicked", { cta: "flyer_tool", location: "footer" })
+    ).resolves.toBeUndefined()
   })
 })
 

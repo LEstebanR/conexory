@@ -2,6 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Mail } from "lucide-react"
 import { FLYER_TOOL_PATH, SUPPORT_EMAIL } from "@/lib/urls"
+import TrackedLink from "@/components/tracked-link"
 
 function InstagramIcon({ className }: { className?: string }) {
   return (
@@ -27,6 +28,8 @@ function YouTubeIcon({ className }: { className?: string }) {
     </svg>
   )
 }
+
+const footerLinkClass = "text-sm text-mute hover:text-white transition-colors"
 
 const socialLinks = [
   { label: "Instagram", href: "https://www.instagram.com/conexory/", Icon: InstagramIcon },
@@ -106,12 +109,15 @@ export default function Footer() {
               <ul className="space-y-2.5">
                 {items.map((item) => (
                   <li key={item.label}>
-                    <Link
-                      href={item.href}
-                      className="text-sm text-mute hover:text-white transition-colors"
-                    >
-                      {item.label}
-                    </Link>
+                    {item.href === FLYER_TOOL_PATH ? (
+                      <TrackedLink href={item.href} cta="flyer_tool" location="footer" className={footerLinkClass}>
+                        {item.label}
+                      </TrackedLink>
+                    ) : (
+                      <Link href={item.href} className={footerLinkClass}>
+                        {item.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

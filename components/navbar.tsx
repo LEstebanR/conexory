@@ -4,6 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
+import TrackedLink from "@/components/tracked-link"
 import { Menu, X } from "lucide-react"
 import { FLYER_TOOL_PATH } from "@/lib/urls"
 import { cn } from "@/lib/utils"
@@ -12,7 +13,7 @@ const navLinks = [
   { label: "Funciones", href: "/#features" },
   { label: "Precios", href: "/#pricing" },
   // Between md and lg the desktop row has no room for a third link; the hero CTA covers it there.
-  { label: "Generador de flyers", href: FLYER_TOOL_PATH, desktopFromLg: true },
+  { label: "Generador de flyers", href: FLYER_TOOL_PATH, desktopFromLg: true, cta: "flyer_tool" as const },
 ]
 
 export default function Navbar() {
@@ -39,18 +40,21 @@ export default function Navbar() {
           </Link>
 
           <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className={cn(
-                  "whitespace-nowrap text-sm font-medium text-body hover:text-ink hover:bg-canvas-soft rounded-full px-4 py-2 transition-colors",
-                  link.desktopFromLg && "hidden lg:inline-block"
-                )}
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const className = cn(
+                "whitespace-nowrap text-sm font-medium text-body hover:text-ink hover:bg-canvas-soft rounded-full px-4 py-2 transition-colors",
+                link.desktopFromLg && "hidden lg:inline-block"
+              )
+              return link.cta ? (
+                <TrackedLink key={link.label} href={link.href} cta={link.cta} location="navbar" className={className}>
+                  {link.label}
+                </TrackedLink>
+              ) : (
+                <a key={link.label} href={link.href} className={className}>
+                  {link.label}
+                </a>
+              )
+            })}
           </div>
 
           <div className="hidden md:flex items-center gap-2">
@@ -58,7 +62,9 @@ export default function Navbar() {
               <Link href="/login">Iniciar sesión</Link>
             </Button>
             <Button size="sm" asChild>
-              <Link href="/register">Crear cuenta gratis</Link>
+              <TrackedLink href="/register" cta="register" location="navbar">
+                Crear cuenta gratis
+              </TrackedLink>
             </Button>
           </div>
 
@@ -77,16 +83,26 @@ export default function Navbar() {
     {isOpen && (
       <div className="md:hidden fixed inset-x-0 top-16 bottom-0 z-40 bg-white overflow-y-auto">
         <div className="px-4 py-4 space-y-1">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="block px-3 py-3 text-base font-medium text-ink hover:bg-canvas-soft rounded-full transition-colors"
-              onClick={() => setIsOpen(false)}
-            >
-              {link.label}
-            </a>
-          ))}
+          {navLinks.map((link) => {
+            const className =
+              "block px-3 py-3 text-base font-medium text-ink hover:bg-canvas-soft rounded-full transition-colors"
+            return link.cta ? (
+              <TrackedLink
+                key={link.label}
+                href={link.href}
+                cta={link.cta}
+                location="navbar_mobile"
+                className={className}
+                onClick={() => setIsOpen(false)}
+              >
+                {link.label}
+              </TrackedLink>
+            ) : (
+              <a key={link.label} href={link.href} className={className} onClick={() => setIsOpen(false)}>
+                {link.label}
+              </a>
+            )
+          })}
           <div className="pt-3 flex flex-col gap-2">
             <Button variant="secondary" size="sm" className="w-full" asChild>
               <Link href="/login" onClick={() => setIsOpen(false)}>
@@ -94,9 +110,14 @@ export default function Navbar() {
               </Link>
             </Button>
             <Button size="sm" className="w-full" asChild>
-              <Link href="/register" onClick={() => setIsOpen(false)}>
+              <TrackedLink
+                href="/register"
+                cta="register"
+                location="navbar_mobile"
+                onClick={() => setIsOpen(false)}
+              >
                 Crear cuenta gratis
-              </Link>
+              </TrackedLink>
             </Button>
           </div>
         </div>

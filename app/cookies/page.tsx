@@ -28,7 +28,7 @@ export default function CookiesPage() {
     <LegalLayout
       title="Política de Cookies"
       description="Información sobre cómo Conexory utiliza cookies y tecnologías similares para operar la plataforma y mejorar tu experiencia."
-      lastUpdated="10 de noviembre de 2026"
+      lastUpdated="8 de diciembre de 2026"
       sections={sections}
     >
       <LegalHighlight>
@@ -83,7 +83,9 @@ export default function CookiesPage() {
             </p>
             <p className="text-sm text-body mb-3">
               Nos ayudan a entender cómo se usa la plataforma para mejorarla.
-              Todos los datos son anonimizados.
+              Los datos de navegación son anónimos; si te registras, tus
+              visitas a la página de inicio y al registro de esa misma pestaña
+              quedan asociadas a tu cuenta.
             </p>
             <LegalList
               items={[
@@ -91,6 +93,7 @@ export default function CookiesPage() {
                 "Tipo de dispositivo y navegador.",
                 "Errores técnicos que nos ayudan a detectar problemas.",
                 "Origen de tu registro: si llegaste desde una ficha o un perfil publicado con Conexory. Se guarda hasta 30 días.",
+                "Identificador anónimo de analítica: une tus visitas a la página de inicio y al registro con tu cuenta cuando te registras. Se guarda hasta 24 horas.",
               ]}
             />
             <p className="text-xs text-body mt-3">
