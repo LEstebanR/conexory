@@ -16,8 +16,8 @@ let loading: Promise<PostHog | null> | undefined
 // configured so that it never calls PostHog on its own: no flags, no remote
 // config, no external scripts, no autocapture. Every proxied request is billed
 // by Vercel, so any other page load must cost zero. sessionStorage keeps the
-// anonymous id across the landing → /register navigation in the same tab
-// without setting a cookie.
+// anonymous id across the landing → /register navigation in the same tab; the
+// only cookie is ph_anon_id, written on /register to hand that id to the server.
 export function loadPostHog(): Promise<PostHog | null> {
   const key = posthogKey()
   if (!key || typeof window === "undefined") return Promise.resolve(null)
