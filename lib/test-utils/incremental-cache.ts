@@ -8,13 +8,12 @@ const cacheGlobal = globalThis as typeof globalThis & { __incrementalCache?: Inc
 // unstable_cache needs a request-scoped IncrementalCache that only exists
 // inside a Next.js server. Each test gets a fresh in-memory one so cached
 // public queries don't leak results between tests.
-export function setupIncrementalCache(): { current: () => IncrementalCache } {
+export function setupIncrementalCache(): void {
   let previous: IncrementalCache | undefined
-  let cache: IncrementalCache
 
   beforeEach(() => {
     previous = cacheGlobal.__incrementalCache
-    cache = new IncrementalCache({
+    cacheGlobal.__incrementalCache = new IncrementalCache({
       dev: false,
       requestHeaders: {},
       fs: nodeFs,
@@ -31,12 +30,9 @@ export function setupIncrementalCache(): { current: () => IncrementalCache } {
         preview: PREVIEW_PROPS,
       },
     })
-    cacheGlobal.__incrementalCache = cache
   })
 
   afterEach(() => {
     cacheGlobal.__incrementalCache = previous
   })
-
-  return { current: () => cache }
 }
