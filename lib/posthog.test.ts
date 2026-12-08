@@ -1,6 +1,17 @@
-import { afterEach, describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, mock, test } from "bun:test"
 import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match"
-import { POSTHOG_INGEST_HOST, pathWithoutQuery, posthogContext, posthogKey, posthogRewrites, trailingSlashRedirects } from "./posthog"
+import {
+  POSTHOG_ANON_ID_COOKIE,
+  POSTHOG_INGEST_HOST,
+  anonymousIdFromCookies,
+  forgetAnonymousId,
+  parseAnonymousId,
+  pathWithoutQuery,
+  posthogContext,
+  posthogKey,
+  posthogRewrites,
+  trailingSlashRedirects,
+} from "./posthog"
 
 const originalKey = process.env.NEXT_PUBLIC_POSTHOG_KEY
 
@@ -92,5 +103,37 @@ describe("posthogContext", () => {
     for (const name of names) delete process.env[name]
     process.env.NEXT_PUBLIC_VERCEL_ENV = ""
     expect(posthogContext()).toEqual({ environment: "development", release: null })
+  })
+})
+
+describe("anonymous id cookie", () => {
+  const anonymousId = "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+
+  function cookieContext(value: string | null) {
+    const setCookie = mock((...args: [string, string, { maxAge: number; path: string }]) => void args)
+    return { getCookie: (name: string) => (name === POSTHOG_ANON_ID_COOKIE ? value : null), setCookie }
+  }
+
+  test("accepts only a PostHog-style UUID", () => {
+    expect(parseAnonymousId(anonymousId)).toBe(anonymousId)
+    expect(parseAnonymousId("user@example.com")).toBeNull()
+    expect(parseAnonymousId(`${anonymousId}x`)).toBeNull()
+    expect(parseAnonymousId(undefined)).toBeNull()
+  })
+
+  test("reads the id from the request cookies", () => {
+    expect(anonymousIdFromCookies(cookieContext(anonymousId))).toBe(anonymousId)
+    expect(anonymousIdFromCookies(cookieContext("tampered"))).toBeNull()
+    expect(anonymousIdFromCookies(null)).toBeNull()
+  })
+
+  test("clears the cookie once used, and only if it is there", () => {
+    const present = cookieContext(anonymousId)
+    forgetAnonymousId(present)
+    expect(present.setCookie).toHaveBeenCalledWith(POSTHOG_ANON_ID_COOKIE, "", { maxAge: 0, path: "/" })
+
+    const absent = cookieContext(null)
+    forgetAnonymousId(absent)
+    expect(absent.setCookie).not.toHaveBeenCalled()
   })
 })

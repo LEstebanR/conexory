@@ -1,6 +1,7 @@
 import Link from "next/link"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
+import TrackPageview from "@/components/track-pageview"
 import { Button } from "@/components/ui/button"
 import { attributedHref } from "@/lib/attribution"
 import { PUBLIC_FLYER_TEMPLATE_IDS } from "@/lib/flyer-options"
@@ -130,6 +131,7 @@ export default function FlyerGeneratorPage() {
       </section>
 
       <Footer />
+      <TrackPageview />
     </main>
   )
 }

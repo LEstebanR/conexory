@@ -4,6 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
+import TrackedLink from "@/components/tracked-link"
 import { Menu, X } from "lucide-react"
 
 const navLinks = [
@@ -51,7 +52,9 @@ export default function Navbar() {
               <Link href="/login">Iniciar sesión</Link>
             </Button>
             <Button size="sm" asChild>
-              <Link href="/register">Crear cuenta gratis</Link>
+              <TrackedLink href="/register" cta="register" location="navbar">
+                Crear cuenta gratis
+              </TrackedLink>
             </Button>
           </div>
 
@@ -87,9 +90,14 @@ export default function Navbar() {
               </Link>
             </Button>
             <Button size="sm" className="w-full" asChild>
-              <Link href="/register" onClick={() => setIsOpen(false)}>
+              <TrackedLink
+                href="/register"
+                cta="register"
+                location="navbar_mobile"
+                onClick={() => setIsOpen(false)}
+              >
                 Crear cuenta gratis
-              </Link>
+              </TrackedLink>
             </Button>
           </div>
         </div>

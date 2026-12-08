@@ -7,6 +7,7 @@ import Image from "next/image"
 import { Eye, EyeOff, ArrowRight, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import TrackPageview from "@/components/track-pageview"
 import { cn } from "@/lib/utils"
 import { signIn } from "@/lib/auth-client"
 import { signedOAuthQuery } from "@/lib/oauth-query"
@@ -294,6 +295,7 @@ export default function RegisterPage() {
           </Link>
         </p>
       </div>
+      <TrackPageview linkSignup />
     </main>
   )
 }

@@ -1,4 +1,4 @@
-import Link from "next/link"
+import TrackedLink from "@/components/tracked-link"
 import { Button } from "@/components/ui/button"
 
 export default function SignupCTA() {
@@ -22,9 +22,9 @@ export default function SignupCTA() {
           className="h-14 px-10 border-0"
           asChild
         >
-          <Link href="/register">
+          <TrackedLink href="/register" cta="register" location="signup_cta">
             Crear cuenta gratis
-          </Link>
+          </TrackedLink>
         </Button>
 
         <p className="text-mute text-sm mt-6">

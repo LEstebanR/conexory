@@ -5,8 +5,14 @@ const mockCaptureImmediate = mock((...args: [unknown]) => {
   return Promise.resolve()
 })
 
+const mockIdentifyImmediate = mock((...args: [unknown]) => {
+  void args
+  return Promise.resolve()
+})
+
 class FakePostHog {
   captureImmediate = mockCaptureImmediate
+  identifyImmediate = mockIdentifyImmediate
 }
 
 mock.module("posthog-node", () => ({ PostHog: FakePostHog }))
@@ -29,6 +35,8 @@ beforeEach(() => {
   resetPostHogServerForTests()
   mockCaptureImmediate.mockClear()
   mockCaptureImmediate.mockImplementation(() => Promise.resolve())
+  mockIdentifyImmediate.mockClear()
+  mockIdentifyImmediate.mockImplementation(() => Promise.resolve())
   mockConsoleError.mockClear()
 })
 
@@ -126,5 +134,33 @@ describe("trackSignupCompleted", () => {
       event: "signup_completed",
       properties: { ...context, method: "email", signup_source: "property_page" },
     })
+  })
+
+  test("doesn't identify anyone without an anonymous id", async () => {
+    await trackSignupCompleted({ id: "u4", emailVerified: true })
+
+    expect(mockIdentifyImmediate).not.toHaveBeenCalled()
+  })
+
+  test("merges the browser's anonymous id into the user before the event", async () => {
+    const anonymousId = "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+    await trackSignupCompleted({ id: "u5", emailVerified: true }, null, anonymousId)
+
+    expect(mockIdentifyImmediate).toHaveBeenCalledWith({
+      distinctId: "u5",
+      properties: { $anon_distinct_id: anonymousId },
+    })
+    expect(mockIdentifyImmediate.mock.invocationCallOrder[0]).toBeLessThan(
+      mockCaptureImmediate.mock.invocationCallOrder[0]
+    )
+  })
+
+  test("still sends signup_completed when linking fails", async () => {
+    mockIdentifyImmediate.mockImplementation(() => Promise.reject(new Error("network down")))
+
+    await trackSignupCompleted({ id: "u6", emailVerified: false }, null, "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b")
+
+    expect(mockCaptureImmediate).toHaveBeenCalledWith(expect.objectContaining({ event: "signup_completed" }))
+    expect(mockConsoleError).toHaveBeenCalledWith("[posthog] could not link the anonymous id:", expect.any(Error))
   })
 })

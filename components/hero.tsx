@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import TrackedLink from "@/components/tracked-link";
 
 // Real screenshot of /p/[slug] — see components/hero.tsx history for the
 // CSS mock this replaced. Regenerate via the same demo-data flow if the
@@ -82,7 +83,9 @@ export default function Hero() {
             style={{ animationDelay: "240ms" }}
           >
             <Button size="xl" className="h-14 px-8 w-full sm:w-auto" asChild>
-              <a href="/register">Crear cuenta gratis</a>
+              <TrackedLink href="/register" cta="register" location="hero">
+                Crear cuenta gratis
+              </TrackedLink>
             </Button>
           </div>
           <p

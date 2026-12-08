@@ -6,6 +6,9 @@ import {
   PRO_PROPERTY_LIMIT,
 } from "@/lib/plans"
 import Reveal from "@/components/reveal"
+import TrackedLink from "@/components/tracked-link"
+
+const ctaClass = "flex items-center justify-center h-11 rounded-full text-sm font-bold transition-colors"
 
 const plans = [
   {
@@ -85,17 +88,20 @@ export default function PricingTeaser() {
                   ))}
                 </ul>
 
-                {/* CTA */}
-                <Link
-                  href={plan.href}
-                  className={`flex items-center justify-center h-11 rounded-full text-sm font-bold transition-colors ${
-                    plan.dark
-                      ? "bg-white text-ink hover:bg-canvas-soft"
-                      : "bg-ink text-white hover:bg-elevated"
-                  }`}
-                >
-                  {plan.cta}
-                </Link>
+                {plan.dark ? (
+                  <Link href={plan.href} className={`${ctaClass} bg-white text-ink hover:bg-canvas-soft`}>
+                    {plan.cta}
+                  </Link>
+                ) : (
+                  <TrackedLink
+                    href={plan.href}
+                    cta="register"
+                    location="pricing"
+                    className={`${ctaClass} bg-ink text-white hover:bg-elevated`}
+                  >
+                    {plan.cta}
+                  </TrackedLink>
+                )}
               </div>
             ))}
           </div>

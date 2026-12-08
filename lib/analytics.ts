@@ -42,13 +42,28 @@ export function trackAnonymousEvent<E extends FunnelEvent>(event: E, ...[propert
   )
 }
 
+// Merges the browser's anonymous person (pageviews, CTA clicks) into the new
+// user, so a funnel from the landing can end on signup_completed.
+async function linkAnonymousId(userId: string, anonymousId: string): Promise<void> {
+  try {
+    const posthog = await getPostHogServer()
+    await posthog?.identifyImmediate({ distinctId: userId, properties: { $anon_distinct_id: anonymousId } })
+  } catch (error) {
+    console.error("[posthog] could not link the anonymous id:", error)
+  }
+}
+
 // Google sign-ups arrive already verified; email/password ones start unverified.
 export function trackSignupCompleted(
   user: { id: string; emailVerified: boolean },
-  signupSource: SignupSource | null = null
+  signupSource: SignupSource | null = null,
+  anonymousId: string | null = null
 ): Promise<void> {
-  return trackEvent(user.id, "signup_completed", {
-    method: user.emailVerified ? "google" : "email",
-    signup_source: signupSource,
+  return sendWithoutBlocking(async () => {
+    if (anonymousId) await linkAnonymousId(user.id, anonymousId)
+    await capture(user.id, "signup_completed", {
+      method: user.emailVerified ? "google" : "email",
+      signup_source: signupSource,
+    })
   })
 }

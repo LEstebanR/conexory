@@ -11,6 +11,7 @@ import { sendResetPasswordEmail, sendVerificationEmail, sendWelcome } from "@/li
 import { reportError } from "@/lib/report-error"
 import { forgetSignupSource, signupSourceFromCookies } from "@/lib/attribution"
 import { trackSignupCompleted } from "@/lib/analytics"
+import { anonymousIdFromCookies, forgetAnonymousId } from "@/lib/posthog"
 
 const baseURL = authBaseURL()
 
@@ -116,8 +117,9 @@ export const auth = betterAuth({
         // doesn't arrive bundled with the verification email. Best-effort: never
         // block account creation on Resend.
         after: async (user, ctx) => {
-          await trackSignupCompleted(user, signupSourceFromCookies(ctx))
+          await trackSignupCompleted(user, signupSourceFromCookies(ctx), anonymousIdFromCookies(ctx))
           forgetSignupSource(ctx)
+          forgetAnonymousId(ctx)
           if (user.emailVerified) {
             await sendWelcome(user.email, user.name).catch(() => null)
           }

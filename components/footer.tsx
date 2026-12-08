@@ -2,6 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Mail } from "lucide-react"
 import { SUPPORT_EMAIL } from "@/lib/urls"
+import TrackedLink from "@/components/tracked-link"
 
 function InstagramIcon({ className }: { className?: string }) {
   return (
@@ -28,6 +29,9 @@ function YouTubeIcon({ className }: { className?: string }) {
   )
 }
 
+const FLYER_TOOL_PATH = "/herramientas/generador-de-flyers"
+const footerLinkClass = "text-sm text-mute hover:text-white transition-colors"
+
 const socialLinks = [
   { label: "Instagram", href: "https://www.instagram.com/conexory/", Icon: InstagramIcon },
   { label: "Facebook", href: "https://www.facebook.com/conexory", Icon: FacebookIcon },
@@ -39,7 +43,7 @@ const links = {
     { label: "Funciones", href: "/#features" },
     { label: "Precios", href: "/precios" },
     { label: "Propiedades", href: "/propiedades" },
-    { label: "Generador de flyers", href: "/herramientas/generador-de-flyers" },
+    { label: "Generador de flyers", href: FLYER_TOOL_PATH },
     { label: "Blog", href: "/blog" },
   ],
   Legal: [
@@ -106,12 +110,15 @@ export default function Footer() {
               <ul className="space-y-2.5">
                 {items.map((item) => (
                   <li key={item.label}>
-                    <Link
-                      href={item.href}
-                      className="text-sm text-mute hover:text-white transition-colors"
-                    >
-                      {item.label}
-                    </Link>
+                    {item.href === FLYER_TOOL_PATH ? (
+                      <TrackedLink href={item.href} cta="flyer_tool" location="footer" className={footerLinkClass}>
+                        {item.label}
+                      </TrackedLink>
+                    ) : (
+                      <Link href={item.href} className={footerLinkClass}>
+                        {item.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

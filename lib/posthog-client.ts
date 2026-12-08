@@ -1,12 +1,23 @@
 import type { CaptureResult, PostHog } from "posthog-js"
-import { POSTHOG_PROXY_PATH, POSTHOG_UI_HOST, pathWithoutQuery, posthogContext, posthogKey } from "./posthog"
+import {
+  POSTHOG_ANON_ID_COOKIE,
+  POSTHOG_ANON_ID_MAX_AGE,
+  POSTHOG_PROXY_PATH,
+  POSTHOG_UI_HOST,
+  pathWithoutQuery,
+  posthogContext,
+  posthogKey,
+} from "./posthog"
 
 let loading: Promise<PostHog | null> | undefined
 
-// The SDK is only downloaded once there is an error to send, and configured so
-// that it never calls PostHog on its own: no flags, no remote config, no
-// external scripts. Every proxied request is billed by Vercel, so a normal page
-// load must cost zero. Product analytics (#141) revisits this.
+// The SDK is only downloaded once there is something to send (an error, or a
+// pageview on the few funnel routes that render <TrackPageview />), and
+// configured so that it never calls PostHog on its own: no flags, no remote
+// config, no external scripts, no autocapture. Every proxied request is billed
+// by Vercel, so any other page load must cost zero. sessionStorage keeps the
+// anonymous id across the landing → /register navigation in the same tab
+// without setting a cookie.
 export function loadPostHog(): Promise<PostHog | null> {
   const key = posthogKey()
   if (!key || typeof window === "undefined") return Promise.resolve(null)
@@ -23,7 +34,7 @@ export function loadPostHog(): Promise<PostHog | null> {
         capture_pageleave: false,
         disable_session_recording: true,
         disable_surveys: true,
-        persistence: "memory",
+        persistence: "sessionStorage",
         person_profiles: "identified_only",
         request_batching: false,
         before_send: stripUrlQueries,
@@ -84,6 +95,40 @@ export function captureUncaughtErrors(): void {
 export function captureBoundaryError(error: Error & { digest?: string }, boundary: string): void {
   if (error.digest) return
   void captureClientError(error, { boundary })
+}
+
+export type LandingCta = "register" | "flyer_tool"
+export type CtaLocation = "hero" | "navbar" | "navbar_mobile" | "signup_cta" | "pricing" | "footer"
+
+type ClientEventProperties = {
+  landing_cta_clicked: { cta: LandingCta; location: CtaLocation }
+}
+
+export type ClientEvent = keyof ClientEventProperties
+
+// Never rejects, like captureClientError: analytics must not break a click.
+export async function captureClientEvent<E extends ClientEvent>(
+  event: E,
+  properties: ClientEventProperties[E]
+): Promise<void> {
+  try {
+    const posthog = await loadPostHog()
+    posthog?.capture(event, properties)
+  } catch {}
+}
+
+export async function capturePageview({ linkSignup = false }: { linkSignup?: boolean } = {}): Promise<void> {
+  try {
+    const posthog = await loadPostHog()
+    if (!posthog) return
+    posthog.capture("$pageview")
+    if (linkSignup) rememberAnonymousId(posthog.get_distinct_id())
+  } catch {}
+}
+
+function rememberAnonymousId(distinctId: string): void {
+  const secure = window.location.protocol === "https:" ? "; secure" : ""
+  document.cookie = `${POSTHOG_ANON_ID_COOKIE}=${encodeURIComponent(distinctId)}; path=/; max-age=${POSTHOG_ANON_ID_MAX_AGE}; samesite=lax${secure}`
 }
 
 export function resetPostHogClientForTests() {
