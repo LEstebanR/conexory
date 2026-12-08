@@ -2,6 +2,7 @@ import { afterEach, beforeEach } from "bun:test"
 import { IncrementalCache } from "next/dist/server/lib/incremental-cache"
 import { nodeFs } from "next/dist/server/lib/node-fs-methods"
 
+const PREVIEW_PROPS = { previewModeId: "test", previewModeSigningKey: "test", previewModeEncryptionKey: "test" }
 const cacheGlobal = globalThis as typeof globalThis & { __incrementalCache?: IncrementalCache }
 
 // unstable_cache needs a request-scoped IncrementalCache that only exists
@@ -21,13 +22,14 @@ export function setupIncrementalCache(): { current: () => IncrementalCache } {
       flushToDisk: false,
       maxMemoryCacheSize: 1024 * 1024,
       fetchCacheKeyPrefix: crypto.randomUUID(),
-      getPrerenderManifest: () => ({
+      previewProps: PREVIEW_PROPS,
+      prerenderManifest: {
         version: 4,
         routes: {},
         dynamicRoutes: {},
         notFoundRoutes: [],
-        preview: { previewModeId: "test", previewModeSigningKey: "test", previewModeEncryptionKey: "test" },
-      }),
+        preview: PREVIEW_PROPS,
+      },
     })
     cacheGlobal.__incrementalCache = cache
   })

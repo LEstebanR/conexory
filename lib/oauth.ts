@@ -13,6 +13,10 @@ export function authBaseURL(): string | undefined {
   return process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined
 }
 
+export function isLoopbackRedirect(url: URL): boolean {
+  return url.hostname === "localhost" || url.hostname === "[::1]" || /^127(\.\d{1,3}){3}$/.test(url.hostname)
+}
+
 // RFC 9728 metadata for the MCP endpoint: tells Claude/ChatGPT which
 // authorization server issues tokens for it and which scopes to ask for.
 export function mcpProtectedResourceMetadata(origin: string) {
