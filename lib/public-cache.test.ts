@@ -63,7 +63,7 @@ describe("cachePublicQuery during a background revalidation", () => {
 
   test("keeps serving the stale value when the database is unreachable", async () => {
     const query = mock(async (slug: string) => ({ slug, title: "Casa en Laureles" }))
-    const getProperty = cachePublicQuery(query, "public-property-test")
+    const getProperty = cachePublicQuery(query, "public-property-test", NO_DELAY)
 
     setSystemTime(new Date("2026-12-01T00:00:00Z"))
     expect(await getProperty("casa")).toEqual({ slug: "casa", title: "Casa en Laureles" })
@@ -80,5 +80,5 @@ describe("cachePublicQuery during a background revalidation", () => {
     expect(revalidated).toEqual([{ slug: "casa", title: "Casa en Laureles" }])
     expect(consoleError).toHaveBeenCalledTimes(1)
     expect((consoleError.mock.calls[0] as unknown[])[1]).toBeInstanceOf(PublicQueryConnectionError)
-  }, 10_000)
+  })
 })

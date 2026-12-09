@@ -5,8 +5,11 @@ const PUBLIC_LISTINGS_TAG = "public-listings"
 
 // Each Prisma operation already retries for ~1 s. A stale entry is revalidated
 // after the response is sent, often while the Neon compute is still waking up,
-// so the public query gets one more round after a longer pause before giving up.
-export const PUBLIC_QUERY_RETRY_DELAYS_MS = [2000]
+// so the public query gets one more round after a pause before giving up.
+// A foreground cache miss pays it too: with the database down, a /p/[slug]
+// miss can wait for it twice (proxy and page), so it stays short until the
+// Vercel logs show how long the compute really takes to wake up.
+export const PUBLIC_QUERY_RETRY_DELAYS_MS = [1000]
 
 export class PublicQueryConnectionError extends Error {
   constructor(key: string, cause: unknown) {
@@ -43,10 +46,11 @@ export function resilientPublicQuery<Args extends unknown[], Result>(
 export function cachePublicQuery<Args extends unknown[], Result>(
   query: (...args: Args) => Promise<Result>,
   key: string,
+  options: { delaysMs?: number[] } = {},
 ): (...args: Args) => Promise<Result> {
   // unstable_cache keys entries on the callback's source; the query's own
   // source keeps a change to the query busting its cached entries.
-  return unstable_cache(resilientPublicQuery(query, key), [key, query.toString()], {
+  return unstable_cache(resilientPublicQuery(query, key, options), [key, query.toString()], {
     tags: [PUBLIC_LISTINGS_TAG],
     revalidate: 60 * 60 * 24,
   })
