@@ -306,7 +306,7 @@ chore/migrate-mercadopago
 refactor/listing-type-field
 ```
 
-The `.github/workflows/branch-name.yml` workflow validates this format on every PR and fails if it isn't met. Cloud agent branches (`cursor/{short-description}`) are also accepted.
+The `.github/workflows/branch-name.yml` workflow validates this format on every PR and fails if it isn't met. Agent branches (`cursor/{short-description}`, `claude/{short-description}`) and Dependabot branches (`dependabot/...`) are also accepted.
 
 ### Pull Requests
 
