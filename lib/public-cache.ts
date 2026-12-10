@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { revalidateTag, unstable_cache } from "next/cache"
 import { isRetryableConnectionError, withConnectionRetry } from "@/lib/prisma-retry"
 
@@ -48,12 +49,18 @@ export function cachePublicQuery<Args extends unknown[], Result>(
   key: string,
   options: { delaysMs?: number[] } = {},
 ): (...args: Args) => Promise<Result> {
-  // unstable_cache keys entries on the callback's source; the query's own
-  // source keeps a change to the query busting its cached entries.
-  return unstable_cache(resilientPublicQuery(query, key, options), [key, query.toString()], {
+  // unstable_cache keys entries on the callback's source, which is now the
+  // retry wrapper, and prints the whole key when a revalidation fails. A short
+  // hash of the query's source keeps a change to the query busting its cached
+  // entries without dumping that source into every log line.
+  return unstable_cache(resilientPublicQuery(query, key, options), [key, querySourceHash(query)], {
     tags: [PUBLIC_LISTINGS_TAG],
     revalidate: 60 * 60 * 24,
   })
+}
+
+export function querySourceHash(query: (...args: never[]) => unknown) {
+  return createHash("sha1").update(query.toString()).digest("hex").slice(0, 12)
 }
 
 export function invalidatePublicListings() {

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, mock, setSystemTime, test } from "bun:test"
 import { workAsyncStorage, type WorkStore } from "next/dist/server/app-render/work-async-storage.external"
 import { setupIncrementalCache } from "@/lib/test-utils/incremental-cache"
-import { cachePublicQuery, PublicQueryConnectionError, resilientPublicQuery } from "./public-cache"
+import { cachePublicQuery, PublicQueryConnectionError, querySourceHash, resilientPublicQuery } from "./public-cache"
 
 const NO_DELAY = { delaysMs: [0] }
 
@@ -63,7 +63,8 @@ describe("cachePublicQuery during a background revalidation", () => {
 
   test("keeps serving the stale value when the database is unreachable", async () => {
     const query = mock(async (slug: string) => ({ slug, title: "Casa en Laureles" }))
-    const getProperty = cachePublicQuery(query, "public-property-test", NO_DELAY)
+    const loadProperty = (slug: string) => query(slug)
+    const getProperty = cachePublicQuery(loadProperty, "public-property-test", NO_DELAY)
 
     setSystemTime(new Date("2026-12-01T00:00:00Z"))
     expect(await getProperty("casa")).toEqual({ slug: "casa", title: "Casa en Laureles" })
@@ -80,5 +81,19 @@ describe("cachePublicQuery during a background revalidation", () => {
     expect(revalidated).toEqual([{ slug: "casa", title: "Casa en Laureles" }])
     expect(consoleError).toHaveBeenCalledTimes(1)
     expect((consoleError.mock.calls[0] as unknown[])[1]).toBeInstanceOf(PublicQueryConnectionError)
+    const logLine = String((consoleError.mock.calls[0] as unknown[])[0])
+    expect(logLine).toContain(`public-property-test,${querySourceHash(loadProperty)}`)
+    expect(logLine).not.toContain(loadProperty.toString())
+  })
+})
+
+describe("querySourceHash", () => {
+  test("is short, stable and changes with the query's source", () => {
+    const query = async (slug: string) => slug
+    const changed = async (slug: string) => slug.trim()
+
+    expect(querySourceHash(query)).toMatch(/^[0-9a-f]{12}$/)
+    expect(querySourceHash(query)).toBe(querySourceHash(query))
+    expect(querySourceHash(changed)).not.toBe(querySourceHash(query))
   })
 })
