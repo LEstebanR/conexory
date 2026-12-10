@@ -11,6 +11,7 @@ import { cancelPreapproval } from "@/lib/mercadopago"
 import { reportError } from "@/lib/report-error"
 import { invalidatePublicListings } from "@/lib/public-cache"
 import * as profileService from "@/lib/services/profile"
+import * as connectedApps from "@/lib/services/connected-apps"
 
 export type ProfileState = { error?: string; success?: boolean }
 
@@ -60,6 +61,19 @@ export async function toggleProfilePublished(): Promise<void> {
   if (!session) return
 
   await profileService.toggleProfilePublished(session.user)
+  revalidatePath("/dashboard/settings")
+}
+
+const revokeAppSchema = z.object({ consentId: z.string().min(1).max(100) })
+
+export async function revokeConnectedApp(formData: FormData): Promise<void> {
+  const session = await getSession()
+  if (!session) return
+
+  const parsed = revokeAppSchema.safeParse({ consentId: formData.get("consentId") })
+  if (!parsed.success) return
+
+  await connectedApps.revokeConnectedApp(session.user.id, parsed.data.consentId)
   revalidatePath("/dashboard/settings")
 }
 

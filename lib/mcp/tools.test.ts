@@ -18,12 +18,14 @@ afterAll(() => {
   getAccountProperty.mockRestore()
 })
 
+const allowAll = async () => ({ allowed: true }) as const
+
 const TOKENS: Record<string, string> = { "token-ana": "user-ana", "token-beto": "user-beto" }
 
 const handler = createConexoryMcpHandler(async (_req, token): Promise<AuthInfo | undefined> => {
   const userId = token ? TOKENS[token] : undefined
   return userId ? { token: token!, clientId: "test-client", scopes: [MCP_READ_SCOPE], extra: { userId } } : undefined
-})
+}, allowAll)
 
 async function rpc(method: string, params: Record<string, unknown>, token = "token-ana") {
   const res = await handler(
@@ -115,6 +117,7 @@ describe("MCP read tools", () => {
   test("rejects a token whose auth info carries no user", async () => {
     const noUser = createConexoryMcpHandler(async (_req, token) =>
       token ? { token, clientId: "test-client", scopes: [MCP_READ_SCOPE] } : undefined,
+      allowAll,
     )
     const res = await noUser(
       new Request("http://localhost:3000/api/mcp", {

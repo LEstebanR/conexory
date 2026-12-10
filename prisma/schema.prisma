@@ -56,6 +56,7 @@ model User {
   oauthRefreshTokens    OauthRefreshToken[]
   oauthAccessTokens     OauthAccessToken[]
   oauthConsents         OauthConsent[]
+  mcpRateLimits         McpRateLimit[]
 
   @@index([referredById])
   @@map("users")
@@ -344,4 +345,16 @@ model LifecycleEmail {
 
   @@unique([userId, kind])
   @@map("lifecycle_emails")
+}
+
+// Fixed-window request counter for /api/mcp, one row per connected app (user + OAuth client).
+model McpRateLimit {
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId    String
+  windowStart DateTime
+  count       Int
+
+  @@id([userId, clientId])
+  @@map("mcp_rate_limits")
 }

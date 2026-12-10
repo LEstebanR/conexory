@@ -1,6 +1,7 @@
 import { describe, test, expect, mock, beforeEach, afterAll, spyOn } from "bun:test"
 import * as mercadopago from "@/lib/mercadopago"
 import * as reportErrorModule from "@/lib/report-error"
+import * as connectedAppsService from "@/lib/services/connected-apps"
 
 type Session = { user: { id: string; name: string; email: string } } | null
 
@@ -67,12 +68,16 @@ const mockCancelPreapproval = spyOn(mercadopago, "cancelPreapproval").mockImplem
   Promise.resolve({ ok: true }),
 )
 const mockReportError = spyOn(reportErrorModule, "reportError").mockImplementation(() => Promise.resolve())
+const mockRevokeApp = spyOn(connectedAppsService, "revokeConnectedApp").mockImplementation(() =>
+  Promise.resolve({ success: true }),
+)
 
 // Spies patch the shared module objects, so restore them or every later test
 // file sees the stubs instead of the real implementations.
 afterAll(() => {
   mockCancelPreapproval.mockRestore()
   mockReportError.mockRestore()
+  mockRevokeApp.mockRestore()
 })
 
 // @/lib/agent-slug runs for real (already directly tested, pure/DI-based,
@@ -84,6 +89,7 @@ const {
   updateBrandColor,
   toggleProfilePublished,
   deleteAccount,
+  revokeConnectedApp,
 } = await import("./actions")
 
 const validProfileFields = {
@@ -346,5 +352,25 @@ describe("deleteAccount", () => {
     expect(mockReportError).toHaveBeenCalled()
     expect(mockDel).not.toHaveBeenCalled()
     expect(mockSignOut).not.toHaveBeenCalled()
+  })
+})
+
+describe("revokeConnectedApp", () => {
+  beforeEach(() => mockRevokeApp.mockClear())
+
+  test("revokes the app for the session's user", async () => {
+    await revokeConnectedApp(formData({ consentId: "c1" }))
+    expect(mockRevokeApp).toHaveBeenCalledWith("u1", "c1")
+  })
+
+  test("does nothing without a session", async () => {
+    mockGetSession.mockImplementation(() => Promise.resolve(null))
+    await revokeConnectedApp(formData({ consentId: "c1" }))
+    expect(mockRevokeApp).not.toHaveBeenCalled()
+  })
+
+  test("ignores a missing consent id", async () => {
+    await revokeConnectedApp(formData({}))
+    expect(mockRevokeApp).not.toHaveBeenCalled()
   })
 })
