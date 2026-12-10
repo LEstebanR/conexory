@@ -56,9 +56,12 @@ beforeEach(() => {
 describe("MCP read tools", () => {
   test("lists the three tools as read-only with Spanish titles", async () => {
     const { result } = await rpc("tools/list", {})
-    const tools = result.tools as { name: string; title: string; annotations: { readOnlyHint: boolean } }[]
+    const readNames = ["get_account", "get_property", "list_properties"]
+    const tools = (result.tools as { name: string; title: string; annotations: { readOnlyHint: boolean } }[]).filter(
+      (t) => readNames.includes(t.name),
+    )
 
-    expect(tools.map((t) => t.name).sort()).toEqual(["get_account", "get_property", "list_properties"])
+    expect(tools.map((t) => t.name).sort()).toEqual(readNames)
     for (const tool of tools) {
       expect(tool.title).toBeTruthy()
       expect(tool.annotations.readOnlyHint).toBe(true)

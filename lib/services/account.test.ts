@@ -249,3 +249,12 @@ describe("getAccountProperty", () => {
     })
   })
 })
+
+describe("getActor", () => {
+  test("loads the plan fields the services gate on", async () => {
+    userFindUnique.mockImplementationOnce(() => Promise.resolve({ id: "u1", isPremium: true, role: "user" }))
+
+    expect(await account.getActor("u1", db)).toEqual({ id: "u1", isPremium: true, role: "user" })
+    expect(userFindUnique.mock.calls.at(-1)?.[0].where).toEqual({ id: "u1" })
+  })
+})

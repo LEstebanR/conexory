@@ -8,6 +8,7 @@ import { FREE_PHOTO_LIMIT, FREE_PROPERTY_LIMIT, PINNED_LIMIT, PRO_PROPERTY_LIMIT
 import {
   createProperty,
   deleteProperty,
+  findOwnedProperty,
   setPublished,
   setShowContact,
   togglePinned,
@@ -30,6 +31,10 @@ const db = {
     count: mock((...args: unknown[]) => {
       void args
       return Promise.resolve(0)
+    }),
+    findFirst: mock((...args: unknown[]) => {
+      void args
+      return Promise.resolve<unknown>(null)
     }),
     findUnique: mock((...args: unknown[]) => {
       void args
@@ -89,6 +94,15 @@ beforeEach(() => {
   mockSetOnboardingFlag.mockImplementation(() => Promise.resolve(false))
 })
 
+describe("findOwnedProperty", () => {
+  test("scopes the lookup to the owner", async () => {
+    db.property.findFirst.mockImplementationOnce(() => Promise.resolve({ id: "p1" }))
+
+    expect(await findOwnedProperty("u1", "p1", fakeDb)).toEqual({ id: "p1" } as never)
+    expect(db.property.findFirst.mock.calls.at(-1)?.[0]).toMatchObject({ where: { id: "p1", userId: "u1" } })
+  })
+})
+
 describe("createProperty", () => {
   test("rejects invalid input without touching the database", async () => {
     const result = await createProperty(freeUser, { ...validInput, title: "" }, fakeDb)
@@ -112,6 +126,7 @@ describe("createProperty", () => {
     const result = await createProperty(freeUser, validInput, fakeDb)
     expect(result.success).toBe(false)
     if (!result.success) expect(result.error).toContain(`${PRO_PROPERTY_LIMIT} propiedades`)
+    if (!result.success) expect(result.code).toBe("plan_limit")
     expect(db.property.create).not.toHaveBeenCalled()
   })
 
@@ -220,6 +235,7 @@ describe("setPublished", () => {
     const result = await setPublished(freeUser, "p1", true, fakeDb)
     expect(result.success).toBe(false)
     if (!result.success) expect(result.error).toContain("Actualiza a Pro")
+    if (!result.success) expect(result.code).toBe("plan_limit")
     expect(db.property.update).not.toHaveBeenCalled()
     expect(mockInvalidate).not.toHaveBeenCalled()
   })

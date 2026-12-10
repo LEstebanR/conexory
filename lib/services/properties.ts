@@ -67,6 +67,41 @@ function editableFields(data: ReturnType<typeof PropertySchema.parse>) {
   }
 }
 
+export async function findOwnedProperty(userId: string, propertyId: string, db: Db = prisma) {
+  return db.property.findFirst({
+    where: { id: propertyId, userId },
+    select: {
+      id: true,
+      slug: true,
+      published: true,
+      title: true,
+      titleEn: true,
+      type: true,
+      transactionType: true,
+      price: true,
+      state: true,
+      city: true,
+      neighborhood: true,
+      area: true,
+      landArea: true,
+      gatedCommunity: true,
+      bedrooms: true,
+      bathrooms: true,
+      parking: true,
+      description: true,
+      descriptionEn: true,
+      englishAvailable: true,
+      images: true,
+      videoUrl: true,
+      latitude: true,
+      longitude: true,
+      showContact: true,
+    },
+  })
+}
+
+export type OwnedProperty = NonNullable<Awaited<ReturnType<typeof findOwnedProperty>>>
+
 export async function createProperty(
   actor: Actor,
   input: PropertyInput,
@@ -83,6 +118,7 @@ export async function createProperty(
   if (activeCount >= limit) {
     return {
       success: false,
+      code: "plan_limit",
       error: proAccess
         ? proLimitReachedError(limit)
         : `Has alcanzado el límite de ${limit} propiedades activas del plan gratuito. Actualiza a Pro para publicar hasta ${PRO_PROPERTY_LIMIT} propiedades.`,
@@ -149,6 +185,7 @@ export async function setPublished(
     if (activeCount >= limit) {
       return {
         success: false,
+        code: "plan_limit",
         error: proAccess
           ? proLimitReachedError(limit)
           : `Has alcanzado el límite de ${limit} propiedades activas del plan gratuito. Actualiza a Pro para activar más.`,
