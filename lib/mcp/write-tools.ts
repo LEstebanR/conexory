@@ -112,9 +112,8 @@ type PropertyFields = { [K in keyof typeof propertyFields]: z.infer<(typeof prop
 const optionalText = (v: string | null | undefined) => v ?? ""
 const optionalNumber = (v: number | null | undefined) => (v == null ? "" : String(v))
 
-function toPropertyInput(fields: PropertyFields, base: Partial<PropertyInput>): PropertyInput {
+function toPropertyInput(fields: PropertyFields): PropertyInput {
   return {
-    ...base,
     title: fields.title,
     type: fields.type,
     transactionType: fields.transactionType,
@@ -131,41 +130,39 @@ function toPropertyInput(fields: PropertyFields, base: Partial<PropertyInput>): 
     description: optionalText(fields.description),
     videoUrl: optionalText(fields.videoUrl),
     showContact: fields.showContact,
-    images: base.images ?? [],
+    images: [],
   }
 }
 
-function currentFields(property: propertyService.OwnedProperty): PropertyFields {
-  return {
-    title: property.title,
-    type: property.type as PropertyFields["type"],
-    transactionType: property.transactionType as PropertyFields["transactionType"],
-    priceCOP: Math.round(property.price.toNumber()),
-    city: property.city,
-    state: property.state,
-    neighborhood: property.neighborhood,
-    areaM2: property.area,
-    landAreaM2: property.landArea,
-    bedrooms: property.bedrooms,
-    bathrooms: property.bathrooms,
-    parking: property.parking,
-    gatedCommunity: property.gatedCommunity,
-    description: property.description,
-    videoUrl: property.videoUrl,
-    showContact: property.showContact,
-  }
+const PATCH_KEYS: Record<keyof PropertyFields, keyof PropertyInput> = {
+  title: "title",
+  type: "type",
+  transactionType: "transactionType",
+  priceCOP: "price",
+  city: "city",
+  state: "state",
+  neighborhood: "neighborhood",
+  areaM2: "area",
+  landAreaM2: "landArea",
+  bedrooms: "bedrooms",
+  bathrooms: "bathrooms",
+  parking: "parking",
+  gatedCommunity: "gatedCommunity",
+  description: "description",
+  videoUrl: "videoUrl",
+  showContact: "showContact",
 }
 
-// Fields the chat can't edit (photos, map pin, English version) are carried over as they are.
-function preservedFields(property: propertyService.OwnedProperty): Partial<PropertyInput> {
-  return {
-    images: property.images,
-    latitude: property.latitude,
-    longitude: property.longitude,
-    englishAvailable: property.englishAvailable,
-    titleEn: property.titleEn ?? "",
-    descriptionEn: property.descriptionEn ?? "",
+// Only the fields the model sent, in the form's input shape: the service writes
+// just these, so the rest of the property stays as it is in the database.
+function toPropertyPatch(changes: Partial<PropertyFields>): Partial<PropertyInput> {
+  const patch: Record<string, unknown> = {}
+  for (const [field, value] of Object.entries(changes)) {
+    if (value === undefined) continue
+    const key = PATCH_KEYS[field as keyof PropertyFields]
+    patch[key] = typeof value === "boolean" ? value : value === null ? "" : String(value)
   }
+  return patch as Partial<PropertyInput>
 }
 
 function withoutUndefined<T extends object>(patch: T): Partial<T> {
@@ -207,7 +204,7 @@ export function registerWriteTools(server: McpServer) {
         showContact: false,
         ...withoutUndefined(args),
       } as PropertyFields
-      const result = await propertyService.createProperty(actor, toPropertyInput(fields, {}))
+      const result = await propertyService.createProperty(actor, toPropertyInput(fields))
       if (!result.success) return serviceFailure(actor, result)
       return json({
         id: result.id,
@@ -236,15 +233,10 @@ export function registerWriteTools(server: McpServer) {
       }),
       annotations: { ...WRITE, idempotentHint: true },
     },
-    writeHandler("update_property", async (actor, { propertyId, ...patch }) => {
+    writeHandler("update_property", async (actor, { propertyId, ...changes }) => {
       const current = await propertyService.findOwnedProperty(actor.id, propertyId)
       if (!current) return failure(NOT_FOUND)
-      const fields = { ...currentFields(current), ...withoutUndefined(patch) } as PropertyFields
-      const result = await propertyService.updateProperty(
-        actor,
-        propertyId,
-        toPropertyInput(fields, preservedFields(current)),
-      )
+      const result = await propertyService.patchProperty(actor, propertyId, toPropertyPatch(changes))
       if (!result.success) return serviceFailure(actor, result)
       return json({ id: propertyId, updated: true, publicUrl: publicUrl(current), editUrl: editUrl(propertyId) })
     }),

@@ -51,7 +51,7 @@ const findOwnedProperty = spyOn(propertyService, "findOwnedProperty").mockImplem
 const createProperty = spyOn(propertyService, "createProperty").mockImplementation(() =>
   Promise.resolve({ success: true, id: "new-1", slug: "zzz9999" }),
 )
-const updateProperty = spyOn(propertyService, "updateProperty").mockImplementation(() =>
+const patchProperty = spyOn(propertyService, "patchProperty").mockImplementation(() =>
   Promise.resolve({ success: true }),
 )
 const setPublished = spyOn(propertyService, "setPublished").mockImplementation(() => Promise.resolve({ success: true }))
@@ -60,7 +60,7 @@ const deleteProperty = spyOn(propertyService, "deleteProperty").mockImplementati
 )
 const reportError = spyOn(reporting, "reportError").mockImplementation(() => Promise.resolve())
 
-const spies = [getActor, findOwnedProperty, createProperty, updateProperty, setPublished, deleteProperty, reportError]
+const spies = [getActor, findOwnedProperty, createProperty, patchProperty, setPublished, deleteProperty, reportError]
 
 afterAll(() => {
   for (const spy of spies) spy.mockRestore()
@@ -210,32 +210,24 @@ describe("MCP write tools", () => {
   })
 
   describe("update_property", () => {
-    test("changes only the sent fields and keeps photos, map pin and contact setting", async () => {
+    test("sends only the changed fields, in the form's input shape", async () => {
       const result = await callTool("update_property", { propertyId: "ana-1", priceCOP: 2_300_000, neighborhood: null })
 
-      expect(updateProperty).toHaveBeenCalledTimes(1)
-      const [actor, propertyId, input] = updateProperty.mock.calls[0]
+      expect(patchProperty).toHaveBeenCalledTimes(1)
+      const [actor, propertyId, patch] = patchProperty.mock.calls[0]
       expect(actor.id).toBe("user-ana")
       expect(propertyId).toBe("ana-1")
-      expect(input).toMatchObject({
-        title: ANA_PROPERTY.title,
-        transactionType: "rent",
-        price: "2300000",
-        neighborhood: "",
-        bedrooms: "3",
-        area: "80",
-        description: "Con balcón",
-        images: ANA_PROPERTY.images,
-        latitude: 6.24,
-        longitude: -75.59,
-        showContact: true,
-        gatedCommunity: true,
-      })
+      expect(patch).toEqual({ price: "2300000", neighborhood: "" })
       expect(JSON.parse(result.content[0].text)).toMatchObject({ id: "ana-1", updated: true })
     })
 
+    test("a description edit carries nothing else, so photos and price stay untouched", async () => {
+      await callTool("update_property", { propertyId: "ana-1", description: "Nueva descripción", gatedCommunity: false })
+      expect(patchProperty.mock.calls[0][2]).toEqual({ description: "Nueva descripción", gatedCommunity: false })
+    })
+
     test("surfaces the service's validation message", async () => {
-      updateProperty.mockImplementationOnce(() => Promise.resolve({ success: false, error: "El título quedó muy largo" }))
+      patchProperty.mockImplementationOnce(() => Promise.resolve({ success: false, error: "El título quedó muy largo" }))
       const result = await callTool("update_property", { propertyId: "ana-1", title: "x".repeat(100) })
       expect(result.isError).toBe(true)
       expect(result.content[0].text).toBe("El título quedó muy largo")
@@ -281,7 +273,7 @@ describe("MCP write tools", () => {
         expect(findOwnedProperty).toHaveBeenCalledWith("user-beto", "ana-1")
         expect(result.isError).toBe(true)
         expect(result.content[0].text).toContain("No encontramos esa propiedad")
-        expect(updateProperty).not.toHaveBeenCalled()
+        expect(patchProperty).not.toHaveBeenCalled()
         expect(setPublished).not.toHaveBeenCalled()
         expect(deleteProperty).not.toHaveBeenCalled()
       })

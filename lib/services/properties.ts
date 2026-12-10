@@ -168,6 +168,74 @@ export async function updateProperty(
   return { success: true }
 }
 
+export function propertyInputFrom(property: OwnedProperty): PropertyInput {
+  const text = (v: string | null) => v ?? ""
+  const number = (v: number | null) => (v == null ? "" : String(v))
+  return {
+    title: property.title,
+    titleEn: text(property.titleEn),
+    type: property.type,
+    transactionType: text(property.transactionType),
+    price: Math.round(property.price.toNumber()).toString(),
+    state: text(property.state),
+    city: property.city,
+    neighborhood: text(property.neighborhood),
+    area: number(property.area),
+    landArea: number(property.landArea),
+    gatedCommunity: property.gatedCommunity,
+    bedrooms: number(property.bedrooms),
+    bathrooms: number(property.bathrooms),
+    parking: number(property.parking),
+    description: text(property.description),
+    descriptionEn: text(property.descriptionEn),
+    englishAvailable: property.englishAvailable,
+    images: property.images,
+    videoUrl: text(property.videoUrl),
+    latitude: property.latitude,
+    longitude: property.longitude,
+    showContact: property.showContact,
+  }
+}
+
+// Writes only the fields in the patch, so a partial edit (e.g. from the MCP
+// connector) can't overwrite what changed elsewhere since it was read. The
+// whole property is still validated, as the patch may break a cross-field rule.
+export async function patchProperty(
+  actor: Actor,
+  propertyId: string,
+  patch: Partial<PropertyInput>,
+  db: Db = prisma,
+): Promise<ServiceResult> {
+  const current = await findOwnedProperty(actor.id, propertyId, db)
+  if (!current) return { success: false, error: "Propiedad no encontrada" }
+
+  const validated = validateProperty(actor, { ...propertyInputFrom(current), ...patch })
+  if (!validated.success) return validated
+
+  const fields = editableFields(validated.data)
+  const changed = Object.fromEntries(
+    Object.entries(fields).filter(([key]) => key in patch && patch[key as keyof PropertyInput] !== undefined),
+  ) as Partial<typeof fields>
+
+  const oldPrice = current.price.toNumber()
+  const newPrice = changed.price
+  const priceChanged = newPrice !== undefined && Number(newPrice) !== oldPrice
+  if (!priceChanged) delete changed.price
+  if (Object.keys(changed).length === 0) return { success: true }
+
+  await db.property.update({
+    where: { id: propertyId, userId: actor.id },
+    data: {
+      ...changed,
+      ...(priceChanged && { previousPrice: Number(newPrice) < oldPrice ? current.price : null }),
+    },
+  })
+
+  invalidatePublicListings()
+
+  return { success: true }
+}
+
 export async function setPublished(
   actor: Actor,
   propertyId: string,

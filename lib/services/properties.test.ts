@@ -9,6 +9,8 @@ import {
   createProperty,
   deleteProperty,
   findOwnedProperty,
+  patchProperty,
+  propertyInputFrom,
   setPublished,
   setShowContact,
   togglePinned,
@@ -90,6 +92,7 @@ beforeEach(() => {
   for (const fn of Object.values(db.property)) fn.mockClear()
   db.property.count.mockImplementation(() => Promise.resolve(0))
   db.property.findUnique.mockImplementation(() => Promise.resolve(null))
+  db.property.findFirst.mockImplementation(() => Promise.resolve(null))
   for (const spy of [mockInvalidate, mockDel, mockSetOnboardingFlag, mockTrackEvent, mockNotifyLimit]) spy.mockClear()
   mockSetOnboardingFlag.mockImplementation(() => Promise.resolve(false))
 })
@@ -213,6 +216,102 @@ describe("updateProperty", () => {
     db.property.findUnique.mockImplementation(() => Promise.resolve({ price: 300000000 }))
     await updateProperty(freeUser, "p1", validInput, fakeDb)
     expect(lastCallArg(db.property.update).data.previousPrice).toBeNull()
+  })
+})
+
+describe("patchProperty", () => {
+  const discounted = {
+    id: "p1",
+    slug: "abc1234",
+    published: true,
+    title: "Apartamento en Laureles",
+    titleEn: null,
+    type: "apartment",
+    transactionType: "sale",
+    price: { toNumber: () => 300_000_000 },
+    state: "Antioquia",
+    city: "Medellín",
+    neighborhood: "Laureles",
+    area: 65,
+    landArea: null,
+    gatedCommunity: false,
+    bedrooms: 2,
+    bathrooms: 2,
+    parking: 1,
+    description: "Con balcón",
+    descriptionEn: null,
+    englishAvailable: false,
+    images: ["https://blob/1.jpg"],
+    videoUrl: null,
+    latitude: 6.24,
+    longitude: -75.59,
+    showContact: true,
+  }
+  const lastUpdate = () => db.property.update.mock.calls.at(-1)?.[0] as { where: unknown; data: Record<string, unknown> }
+
+  beforeEach(() => {
+    db.property.findFirst.mockImplementation(() => Promise.resolve(discounted))
+  })
+
+  test("refuses another agent's property", async () => {
+    db.property.findFirst.mockImplementation(() => Promise.resolve(null))
+    const result = await patchProperty(freeUser, "p1", { description: "x" }, fakeDb)
+    expect(result).toEqual({ success: false, error: "Propiedad no encontrada" })
+    expect(db.property.update).not.toHaveBeenCalled()
+  })
+
+  test("editing the description of a discounted property writes only the description", async () => {
+    const result = await patchProperty(freeUser, "p1", { description: "Recién remodelado" }, fakeDb)
+
+    expect(result).toEqual({ success: true })
+    expect(lastUpdate()).toEqual({ where: { id: "p1", userId: "u1" }, data: { description: "Recién remodelado" } })
+    expect(mockInvalidate).toHaveBeenCalled()
+  })
+
+  test("sending the same price leaves previousPrice alone", async () => {
+    await patchProperty(freeUser, "p1", { price: "300000000", bedrooms: "3" }, fakeDb)
+    expect(lastUpdate().data).toEqual({ bedrooms: 3 })
+  })
+
+  test("a lower price keeps the old one as previousPrice", async () => {
+    await patchProperty(freeUser, "p1", { price: "280000000" }, fakeDb)
+    expect(lastUpdate().data).toEqual({ price: 280_000_000, previousPrice: discounted.price })
+  })
+
+  test("a higher price clears previousPrice", async () => {
+    await patchProperty(freeUser, "p1", { price: "320000000" }, fakeDb)
+    expect(lastUpdate().data).toEqual({ price: 320_000_000, previousPrice: null })
+  })
+
+  test("clearing an optional field writes null", async () => {
+    await patchProperty(freeUser, "p1", { neighborhood: "" }, fakeDb)
+    expect(lastUpdate().data).toEqual({ neighborhood: null })
+  })
+
+  test("validates the merged property, not just the patch", async () => {
+    db.property.findFirst.mockImplementation(() =>
+      Promise.resolve({ ...discounted, englishAvailable: true, titleEn: "Flat", descriptionEn: "Nice" }),
+    )
+    const result = await patchProperty(freeUser, "p1", { description: "" }, fakeDb)
+    expect(result.success).toBe(false)
+    expect(db.property.update).not.toHaveBeenCalled()
+  })
+
+  test("does nothing when nothing changes", async () => {
+    const result = await patchProperty(freeUser, "p1", { price: "300000000" }, fakeDb)
+    expect(result).toEqual({ success: true })
+    expect(db.property.update).not.toHaveBeenCalled()
+  })
+
+  test("propertyInputFrom round-trips the stored property into the form's shape", () => {
+    expect(propertyInputFrom(discounted as never)).toMatchObject({
+      price: "300000000",
+      area: "65",
+      landArea: "",
+      titleEn: "",
+      images: discounted.images,
+      latitude: 6.24,
+    })
   })
 })
 
