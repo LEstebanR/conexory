@@ -6,7 +6,7 @@ import { oauthProvider } from "@better-auth/oauth-provider"
 import { headers } from "next/headers"
 import { unstable_rethrow } from "next/navigation"
 import { prisma } from "@/lib/prisma"
-import { authBaseURL, MCP_RESOURCE_PATH, MCP_SCOPES } from "@/lib/oauth"
+import { authBaseURL, isLoopbackRedirect, MCP_RESOURCE_PATH, MCP_SCOPES } from "@/lib/oauth"
 import { sendResetPasswordEmail, sendVerificationEmail, sendWelcome } from "@/lib/email"
 import { reportError } from "@/lib/report-error"
 import { forgetSignupSource, signupSourceFromCookies } from "@/lib/attribution"
@@ -142,9 +142,20 @@ export const auth = betterAuth({
       // (PKCE, no secret); there's no pre-shared credential to require.
       allowDynamicClientRegistration: true,
       allowUnauthenticatedClientRegistration: true,
-      validAudiences: baseURL ? [`${baseURL}${MCP_RESOURCE_PATH}`] : undefined,
-      // Served from app/.well-known/oauth-authorization-server.
-      silenceWarnings: { oauthAuthServerConfig: true },
+      // Local assistants (Claude Code, Cursor) register as web clients with an
+      // http://localhost callback; 1.7 rejects that unless allowed here.
+      allowInsecureRedirectUri: isLoopbackRedirect,
+      // allowedScopes is explicit because the seed would otherwise write null
+      // into a Prisma scalar list, which Prisma rejects.
+      resources: baseURL
+        ? [{ identifier: `${baseURL}${MCP_RESOURCE_PATH}`, name: "Conexory MCP", allowedScopes: [...MCP_SCOPES] }]
+        : undefined,
+      // Clients self-register through DCR and are never linked to a resource
+      // row, so the default per-client check would refuse every MCP token.
+      enforcePerClientResources: false,
+      // The config is the source of truth for the MCP resource: "merge" updates
+      // the stored row when MCP_SCOPES changes, instead of keeping the first seed.
+      resourceSeedMode: "merge",
     }),
     nextCookies(),
   ],

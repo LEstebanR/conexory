@@ -12,7 +12,7 @@ jobs:
       - name: Check branch name format
         run: |
           BRANCH="${{ github.head_ref }}"
-          PATTERN="^(feat|fix|refactor|chore|docs)/(LES-[0-9]+-[a-z0-9-]+|[a-z0-9-]+)$|^cursor/[a-z0-9-]+$|^claude/[a-z0-9-]+$"
+          PATTERN="^(feat|fix|refactor|chore|docs)/(LES-[0-9]+-[a-z0-9-]+|[a-z0-9-]+)$|^cursor/[a-z0-9-]+$|^claude/[a-z0-9-]+$|^dependabot/[a-z0-9._/-]+$"
 
           if [[ "$BRANCH" =~ $PATTERN ]]; then
             echo "✅ Branch name is valid: $BRANCH"
@@ -24,6 +24,7 @@ jobs:
             echo "  {type}/{short-description}                (issue lives in GitHub, no number — use 'Closes #N' in the PR)"
             echo "  cursor/{short-description}                (cloud agent branch)"
             echo "  claude/{short-description}                (Claude cloud agent branch, e.g. claude/issue-250)"
+            echo "  dependabot/...                            (Dependabot, generated)"
             echo "Examples:"
             echo "  feat/LES-149-plan-pro-subscriptions"
             echo "  fix/LES-155-zod-validation-actions"

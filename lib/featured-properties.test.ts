@@ -4,6 +4,7 @@ import { tagsManifest } from "next/dist/server/lib/incremental-cache/tags-manife
 import { nodeFs } from "next/dist/server/lib/node-fs-methods"
 import { mockRevalidateTag } from "@/test-setup"
 
+const PREVIEW_PROPS = { previewModeId: "test", previewModeSigningKey: "test", previewModeEncryptionKey: "test" }
 const property = {
   id: "featured-1",
   slug: "featured-apartment",
@@ -37,13 +38,14 @@ beforeEach(() => {
     flushToDisk: false,
     maxMemoryCacheSize: 1024 * 1024,
     fetchCacheKeyPrefix: crypto.randomUUID(),
-    getPrerenderManifest: () => ({
+    previewProps: PREVIEW_PROPS,
+    prerenderManifest: {
       version: 4,
       routes: {},
       dynamicRoutes: {},
       notFoundRoutes: [],
-      preview: { previewModeId: "test", previewModeSigningKey: "test", previewModeEncryptionKey: "test" },
-    }),
+      preview: PREVIEW_PROPS,
+    },
   })
   cacheGlobal.__incrementalCache = cache
   findMany.mockClear()
