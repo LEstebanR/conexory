@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/button"
 import SettingsForm from "./settings-form"
 import ReferralLinkCard from "./referral-link-card"
 import DeleteAccountCard from "./delete-account-card"
+import ConnectedAppsCard from "./connected-apps-card"
 import { toggleProfilePublished } from "./actions"
 import { getAppUrl } from "@/lib/urls"
 import { hasProAccess } from "@/lib/plans"
 import type { Metadata } from "next"
 import { formatColombiaDate } from "@/lib/dates"
+import { listConnectedApps } from "@/lib/services/connected-apps"
 
 export const metadata: Metadata = {
   title: "Configuración",
@@ -50,9 +52,10 @@ export default async function SettingsPage() {
   })
   if (!user) redirect("/login")
 
-  const englishPropertyCount = await prisma.property.count({
-    where: { userId: session.user.id, englishAvailable: true },
-  })
+  const [englishPropertyCount, connectedApps] = await Promise.all([
+    prisma.property.count({ where: { userId: session.user.id, englishAvailable: true } }),
+    listConnectedApps(session.user.id),
+  ])
 
   const appUrl = getAppUrl()
   const profileUrl = user.agentSlug ? `${appUrl}/agente/${user.agentSlug}` : null
@@ -193,6 +196,8 @@ export default async function SettingsPage() {
 
           {/* Referrals */}
           {referralUrl && <ReferralLinkCard url={referralUrl} />}
+
+          <ConnectedAppsCard apps={connectedApps} />
 
           <DeleteAccountCard email={user.email} />
         </div>

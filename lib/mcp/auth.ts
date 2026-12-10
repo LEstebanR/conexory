@@ -5,10 +5,20 @@ import { decodeProtectedHeader, errors, type JSONWebKeySet } from "jose"
 import { auth } from "@/lib/auth"
 import { authBaseURL, MCP_RESOURCE_PATH } from "@/lib/oauth"
 import { reportError } from "@/lib/report-error"
+import { isGrantActive } from "@/lib/services/connected-apps"
 
-type AccessTokenPayload = { sub?: unknown; azp?: unknown; client_id?: unknown; scope?: unknown; exp?: unknown }
+type AccessTokenPayload = {
+  sub?: unknown
+  azp?: unknown
+  client_id?: unknown
+  scope?: unknown
+  exp?: unknown
+  iat?: unknown
+}
 
 export type VerifyAccessToken = (token: string, origin: string) => Promise<AccessTokenPayload>
+
+export type IsGrantActive = (userId: string, clientId: string, issuedAtSeconds: number | undefined) => Promise<boolean>
 
 export function authInfoFromPayload(token: string, payload: AccessTokenPayload): AuthInfo | undefined {
   if (typeof payload.sub !== "string" || !payload.sub) return undefined
@@ -24,11 +34,18 @@ export function authInfoFromPayload(token: string, payload: AccessTokenPayload):
 
 // better-auth signals a bad, expired or foreign token with an APIError (→ 401);
 // anything else (JWKS unreachable, misconfiguration) is our failure and gets reported.
-export function createMcpTokenVerifier(verifyAccessToken: VerifyAccessToken) {
+// A valid signature isn't enough: the agent may have revoked the app since the
+// token was issued, so the grant is checked on every call.
+export function createMcpTokenVerifier(verifyAccessToken: VerifyAccessToken, isGrantActive: IsGrantActive) {
   return async (req: Request, bearerToken?: string): Promise<AuthInfo | undefined> => {
     if (!bearerToken) return undefined
     try {
-      return authInfoFromPayload(bearerToken, await verifyAccessToken(bearerToken, new URL(req.url).origin))
+      const payload = await verifyAccessToken(bearerToken, new URL(req.url).origin)
+      const authInfo = authInfoFromPayload(bearerToken, payload)
+      if (!authInfo) return undefined
+      const issuedAt = typeof payload.iat === "number" ? payload.iat : undefined
+      const active = await isGrantActive(authInfo.extra!.userId as string, authInfo.clientId, issuedAt)
+      return active ? authInfo : undefined
     } catch (error) {
       if (isAPIError(error)) return undefined
       await reportError("MCP access token verification failed", error)
@@ -66,4 +83,7 @@ export function createAccessTokenVerifier(fetchJwks: () => Promise<JSONWebKeySet
   }
 }
 
-export const verifyMcpToken = createMcpTokenVerifier(createAccessTokenVerifier(() => auth.api.getJwks()))
+export const verifyMcpToken = createMcpTokenVerifier(
+  createAccessTokenVerifier(() => auth.api.getJwks()),
+  isGrantActive,
+)

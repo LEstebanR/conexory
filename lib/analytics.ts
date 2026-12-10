@@ -13,6 +13,7 @@ type FunnelEventProperties = {
   upgrade_completed: { source: "card" | "webhook" }
   flyer_tool_generated: { template: string; watermark: boolean; photos: number }
   dashboard_flyer_generated: { template: string }
+  mcp_tool_called: { tool: string; source: "mcp"; success: boolean; client_id: string }
 }
 
 export type FunnelEvent = keyof FunnelEventProperties

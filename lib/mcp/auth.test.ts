@@ -15,6 +15,7 @@ afterAll(() => mockReportError.mockRestore())
 beforeEach(() => mockReportError.mockClear())
 
 const req = new Request("https://conexory.com/api/mcp")
+const grantActive = async () => true
 
 describe("authInfoFromPayload", () => {
   test("maps the token's subject to the user and keeps client, scopes and expiry", () => {
@@ -48,29 +49,52 @@ describe("createMcpTokenVerifier", () => {
     const verify = createMcpTokenVerifier(async () => {
       calls++
       return { sub: "user-1" }
-    })
+    }, grantActive)
     expect(await verify(req)).toBeUndefined()
     expect(calls).toBe(0)
   })
 
   test("resolves a valid token to its user", async () => {
-    const verify = createMcpTokenVerifier(async (token) => ({ sub: `user-of-${token}` }))
+    const verify = createMcpTokenVerifier(async (token) => ({ sub: `user-of-${token}` }), grantActive)
     expect((await verify(req, "abc"))?.extra).toEqual({ userId: "user-of-abc" })
   })
 
   test("treats an invalid or expired token as unauthenticated without reporting it", async () => {
     const verify = createMcpTokenVerifier(async () => {
       throw new APIError("UNAUTHORIZED", { message: "token expired" })
-    })
+    }, grantActive)
     expect(await verify(req, "abc")).toBeUndefined()
     expect(mockReportError).not.toHaveBeenCalled()
+  })
+
+  test("rejects a valid token whose app was revoked", async () => {
+    const checks: unknown[][] = []
+    const verify = createMcpTokenVerifier(
+      async () => ({ sub: "user-1", azp: "claude", iat: 1700000000 }),
+      async (...args) => {
+        checks.push(args)
+        return false
+      },
+    )
+    expect(await verify(req, "abc")).toBeUndefined()
+    expect(checks).toEqual([["user-1", "claude", 1700000000]])
+  })
+
+  test("doesn't check the grant of a token without a user", async () => {
+    let checks = 0
+    const verify = createMcpTokenVerifier(async () => ({ azp: "claude" }), async () => {
+      checks++
+      return true
+    })
+    expect(await verify(req, "abc")).toBeUndefined()
+    expect(checks).toBe(0)
   })
 
   test("reports and rethrows an infrastructure failure", async () => {
     const failure = new Error("Jwks failed: fetch failed")
     const verify = createMcpTokenVerifier(async () => {
       throw failure
-    })
+    }, grantActive)
     await expect(verify(req, "abc")).rejects.toBe(failure)
     expect(mockReportError).toHaveBeenCalledWith("MCP access token verification failed", failure)
   })
@@ -88,6 +112,7 @@ describe("access token verification", () => {
       if (jwksDown) throw new Error("database unreachable")
       return { keys: [{ ...(await exportJWK((await keys).publicKey)), kid: "key-1", alg: "EdDSA" }] }
     }),
+    grantActive,
   )
 
   beforeEach(() => {
