@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, spyOn, test } from "bun:test"
 import type { AuthInfo } from "@modelcontextprotocol/server"
 import { Prisma } from "@prisma/client"
+import * as analytics from "@/lib/analytics"
 import * as reporting from "@/lib/report-error"
 import * as accountData from "@/lib/services/account"
 import * as propertyService from "@/lib/services/properties"
@@ -59,8 +60,9 @@ const deleteProperty = spyOn(propertyService, "deleteProperty").mockImplementati
   Promise.resolve({ success: true }),
 )
 const reportError = spyOn(reporting, "reportError").mockImplementation(() => Promise.resolve())
+const trackEvent = spyOn(analytics, "trackEvent").mockImplementation(() => Promise.resolve())
 
-const spies = [getActor, findOwnedProperty, createProperty, patchProperty, setPublished, deleteProperty, reportError]
+const spies = [trackEvent, getActor, findOwnedProperty, createProperty, patchProperty, setPublished, deleteProperty, reportError]
 
 afterAll(() => {
   for (const spy of spies) spy.mockRestore()
@@ -79,7 +81,7 @@ const TOKENS: Record<string, { userId: string; scopes: string[] }> = {
 const handler = createConexoryMcpHandler(async (_req, token): Promise<AuthInfo | undefined> => {
   const grant = token ? TOKENS[token] : undefined
   return grant ? { token: token!, clientId: "test-client", scopes: grant.scopes, extra: { userId: grant.userId } } : undefined
-})
+}, async () => ({ allowed: true }))
 
 async function rpc(method: string, params: Record<string, unknown>, token = "token-ana") {
   const res = await handler(
@@ -125,6 +127,17 @@ describe("MCP write tools", () => {
     }
     expect(byName.get_share_link).toMatchObject({ readOnlyHint: true })
     expect(byName.generate_share_message).toBeUndefined()
+  })
+
+  test("write tools are tracked in PostHog like the read ones", async () => {
+    await callTool("set_published", { propertyId: "ana-1", published: false })
+
+    expect(trackEvent).toHaveBeenCalledWith("user-ana", "mcp_tool_called", {
+      tool: "set_published",
+      source: "mcp",
+      success: true,
+      client_id: "test-client",
+    })
   })
 
   describe("create_property", () => {
