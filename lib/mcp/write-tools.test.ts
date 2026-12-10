@@ -195,6 +195,7 @@ describe("MCP write tools", () => {
 
       expect(result.isError).toBe(true)
       expect(result.content[0].text).toContain("solo lectura")
+      expect(result.content[0].text).toContain("agrégalo de nuevo")
       expect(createProperty).not.toHaveBeenCalled()
     })
 
@@ -224,6 +225,24 @@ describe("MCP write tools", () => {
     test("a description edit carries nothing else, so photos and price stay untouched", async () => {
       await callTool("update_property", { propertyId: "ana-1", description: "Nueva descripción", gatedCommunity: false })
       expect(patchProperty.mock.calls[0][2]).toEqual({ description: "Nueva descripción", gatedCommunity: false })
+    })
+
+    test("on a property without operation asks for it instead of failing on an unrelated field", async () => {
+      findOwnedProperty.mockImplementationOnce(() => Promise.resolve({ ...ANA_PROPERTY, transactionType: null }))
+
+      const result = await callTool("update_property", { propertyId: "ana-1", description: "Nueva" })
+
+      expect(result.isError).toBe(true)
+      expect(result.content[0].text).toContain("transactionType")
+      expect(patchProperty).not.toHaveBeenCalled()
+    })
+
+    test("on a property without operation accepts the change when it brings the operation", async () => {
+      findOwnedProperty.mockImplementationOnce(() => Promise.resolve({ ...ANA_PROPERTY, transactionType: null }))
+
+      await callTool("update_property", { propertyId: "ana-1", description: "Nueva", transactionType: "rent" })
+
+      expect(patchProperty.mock.calls[0][2]).toEqual({ description: "Nueva", transactionType: "rent" })
     })
 
     test("surfaces the service's validation message", async () => {

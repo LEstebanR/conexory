@@ -19,9 +19,14 @@ import type { PropertyInput } from "@/lib/validations/property"
 const WRITE = { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
 
 const NOT_FOUND = "No encontramos esa propiedad en tu cuenta. Usa list_properties para ver los ids."
+// Clients registered before properties:write existed keep their old allowed scopes,
+// so reconnecting the same client isn't enough: the connector must be re-added.
 const MISSING_WRITE_SCOPE =
-  "Tu asistente tiene acceso de solo lectura a Conexory. Desconecta y vuelve a conectar Conexory para " +
-  "permitirle crear y editar propiedades."
+  "Tu asistente tiene acceso de solo lectura a Conexory. Para permitirle crear y editar propiedades, " +
+  "elimina el conector de Conexory en tu asistente y agrégalo de nuevo (no basta con reconectarlo)."
+const MISSING_TRANSACTION_TYPE =
+  "Esta propiedad no tiene operación (venta, arriendo, arriendo amoblado o permuta). Pregúntale al agente " +
+  "cuál es y envíala en transactionType junto con el cambio."
 
 function json(data: unknown): CallToolResult {
   return { content: [{ type: "text", text: JSON.stringify(data) }] }
@@ -236,6 +241,7 @@ export function registerWriteTools(server: McpServer) {
     writeHandler("update_property", async (actor, { propertyId, ...changes }) => {
       const current = await propertyService.findOwnedProperty(actor.id, propertyId)
       if (!current) return failure(NOT_FOUND)
+      if (!current.transactionType && changes.transactionType === undefined) return failure(MISSING_TRANSACTION_TYPE)
       const result = await propertyService.patchProperty(actor, propertyId, toPropertyPatch(changes))
       if (!result.success) return serviceFailure(actor, result)
       return json({ id: propertyId, updated: true, publicUrl: publicUrl(current), editUrl: editUrl(propertyId) })
