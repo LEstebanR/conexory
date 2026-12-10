@@ -34,18 +34,39 @@ beforeEach(() => {
 })
 
 describe("listConnectedApps", () => {
-  test("lists the user's consents with the app's name", async () => {
+  test("lists the user's consents with the app's name and whether it can manage properties", async () => {
     const connectedAt = new Date("2026-12-01T10:00:00Z")
     consentFindMany.mockImplementationOnce(() =>
       Promise.resolve([
         { id: "c1", scopes: ["account:read"], createdAt: connectedAt, client: { name: "Claude", uri: "https://claude.ai" } },
+        {
+          id: "c3",
+          scopes: ["account:read", "properties:write"],
+          createdAt: connectedAt,
+          client: { name: "ChatGPT", uri: null },
+        },
         { id: "c2", scopes: [], createdAt: null, client: { name: null, uri: null } },
       ]),
     )
 
     expect(await listConnectedApps("u1", fakeDb)).toEqual([
-      { id: "c1", name: "Claude", uri: "https://claude.ai", scopes: ["account:read"], connectedAt },
-      { id: "c2", name: "App sin nombre", uri: null, scopes: [], connectedAt: null },
+      {
+        id: "c1",
+        name: "Claude",
+        uri: "https://claude.ai",
+        scopes: ["account:read"],
+        canManageProperties: false,
+        connectedAt,
+      },
+      {
+        id: "c3",
+        name: "ChatGPT",
+        uri: null,
+        scopes: ["account:read", "properties:write"],
+        canManageProperties: true,
+        connectedAt,
+      },
+      { id: "c2", name: "App sin nombre", uri: null, scopes: [], canManageProperties: false, connectedAt: null },
     ])
     expect(consentFindMany.mock.calls[0][0].where).toEqual({ userId: "u1" })
   })

@@ -1,11 +1,15 @@
 import { prisma } from "@/lib/prisma"
 import type { Db, ServiceResult } from "./types"
 
+// Mirrors MCP_WRITE_SCOPE from #267 (properties:write); switch to that constant once both are on main.
+const PROPERTIES_WRITE_SCOPE = "properties:write"
+
 export type ConnectedApp = {
   id: string
   name: string
   uri: string | null
   scopes: string[]
+  canManageProperties: boolean
   connectedAt: Date | null
 }
 
@@ -20,6 +24,7 @@ export async function listConnectedApps(userId: string, db: Db = prisma): Promis
     name: consent.client.name || "App sin nombre",
     uri: consent.client.uri,
     scopes: consent.scopes,
+    canManageProperties: consent.scopes.includes(PROPERTIES_WRITE_SCOPE),
     connectedAt: consent.createdAt,
   }))
 }

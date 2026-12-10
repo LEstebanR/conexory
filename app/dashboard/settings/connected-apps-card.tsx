@@ -26,6 +26,9 @@ export default function ConnectedAppsCard({ apps }: { apps: ConnectedApp[] }) {
               <li key={app.id} className="flex items-center gap-3 bg-canvas-soft rounded-xl px-3 py-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-ink truncate">{app.name}</p>
+                  <span className="inline-block my-1 text-[11px] font-semibold text-body bg-white border border-hairline rounded-full px-2 py-0.5">
+                    {app.canManageProperties ? "Puede gestionar propiedades" : "Solo lectura"}
+                  </span>
                   {app.connectedAt && (
                     <p className="text-xs text-body">
                       Conectada el{" "}
