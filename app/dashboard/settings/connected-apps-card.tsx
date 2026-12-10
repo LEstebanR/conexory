@@ -1,8 +1,7 @@
 import { PlugZap } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { formatColombiaDate } from "@/lib/dates"
 import type { ConnectedApp } from "@/lib/services/connected-apps"
-import { revokeConnectedApp } from "./actions"
+import RevokeAppButton from "./revoke-app-button"
 
 export default function ConnectedAppsCard({ apps }: { apps: ConnectedApp[] }) {
   return (
@@ -36,12 +35,7 @@ export default function ConnectedAppsCard({ apps }: { apps: ConnectedApp[] }) {
                     </p>
                   )}
                 </div>
-                <form action={revokeConnectedApp}>
-                  <input type="hidden" name="consentId" value={app.id} />
-                  <Button type="submit" variant="outline" size="sm" aria-label={`Revocar acceso de ${app.name}`}>
-                    Revocar
-                  </Button>
-                </form>
+                <RevokeAppButton consentId={app.id} appName={app.name} />
               </li>
             ))}
           </ul>
