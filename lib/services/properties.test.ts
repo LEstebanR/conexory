@@ -297,6 +297,25 @@ describe("patchProperty", () => {
     expect(db.property.update).not.toHaveBeenCalled()
   })
 
+  test("after a downgrade, a property over the Free photo limit can still be edited", async () => {
+    const photos = Array.from({ length: FREE_PHOTO_LIMIT + 5 }, (_, i) => `https://blob/${i}.jpg`)
+    db.property.findFirst.mockImplementation(() => Promise.resolve({ ...discounted, images: photos }))
+
+    const result = await patchProperty(freeUser, "p1", { description: "Recién pintado" }, fakeDb)
+
+    expect(result).toEqual({ success: true })
+    expect(lastUpdate().data).toEqual({ description: "Recién pintado" })
+  })
+
+  test("a gallery change still has to respect the plan's photo limit", async () => {
+    const photos = Array.from({ length: FREE_PHOTO_LIMIT + 1 }, (_, i) => `https://blob/${i}.jpg`)
+
+    const result = await patchProperty(freeUser, "p1", { images: photos }, fakeDb)
+
+    expect(result).toEqual({ success: false, error: `Tu plan permite máximo ${FREE_PHOTO_LIMIT} fotos por propiedad.` })
+    expect(db.property.update).not.toHaveBeenCalled()
+  })
+
   test("does nothing when nothing changes", async () => {
     const result = await patchProperty(freeUser, "p1", { price: "300000000" }, fakeDb)
     expect(result).toEqual({ success: true })

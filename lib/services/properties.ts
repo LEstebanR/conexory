@@ -29,9 +29,14 @@ type ValidatedProperty =
   | { success: true; data: ReturnType<typeof PropertySchema.parse> }
   | { success: false; error: string }
 
-function validateProperty(actor: Actor, input: PropertyInput): ValidatedProperty {
+function validateProperty(
+  actor: Actor,
+  input: PropertyInput,
+  { checkPhotoLimit = true }: { checkPhotoLimit?: boolean } = {},
+): ValidatedProperty {
   const parsed = PropertySchema.safeParse(input)
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message }
+  if (!checkPhotoLimit) return { success: true, data: parsed.data }
 
   const maxPhotos = photoLimit(hasProAccess(actor))
   if (parsed.data.images.length > maxPhotos) {
@@ -209,7 +214,13 @@ export async function patchProperty(
   const current = await findOwnedProperty(actor.id, propertyId, db)
   if (!current) return { success: false, error: "Propiedad no encontrada" }
 
-  const validated = validateProperty(actor, { ...propertyInputFrom(current), ...patch })
+  // A downgraded agent may keep more photos than their plan allows; editing other
+  // fields must still work, so the photo limit only applies to gallery changes.
+  const validated = validateProperty(
+    actor,
+    { ...propertyInputFrom(current), ...patch },
+    { checkPhotoLimit: patch.images !== undefined },
+  )
   if (!validated.success) return validated
 
   const fields = editableFields(validated.data)
