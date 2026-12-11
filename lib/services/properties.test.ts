@@ -8,6 +8,9 @@ import { FREE_PHOTO_LIMIT, FREE_PROPERTY_LIMIT, PINNED_LIMIT, PRO_PROPERTY_LIMIT
 import {
   createProperty,
   deleteProperty,
+  findOwnedProperty,
+  patchProperty,
+  propertyInputFrom,
   setPublished,
   setShowContact,
   togglePinned,
@@ -30,6 +33,10 @@ const db = {
     count: mock((...args: unknown[]) => {
       void args
       return Promise.resolve(0)
+    }),
+    findFirst: mock((...args: unknown[]) => {
+      void args
+      return Promise.resolve<unknown>(null)
     }),
     findUnique: mock((...args: unknown[]) => {
       void args
@@ -85,8 +92,18 @@ beforeEach(() => {
   for (const fn of Object.values(db.property)) fn.mockClear()
   db.property.count.mockImplementation(() => Promise.resolve(0))
   db.property.findUnique.mockImplementation(() => Promise.resolve(null))
+  db.property.findFirst.mockImplementation(() => Promise.resolve(null))
   for (const spy of [mockInvalidate, mockDel, mockSetOnboardingFlag, mockTrackEvent, mockNotifyLimit]) spy.mockClear()
   mockSetOnboardingFlag.mockImplementation(() => Promise.resolve(false))
+})
+
+describe("findOwnedProperty", () => {
+  test("scopes the lookup to the owner", async () => {
+    db.property.findFirst.mockImplementationOnce(() => Promise.resolve({ id: "p1" }))
+
+    expect(await findOwnedProperty("u1", "p1", fakeDb)).toEqual({ id: "p1" } as never)
+    expect(db.property.findFirst.mock.calls.at(-1)?.[0]).toMatchObject({ where: { id: "p1", userId: "u1" } })
+  })
 })
 
 describe("createProperty", () => {
@@ -112,6 +129,7 @@ describe("createProperty", () => {
     const result = await createProperty(freeUser, validInput, fakeDb)
     expect(result.success).toBe(false)
     if (!result.success) expect(result.error).toContain(`${PRO_PROPERTY_LIMIT} propiedades`)
+    if (!result.success) expect(result.code).toBe("plan_limit")
     expect(db.property.create).not.toHaveBeenCalled()
   })
 
@@ -201,6 +219,121 @@ describe("updateProperty", () => {
   })
 })
 
+describe("patchProperty", () => {
+  const discounted = {
+    id: "p1",
+    slug: "abc1234",
+    published: true,
+    title: "Apartamento en Laureles",
+    titleEn: null,
+    type: "apartment",
+    transactionType: "sale",
+    price: { toNumber: () => 300_000_000 },
+    state: "Antioquia",
+    city: "Medellín",
+    neighborhood: "Laureles",
+    area: 65,
+    landArea: null,
+    gatedCommunity: false,
+    bedrooms: 2,
+    bathrooms: 2,
+    parking: 1,
+    description: "Con balcón",
+    descriptionEn: null,
+    englishAvailable: false,
+    images: ["https://blob/1.jpg"],
+    videoUrl: null,
+    latitude: 6.24,
+    longitude: -75.59,
+    showContact: true,
+  }
+  const lastUpdate = () => db.property.update.mock.calls.at(-1)?.[0] as { where: unknown; data: Record<string, unknown> }
+
+  beforeEach(() => {
+    db.property.findFirst.mockImplementation(() => Promise.resolve(discounted))
+  })
+
+  test("refuses another agent's property", async () => {
+    db.property.findFirst.mockImplementation(() => Promise.resolve(null))
+    const result = await patchProperty(freeUser, "p1", { description: "x" }, fakeDb)
+    expect(result).toEqual({ success: false, error: "Propiedad no encontrada" })
+    expect(db.property.update).not.toHaveBeenCalled()
+  })
+
+  test("editing the description of a discounted property writes only the description", async () => {
+    const result = await patchProperty(freeUser, "p1", { description: "Recién remodelado" }, fakeDb)
+
+    expect(result).toEqual({ success: true })
+    expect(lastUpdate()).toEqual({ where: { id: "p1", userId: "u1" }, data: { description: "Recién remodelado" } })
+    expect(mockInvalidate).toHaveBeenCalled()
+  })
+
+  test("sending the same price leaves previousPrice alone", async () => {
+    await patchProperty(freeUser, "p1", { price: "300000000", bedrooms: "3" }, fakeDb)
+    expect(lastUpdate().data).toEqual({ bedrooms: 3 })
+  })
+
+  test("a lower price keeps the old one as previousPrice", async () => {
+    await patchProperty(freeUser, "p1", { price: "280000000" }, fakeDb)
+    expect(lastUpdate().data).toEqual({ price: 280_000_000, previousPrice: discounted.price })
+  })
+
+  test("a higher price clears previousPrice", async () => {
+    await patchProperty(freeUser, "p1", { price: "320000000" }, fakeDb)
+    expect(lastUpdate().data).toEqual({ price: 320_000_000, previousPrice: null })
+  })
+
+  test("clearing an optional field writes null", async () => {
+    await patchProperty(freeUser, "p1", { neighborhood: "" }, fakeDb)
+    expect(lastUpdate().data).toEqual({ neighborhood: null })
+  })
+
+  test("validates the merged property, not just the patch", async () => {
+    db.property.findFirst.mockImplementation(() =>
+      Promise.resolve({ ...discounted, englishAvailable: true, titleEn: "Flat", descriptionEn: "Nice" }),
+    )
+    const result = await patchProperty(freeUser, "p1", { description: "" }, fakeDb)
+    expect(result.success).toBe(false)
+    expect(db.property.update).not.toHaveBeenCalled()
+  })
+
+  test("after a downgrade, a property over the Free photo limit can still be edited", async () => {
+    const photos = Array.from({ length: FREE_PHOTO_LIMIT + 5 }, (_, i) => `https://blob/${i}.jpg`)
+    db.property.findFirst.mockImplementation(() => Promise.resolve({ ...discounted, images: photos }))
+
+    const result = await patchProperty(freeUser, "p1", { description: "Recién pintado" }, fakeDb)
+
+    expect(result).toEqual({ success: true })
+    expect(lastUpdate().data).toEqual({ description: "Recién pintado" })
+  })
+
+  test("a gallery change still has to respect the plan's photo limit", async () => {
+    const photos = Array.from({ length: FREE_PHOTO_LIMIT + 1 }, (_, i) => `https://blob/${i}.jpg`)
+
+    const result = await patchProperty(freeUser, "p1", { images: photos }, fakeDb)
+
+    expect(result).toEqual({ success: false, error: `Tu plan permite máximo ${FREE_PHOTO_LIMIT} fotos por propiedad.` })
+    expect(db.property.update).not.toHaveBeenCalled()
+  })
+
+  test("does nothing when nothing changes", async () => {
+    const result = await patchProperty(freeUser, "p1", { price: "300000000" }, fakeDb)
+    expect(result).toEqual({ success: true })
+    expect(db.property.update).not.toHaveBeenCalled()
+  })
+
+  test("propertyInputFrom round-trips the stored property into the form's shape", () => {
+    expect(propertyInputFrom(discounted as never)).toMatchObject({
+      price: "300000000",
+      area: "65",
+      landArea: "",
+      titleEn: "",
+      images: discounted.images,
+      latitude: 6.24,
+    })
+  })
+})
+
 describe("setPublished", () => {
   test("unpublishes without checking the limit or notifying", async () => {
     const result = await setPublished(freeUser, "p1", false, fakeDb)
@@ -220,6 +353,7 @@ describe("setPublished", () => {
     const result = await setPublished(freeUser, "p1", true, fakeDb)
     expect(result.success).toBe(false)
     if (!result.success) expect(result.error).toContain("Actualiza a Pro")
+    if (!result.success) expect(result.code).toBe("plan_limit")
     expect(db.property.update).not.toHaveBeenCalled()
     expect(mockInvalidate).not.toHaveBeenCalled()
   })

@@ -1,4 +1,5 @@
-export const MCP_SCOPES = ["account:read", "offline_access"] as const
+export const MCP_SCOPES = ["account:read", "properties:write", "offline_access"] as const
+export const MCP_WRITE_SCOPE: (typeof MCP_SCOPES)[number] = "properties:write"
 export const MCP_RESOURCE_PATH = "/api/mcp"
 
 // The base doubles as the OAuth issuer, so production must use its stable

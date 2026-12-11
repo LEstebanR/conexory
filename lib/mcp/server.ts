@@ -3,6 +3,7 @@ import { createMcpHandler, withMcpAuth } from "mcp-handler"
 import { trackEvent } from "@/lib/analytics"
 import { rateLimitedResponse, type RateLimitDecision } from "@/lib/mcp/rate-limit"
 import { registerReadTools } from "@/lib/mcp/tools"
+import { registerWriteTools } from "@/lib/mcp/write-tools"
 import type { MCP_SCOPES } from "@/lib/oauth"
 import { reportError } from "@/lib/report-error"
 
@@ -38,6 +39,7 @@ export function trackToolCalls(server: McpServer) {
 function registerTools(server: McpServer) {
   trackToolCalls(server)
   registerReadTools(server)
+  registerWriteTools(server)
 }
 
 // Counted after authentication, per connected app. If the counter itself fails
