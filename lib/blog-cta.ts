@@ -47,7 +47,11 @@ export function blogCtaFor(slug: string): BlogCta & { target: BlogCtaTarget } {
   return { target, ...BLOG_CTAS[target] }
 }
 
-export function blogToolHref(path: string, slug: string, medium: "cta" | "inline"): string {
+export type BlogLinkLocation = "cta" | "inline"
+
+export type BlogToolClick = { target: BlogCtaTarget; slug: string; location: BlogLinkLocation }
+
+export function blogToolHref(path: string, slug: string, medium: BlogLinkLocation): string {
   const params = new URLSearchParams({ utm_source: "blog", utm_medium: medium, utm_campaign: slug })
   return `${path}?${params}`
 }
@@ -64,4 +68,14 @@ const INLINE_TOOL_LINK = new RegExp(`\\]\\((${TOOL_PATHS.map(escapeRegExp).join(
 // the UTM params are added here, at render time, from the post's slug.
 export function addBlogUtmToToolLinks(markdown: string, slug: string): string {
   return markdown.replace(INLINE_TOOL_LINK, (_, path: string) => `](${blogToolHref(path, slug, "inline")})`)
+}
+
+export function blogToolClickFromHref(href: string): BlogToolClick | null {
+  const url = new URL(href, "http://blog.invalid")
+  if (url.origin !== "http://blog.invalid" || url.searchParams.get("utm_source") !== "blog") return null
+  const target = (Object.keys(BLOG_CTAS) as BlogCtaTarget[]).find((t) => BLOG_CTAS[t].path === url.pathname)
+  const location = url.searchParams.get("utm_medium")
+  const slug = url.searchParams.get("utm_campaign")
+  if (!target || !slug || (location !== "cta" && location !== "inline")) return null
+  return { target, slug, location }
 }

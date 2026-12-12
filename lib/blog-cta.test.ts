@@ -4,6 +4,7 @@ import {
   BLOG_POST_CTA,
   PRICING_PATH,
   addBlogUtmToToolLinks,
+  blogToolClickFromHref,
   blogCtaFor,
   blogToolHref,
 } from "./blog-cta"
@@ -59,5 +60,30 @@ describe("addBlogUtmToToolLinks", () => {
       if (!post) throw new Error(`missing post ${slug}`)
       expect(addBlogUtmToToolLinks(post.content, slug)).toContain(`utm_source=blog&utm_medium=inline&utm_campaign=${slug}`)
     }
+  })
+})
+
+describe("blogToolClickFromHref", () => {
+  test("reads the target, slug and location from a blog tool link", () => {
+    expect(blogToolClickFromHref(blogToolHref(PRICING_PATH, "mi-post", "cta"))).toEqual({
+      target: "pricing",
+      slug: "mi-post",
+      location: "cta",
+    })
+    expect(blogToolClickFromHref(blogToolHref(FLYER_TOOL_PATH, "mi-post", "inline"))).toEqual({
+      target: "flyer_tool",
+      slug: "mi-post",
+      location: "inline",
+    })
+  })
+
+  test("ignores links that aren't blog tool links", () => {
+    expect(blogToolClickFromHref("/register")).toBeNull()
+    expect(blogToolClickFromHref("/blog/otro-post")).toBeNull()
+    expect(blogToolClickFromHref(FLYER_TOOL_PATH)).toBeNull()
+    expect(blogToolClickFromHref(`${FLYER_TOOL_PATH}?utm_source=footer&utm_medium=cta&utm_campaign=x`)).toBeNull()
+    expect(blogToolClickFromHref(`${FLYER_TOOL_PATH}?utm_source=blog&utm_medium=otro&utm_campaign=x`)).toBeNull()
+    expect(blogToolClickFromHref(`${FLYER_TOOL_PATH}?utm_source=blog&utm_medium=cta`)).toBeNull()
+    expect(blogToolClickFromHref(`https://otro.com${FLYER_TOOL_PATH}?utm_source=blog&utm_medium=cta&utm_campaign=x`)).toBeNull()
   })
 })

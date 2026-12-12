@@ -6,6 +6,7 @@ import { ArrowLeft, Clock, Tag } from "lucide-react"
 import { getAllPosts, getPost, getRelatedPosts, postLastModified } from "@/lib/blog"
 import { addBlogUtmToToolLinks, blogCtaFor, blogToolHref } from "@/lib/blog-cta"
 import { getAppUrl } from "@/lib/urls"
+import BlogToolClickTracker from "@/components/blog-tool-click-tracker"
 import { Button } from "@/components/ui/button"
 import { marked } from "marked"
 
@@ -131,49 +132,51 @@ export default async function BlogPostPage({
           {post.description}
         </p>
 
-        <div
-          className={[
-            "prose prose-slate max-w-none",
-            // headings
-            "prose-headings:font-bold",
-            "prose-h2:text-2xl prose-h2:mt-14 prose-h2:mb-5",
-            "prose-h3:text-lg prose-h3:mt-10 prose-h3:mb-3",
-            // paragraphs
-            "prose-p:text-[16px] prose-p:leading-[1.85] prose-p:text-body prose-p:mb-6",
-            // lead paragraph
-            "[&>p:first-child]:text-[17px] [&>p:first-child]:text-ink [&>p:first-child]:font-medium [&>p:first-child]:leading-[1.9]",
-            // lists
-            "prose-li:text-body prose-li:leading-relaxed prose-li:mb-1",
-            "prose-ul:my-6 prose-ol:my-6",
-            // inline
-            "prose-strong:text-ink prose-strong:font-bold",
-            // blockquote
-            "prose-blockquote:border-l-4 prose-blockquote:border-ink",
-            "prose-blockquote:bg-canvas-softer prose-blockquote:rounded-r-xl",
-            "prose-blockquote:px-5 prose-blockquote:py-3",
-            "prose-blockquote:not-italic prose-blockquote:text-body prose-blockquote:font-medium",
-            // dividers
-            "prose-hr:border-hairline prose-hr:my-10",
-            // code
-            "prose-code:bg-canvas-soft prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-mono prose-code:text-ink",
-            "prose-pre:bg-canvas-softer prose-pre:border prose-pre:border-hairline-strong prose-pre:rounded-xl",
-          ].join(" ")}
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        <BlogToolClickTracker>
+          <div
+            className={[
+              "prose prose-slate max-w-none",
+              // headings
+              "prose-headings:font-bold",
+              "prose-h2:text-2xl prose-h2:mt-14 prose-h2:mb-5",
+              "prose-h3:text-lg prose-h3:mt-10 prose-h3:mb-3",
+              // paragraphs
+              "prose-p:text-[16px] prose-p:leading-[1.85] prose-p:text-body prose-p:mb-6",
+              // lead paragraph
+              "[&>p:first-child]:text-[17px] [&>p:first-child]:text-ink [&>p:first-child]:font-medium [&>p:first-child]:leading-[1.9]",
+              // lists
+              "prose-li:text-body prose-li:leading-relaxed prose-li:mb-1",
+              "prose-ul:my-6 prose-ol:my-6",
+              // inline
+              "prose-strong:text-ink prose-strong:font-bold",
+              // blockquote
+              "prose-blockquote:border-l-4 prose-blockquote:border-ink",
+              "prose-blockquote:bg-canvas-softer prose-blockquote:rounded-r-xl",
+              "prose-blockquote:px-5 prose-blockquote:py-3",
+              "prose-blockquote:not-italic prose-blockquote:text-body prose-blockquote:font-medium",
+              // dividers
+              "prose-hr:border-hairline prose-hr:my-10",
+              // code
+              "prose-code:bg-canvas-soft prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-mono prose-code:text-ink",
+              "prose-pre:bg-canvas-softer prose-pre:border prose-pre:border-hairline-strong prose-pre:rounded-xl",
+            ].join(" ")}
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
 
-        <div className="mt-12 rounded-2xl bg-ink p-8 text-center">
-          <h2 className="text-2xl font-bold text-white">{cta.title}</h2>
-          <p className="text-mute mt-2 mb-6">{cta.text}</p>
-          <Button variant="secondary" asChild>
-            <Link href={blogToolHref(cta.path, slug, "cta")}>{cta.label}</Link>
-          </Button>
-          <p className="mt-4 text-sm text-mute">
-            ¿Prefieres publicar tus propiedades con su propio link?{" "}
-            <Link href="/register" className="font-semibold text-white underline underline-offset-4">
-              Crea tu cuenta gratis
-            </Link>
-          </p>
-        </div>
+          <div className="mt-12 rounded-2xl bg-ink p-8 text-center">
+            <h2 className="text-2xl font-bold text-white">{cta.title}</h2>
+            <p className="text-mute mt-2 mb-6">{cta.text}</p>
+            <Button variant="secondary" asChild>
+              <Link href={blogToolHref(cta.path, slug, "cta")}>{cta.label}</Link>
+            </Button>
+            <p className="mt-4 text-sm text-mute">
+              ¿Prefieres publicar tus propiedades con su propio link?{" "}
+              <Link href="/register" className="font-semibold text-white underline underline-offset-4">
+                Crea tu cuenta gratis
+              </Link>
+            </p>
+          </div>
+        </BlogToolClickTracker>
 
         {related.length > 0 && (
           <section className="mt-12 pt-8 border-t border-hairline">
