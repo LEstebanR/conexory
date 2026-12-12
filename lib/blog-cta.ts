@@ -1,0 +1,67 @@
+import { FLYER_TOOL_PATH } from "@/lib/urls"
+
+export const PRICING_PATH = "/precios"
+
+export type BlogCtaTarget = "flyer_tool" | "pricing"
+
+type BlogCta = {
+  path: string
+  title: string
+  text: string
+  label: string
+}
+
+export const BLOG_CTAS: Record<BlogCtaTarget, BlogCta> = {
+  flyer_tool: {
+    path: FLYER_TOOL_PATH,
+    title: "Convierte tu próxima propiedad en un flyer",
+    text: "Llena los datos, sube tus fotos y descarga una imagen lista para WhatsApp e Instagram. Gratis y sin registrarte.",
+    label: "Crear flyer gratis",
+  },
+  pricing: {
+    path: PRICING_PATH,
+    title: "¿Cuántas propiedades vas a publicar?",
+    text: "Empieza gratis y pasa a Pro cuando tu portafolio crezca. Compara lo que incluye cada plan.",
+    label: "Ver planes y precios",
+  },
+}
+
+export const BLOG_POST_CTA: Record<string, BlogCtaTarget> = {
+  "5-errores-fichas-propiedades": "flyer_tool",
+  "agente-inmobiliario-digital-colombia": "pricing",
+  "arrendar-o-vender-propiedad-colombia": "flyer_tool",
+  "como-compartir-propiedades-whatsapp": "flyer_tool",
+  "como-conseguir-clientes-asesor-inmobiliario-colombia": "flyer_tool",
+  "como-fijar-precio-propiedad-colombia": "flyer_tool",
+  "cuantas-propiedades-portafolio-agente": "pricing",
+  "ficha-de-propiedad-perfecta-guia": "flyer_tool",
+  "guia-fotografias-propiedades": "flyer_tool",
+  "herramientas-digitales-asesores-inmobiliarios-colombia-2026": "pricing",
+  "instagram-asesores-inmobiliarios-colombia": "flyer_tool",
+  "portales-gratuitos-y-tu-propio-link": "flyer_tool",
+  "seguimiento-clientes-potenciales-sin-ser-invasivo": "pricing",
+}
+
+export function blogCtaFor(slug: string): BlogCta & { target: BlogCtaTarget } {
+  const target = BLOG_POST_CTA[slug] ?? "flyer_tool"
+  return { target, ...BLOG_CTAS[target] }
+}
+
+export function blogToolHref(path: string, slug: string, medium: "cta" | "inline"): string {
+  const params = new URLSearchParams({ utm_source: "blog", utm_medium: medium, utm_campaign: slug })
+  return `${path}?${params}`
+}
+
+const TOOL_PATHS = Object.values(BLOG_CTAS).map((cta) => cta.path)
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
+const INLINE_TOOL_LINK = new RegExp(`\\]\\((${TOOL_PATHS.map(escapeRegExp).join("|")})\\)`, "g")
+
+// Posts link the tools with their bare path so the Markdown stays readable;
+// the UTM params are added here, at render time, from the post's slug.
+export function addBlogUtmToToolLinks(markdown: string, slug: string): string {
+  return markdown.replace(INLINE_TOOL_LINK, (_, path: string) => `](${blogToolHref(path, slug, "inline")})`)
+}

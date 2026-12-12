@@ -4,6 +4,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowLeft, Clock, Tag } from "lucide-react"
 import { getAllPosts, getPost, getRelatedPosts, postLastModified } from "@/lib/blog"
+import { addBlogUtmToToolLinks, blogCtaFor, blogToolHref } from "@/lib/blog-cta"
 import { getAppUrl } from "@/lib/urls"
 import { Button } from "@/components/ui/button"
 import { marked } from "marked"
@@ -62,7 +63,8 @@ export default async function BlogPostPage({
   const post = getPost(slug)
   if (!post) notFound()
 
-  const html = await marked(post.content)
+  const html = await marked(addBlogUtmToToolLinks(post.content, slug))
+  const cta = blogCtaFor(slug)
   const related = getRelatedPosts(slug)
   const appUrl = getAppUrl()
 
@@ -160,13 +162,17 @@ export default async function BlogPostPage({
         />
 
         <div className="mt-12 rounded-2xl bg-ink p-8 text-center">
-          <h2 className="text-2xl font-bold text-white">
-            ¿Listo para compartir tus propiedades profesionalmente?
-          </h2>
-          <p className="text-body mt-2 mb-6">Crea tu cuenta gratis en Conexory.</p>
+          <h2 className="text-2xl font-bold text-white">{cta.title}</h2>
+          <p className="text-mute mt-2 mb-6">{cta.text}</p>
           <Button variant="secondary" asChild>
-            <Link href="/register">Crear cuenta gratis</Link>
+            <Link href={blogToolHref(cta.path, slug, "cta")}>{cta.label}</Link>
           </Button>
+          <p className="mt-4 text-sm text-mute">
+            ¿Prefieres publicar tus propiedades con su propio link?{" "}
+            <Link href="/register" className="font-semibold text-white underline underline-offset-4">
+              Crea tu cuenta gratis
+            </Link>
+          </p>
         </div>
 
         {related.length > 0 && (

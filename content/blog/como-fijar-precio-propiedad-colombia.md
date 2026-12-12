@@ -98,7 +98,7 @@ Una vez definido el precio, cómo lo presentas en la ficha también importa.
 
 **Precio en pesos completos vs. en millones.** Depende del segmento. Para inmuebles de bajo valor (menos de $200 millones), el precio en pesos completos es más claro: "$185.000.000" es más preciso que "$185 M". Para inmuebles de alto valor, "$1.200 M" es más limpio que "$1.200.000.000".
 
-**El precio y la credibilidad del inmueble.** Una ficha bien armada (con buenas fotos, descripción clara y datos completos) le da credibilidad al precio que pusiste. Un inmueble en $600 millones con fotos oscuras y descripción vacía genera desconfianza. El mismo inmueble con una ficha profesional justifica ese precio visualmente antes de que el cliente haga una sola pregunta.
+**El precio y la credibilidad del inmueble.** Una ficha bien armada (con buenas fotos, descripción clara y datos completos) le da credibilidad al precio que pusiste. Un inmueble en $600 millones con fotos oscuras y descripción vacía genera desconfianza. El mismo inmueble con una ficha profesional justifica ese precio visualmente antes de que el cliente haga una sola pregunta. Lo mismo vale para la imagen que circula en estados y redes: con el [generador de flyers gratis](/herramientas/generador-de-flyers) el precio queda destacado junto a las fotos.
 
 Puedes leer más sobre esto en [qué debe tener una ficha de propiedad perfecta](/blog/ficha-de-propiedad-perfecta-guia).
 
