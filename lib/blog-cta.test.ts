@@ -84,6 +84,7 @@ describe("blogToolClickFromHref", () => {
     expect(blogToolClickFromHref(`${FLYER_TOOL_PATH}?utm_source=footer&utm_medium=cta&utm_campaign=x`)).toBeNull()
     expect(blogToolClickFromHref(`${FLYER_TOOL_PATH}?utm_source=blog&utm_medium=otro&utm_campaign=x`)).toBeNull()
     expect(blogToolClickFromHref(`${FLYER_TOOL_PATH}?utm_source=blog&utm_medium=cta`)).toBeNull()
+    expect(blogToolClickFromHref("http://[")).toBeNull()
     expect(blogToolClickFromHref(`https://otro.com${FLYER_TOOL_PATH}?utm_source=blog&utm_medium=cta&utm_campaign=x`)).toBeNull()
   })
 })

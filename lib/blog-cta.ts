@@ -70,9 +70,17 @@ export function addBlogUtmToToolLinks(markdown: string, slug: string): string {
   return markdown.replace(INLINE_TOOL_LINK, (_, path: string) => `](${blogToolHref(path, slug, "inline")})`)
 }
 
+function parseRelativeUrl(href: string): URL | null {
+  try {
+    return new URL(href, "http://blog.invalid")
+  } catch {
+    return null
+  }
+}
+
 export function blogToolClickFromHref(href: string): BlogToolClick | null {
-  const url = new URL(href, "http://blog.invalid")
-  if (url.origin !== "http://blog.invalid" || url.searchParams.get("utm_source") !== "blog") return null
+  const url = parseRelativeUrl(href)
+  if (!url || url.origin !== "http://blog.invalid" || url.searchParams.get("utm_source") !== "blog") return null
   const target = (Object.keys(BLOG_CTAS) as BlogCtaTarget[]).find((t) => BLOG_CTAS[t].path === url.pathname)
   const location = url.searchParams.get("utm_medium")
   const slug = url.searchParams.get("utm_campaign")
