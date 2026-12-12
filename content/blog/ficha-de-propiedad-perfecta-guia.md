@@ -112,6 +112,6 @@ Antes de publicar cualquier propiedad, recorre esta lista. Si algún punto está
 
 ---
 
-Una ficha que cumple con todo esto no solo atrae más consultas: atrae mejores consultas. El cliente que llega ya conoce la propiedad, ya sabe el precio y ya tiene un nivel de interés real. Tu trabajo en la llamada o en la visita es mucho más fácil cuando la ficha hizo bien su parte.
+Una ficha que cumple con todo esto no solo atrae más consultas: atrae mejores consultas. El cliente que llega ya conoce la propiedad, ya sabe el precio y ya tiene un nivel de interés real. Tu trabajo en la llamada o en la visita es mucho más fácil cuando la ficha hizo bien su parte. Para mover esa misma propiedad en Instagram o en estados de WhatsApp, conviértela en una imagen con el [generador de flyers inmobiliarios gratis](/herramientas/generador-de-flyers).
 
 [Crea tu primera ficha en Conexory, es gratis y toma menos de 60 segundos.](/register)
