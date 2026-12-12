@@ -1,4 +1,5 @@
 import type { CaptureResult, PostHog } from "posthog-js"
+import type { BlogToolClick } from "./blog-cta"
 import {
   POSTHOG_ANON_ID_COOKIE,
   POSTHOG_ANON_ID_MAX_AGE,
@@ -102,6 +103,7 @@ export type CtaLocation = "hero" | "navbar" | "navbar_mobile" | "signup_cta" | "
 
 type ClientEventProperties = {
   landing_cta_clicked: { cta: LandingCta; location: CtaLocation }
+  blog_tool_clicked: BlogToolClick
 }
 
 export type ClientEvent = keyof ClientEventProperties

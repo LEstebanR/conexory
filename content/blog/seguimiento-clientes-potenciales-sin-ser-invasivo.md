@@ -58,6 +58,6 @@ Un seguimiento bien hecho no se detiene en el cierre. Un mensaje después de la 
 
 ---
 
-El seguimiento invasivo se nota porque solo busca una respuesta. El seguimiento útil se nota porque aporta algo en cada mensaje, incluso cuando ese algo es simplemente reconocer que es momento de dar espacio. Esa diferencia, más que la cantidad de mensajes, es lo que determina si un cliente se siente acompañado o perseguido.
+El seguimiento invasivo se nota porque solo busca una respuesta. El seguimiento útil se nota porque aporta algo en cada mensaje, incluso cuando ese algo es simplemente reconocer que es momento de dar espacio. Esa diferencia, más que la cantidad de mensajes, es lo que determina si un cliente se siente acompañado o perseguido. Si vas a hacer seguimiento a varias propiedades a la vez, revisa [qué incluye cada plan de Conexory](/precios) según el tamaño de tu portafolio.
 
 [Crea tu cuenta en Conexory gratis](/register) y empieza a ver cuántas veces se comparte cada una de tus propiedades.
