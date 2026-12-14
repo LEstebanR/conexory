@@ -35,23 +35,25 @@ const steps = [
   { title: "Descarga y comparte", text: "Una imagen 4:5 en JPG, lista para publicar en Instagram, WhatsApp o Facebook." },
 ]
 
-const formats: { id: PublicFlyerTemplate; text: string; bestFor: string }[] = [
-  {
-    id: "clasica",
-    text: `Hasta ${flyerPhotoLimit("clasica")} fotos con el precio y los datos clave en un mismo vistazo.`,
+function photoCountLabel(template: PublicFlyerTemplate) {
+  const limit = flyerPhotoLimit(template)
+  return limit === 1 ? "Una sola foto" : `Hasta ${limit} fotos`
+}
+
+const formats: Record<PublicFlyerTemplate, { text: string; bestFor: string }> = {
+  clasica: {
+    text: `${photoCountLabel("clasica")} con el precio y los datos clave en un mismo vistazo.`,
     bestFor: "Casas y apartamentos que se venden por sus espacios: muestra sala, cocina y habitaciones a la vez.",
   },
-  {
-    id: "ficha",
-    text: `Hasta ${flyerPhotoLimit("ficha")} fotos y una ficha con área, habitaciones, baños y parqueaderos fácil de leer.`,
+  ficha: {
+    text: `${photoCountLabel("ficha")} y una ficha con área, habitaciones, baños y parqueaderos fácil de leer.`,
     bestFor: "Inmuebles donde las cifras deciden: oficinas, locales, bodegas y lotes.",
   },
-  {
-    id: "poster",
-    text: "Una sola foto a todo el ancho con el precio en grande.",
+  poster: {
+    text: `${photoCountLabel("poster")} a todo el ancho con el precio en grande.`,
     bestFor: "Cuando tienes una foto muy buena: fachada, vista o zona social.",
   },
-]
+}
 
 const formatUses = [
   {
@@ -160,20 +162,20 @@ export default function FlyerGeneratorPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
         <h2 className="text-2xl font-bold text-ink sm:text-3xl">
-          {formats.length} formatos de flyer inmobiliario para elegir
+          {PUBLIC_FLYER_TEMPLATE_IDS.length} formatos de flyer inmobiliario para elegir
         </h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-body">
           Todos salen en JPG de {FLYER_WIDTH} × {FLYER_HEIGHT} px (proporción 4:5) con tus fotos, el precio, la ubicación y las
           características del inmueble.
         </p>
         <ul className="mt-8 grid gap-6 sm:grid-cols-3">
-          {formats.map((format) => (
-            <li key={format.id} className="rounded-2xl border border-hairline p-6">
-              <h3 className="text-lg font-bold text-ink">{FLYER_TEMPLATE_LABELS[format.id]}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-body">{format.text}</p>
+          {PUBLIC_FLYER_TEMPLATE_IDS.map((id) => (
+            <li key={id} className="rounded-2xl border border-hairline p-6">
+              <h3 className="text-lg font-bold text-ink">{FLYER_TEMPLATE_LABELS[id]}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-body">{formats[id].text}</p>
               <p className="mt-3 text-sm leading-relaxed text-body">
                 <span className="font-semibold text-ink">Ideal para: </span>
-                {format.bestFor}
+                {formats[id].bestFor}
               </p>
             </li>
           ))}
@@ -209,13 +211,13 @@ export default function FlyerGeneratorPage() {
       <section className="bg-canvas-softer">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold text-ink sm:text-3xl">Preguntas frecuentes</h2>
-        <div className="mt-6 divide-y divide-hairline">
-          {faqs.map((f) => (
-            <details key={f.q} className="group py-4">
-              <summary className="cursor-pointer list-none font-semibold text-ink">{f.q}</summary>
-              <p className="mt-2 text-sm leading-relaxed text-body">{f.a}</p>
-            </details>
-          ))}
+          <div className="mt-6 divide-y divide-hairline">
+            {faqs.map((f) => (
+              <details key={f.q} className="group py-4">
+                <summary className="cursor-pointer list-none font-semibold text-ink">{f.q}</summary>
+                <p className="mt-2 text-sm leading-relaxed text-body">{f.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
