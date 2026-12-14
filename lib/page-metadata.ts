@@ -7,6 +7,7 @@ type PageMeta = {
   absoluteTitle?: boolean
   type?: "website" | "article"
   noindex?: boolean
+  image?: { url: string; alt: string }
 }
 
 export function pageMetadata({
@@ -16,16 +17,11 @@ export function pageMetadata({
   absoluteTitle = false,
   type = "website",
   noindex = false,
+  image: socialImage = { url: "/opengraph-image", alt: "Conexory" },
 }: PageMeta): Metadata {
   const documentTitle = absoluteTitle ? { absolute: title } : title
   const socialTitle = absoluteTitle ? title : `${title} — Conexory`
-  const image = {
-    url: "/opengraph-image",
-    width: 1200,
-    height: 630,
-    type: "image/png",
-    alt: "Conexory",
-  }
+  const image = { ...socialImage, width: 1200, height: 630, type: "image/png" }
   return {
     title: documentTitle,
     description,

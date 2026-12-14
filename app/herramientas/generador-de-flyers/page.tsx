@@ -4,7 +4,14 @@ import Footer from "@/components/footer"
 import TrackPageview from "@/components/track-pageview"
 import { Button } from "@/components/ui/button"
 import { attributedHref } from "@/lib/attribution"
-import { PUBLIC_FLYER_TEMPLATE_IDS } from "@/lib/flyer-options"
+import {
+  FLYER_HEIGHT,
+  FLYER_TEMPLATE_LABELS,
+  FLYER_WIDTH,
+  PUBLIC_FLYER_TEMPLATE_IDS,
+  flyerPhotoLimit,
+  type PublicFlyerTemplate,
+} from "@/lib/flyer-options"
 import { serializeJsonLd } from "@/lib/json-ld"
 import { pageMetadata } from "@/lib/page-metadata"
 import { FLYER_TOOL_PATH, getAppUrl } from "@/lib/urls"
@@ -15,12 +22,58 @@ const TITLE = "Generador de flyers inmobiliarios gratis"
 const DESCRIPTION =
   "Crea flyers y volantes inmobiliarios gratis en segundos: llena los datos del inmueble, sube tus fotos y descarga una imagen lista para Instagram y WhatsApp. Sin registrarte."
 
-export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH })
+export const metadata = pageMetadata({
+  title: TITLE,
+  description: DESCRIPTION,
+  path: PATH,
+  image: { url: `${PATH}/opengraph-image`, alt: `${TITLE} · Sin registro` },
+})
 
 const steps = [
   { title: "Llena los datos", text: "Tipo de inmueble, precio, ciudad y características. Tu teléfono es opcional." },
   { title: "Sube tus fotos", text: "Hasta 4, según el formato. Se usan para armar la imagen y no se guardan." },
   { title: "Descarga y comparte", text: "Una imagen 4:5 en JPG, lista para publicar en Instagram, WhatsApp o Facebook." },
+]
+
+const formats: { id: PublicFlyerTemplate; text: string; bestFor: string }[] = [
+  {
+    id: "clasica",
+    text: `Hasta ${flyerPhotoLimit("clasica")} fotos con el precio y los datos clave en un mismo vistazo.`,
+    bestFor: "Casas y apartamentos que se venden por sus espacios: muestra sala, cocina y habitaciones a la vez.",
+  },
+  {
+    id: "ficha",
+    text: `Hasta ${flyerPhotoLimit("ficha")} fotos y una ficha con área, habitaciones, baños y parqueaderos fácil de leer.`,
+    bestFor: "Inmuebles donde las cifras deciden: oficinas, locales, bodegas y lotes.",
+  },
+  {
+    id: "poster",
+    text: "Una sola foto a todo el ancho con el precio en grande.",
+    bestFor: "Cuando tienes una foto muy buena: fachada, vista o zona social.",
+  },
+]
+
+const formatUses = [
+  {
+    title: "Feed de Instagram",
+    text: `El flyer mide ${FLYER_WIDTH} × ${FLYER_HEIGHT} px (4:5), el formato vertical más grande que admite el feed: se ve completo sin recortes.`,
+  },
+  {
+    title: "WhatsApp",
+    text: "Envíalo como imagen en chats, grupos de inmobiliarias o en tu estado. Se ve nítido en el celular y no pesa casi nada.",
+  },
+  {
+    title: "Facebook y Marketplace",
+    text: "Súbelo como foto de portada del anuncio: el precio y la ubicación quedan visibles desde el primer vistazo.",
+  },
+]
+
+const tips = [
+  "Usa fotos horizontales, con luz natural y tomadas de día. La primera foto es la que más se ve: elige la mejor.",
+  "Escribe el precio completo y aclara si es venta o arriendo. Un flyer sin precio genera mensajes que no terminan en visita.",
+  "Pon el barrio además de la ciudad: es lo primero que filtra quien busca vivienda.",
+  "Destaca 3 o 4 datos (habitaciones, baños, área, parqueadero) en lugar de una descripción larga.",
+  "Incluye tu teléfono para que te escriban directo por WhatsApp desde el flyer.",
 ]
 
 const faqs = [
@@ -105,8 +158,57 @@ export default function FlyerGeneratorPage() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+        <h2 className="text-2xl font-bold text-ink sm:text-3xl">
+          {formats.length} formatos de flyer inmobiliario para elegir
+        </h2>
+        <p className="mt-3 max-w-2xl leading-relaxed text-body">
+          Todos salen en JPG de {FLYER_WIDTH} × {FLYER_HEIGHT} px (proporción 4:5) con tus fotos, el precio, la ubicación y las
+          características del inmueble.
+        </p>
+        <ul className="mt-8 grid gap-6 sm:grid-cols-3">
+          {formats.map((format) => (
+            <li key={format.id} className="rounded-2xl border border-hairline p-6">
+              <h3 className="text-lg font-bold text-ink">{FLYER_TEMPLATE_LABELS[format.id]}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-body">{format.text}</p>
+              <p className="mt-3 text-sm leading-relaxed text-body">
+                <span className="font-semibold text-ink">Ideal para: </span>
+                {format.bestFor}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="bg-canvas-softer">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold text-ink sm:text-3xl">Medidas del flyer para Instagram y WhatsApp</h2>
+          <ul className="mt-8 grid gap-6 sm:grid-cols-3">
+            {formatUses.map((use) => (
+              <li key={use.title} className="rounded-2xl bg-white p-6">
+                <h3 className="text-lg font-bold text-ink">{use.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-body">{use.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-bold text-ink sm:text-3xl">Preguntas frecuentes</h2>
+        <h2 className="text-2xl font-bold text-ink sm:text-3xl">Consejos para un buen flyer inmobiliario</h2>
+        <ul className="mt-6 space-y-3">
+          {tips.map((tip) => (
+            <li key={tip} className="flex gap-3 leading-relaxed text-body">
+              <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ink" />
+              {tip}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="bg-canvas-softer">
+        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold text-ink sm:text-3xl">Preguntas frecuentes</h2>
         <div className="mt-6 divide-y divide-hairline">
           {faqs.map((f) => (
             <details key={f.q} className="group py-4">
@@ -114,6 +216,7 @@ export default function FlyerGeneratorPage() {
               <p className="mt-2 text-sm leading-relaxed text-body">{f.a}</p>
             </details>
           ))}
+          </div>
         </div>
       </section>
 
