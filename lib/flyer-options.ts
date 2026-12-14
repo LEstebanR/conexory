@@ -1,7 +1,7 @@
 // Options the agent picks in the flyer modal before generating.
 // Shared between the client form and the server renderer.
 
-// Every template renders at 4:5, the tallest ratio Instagram's feed shows uncropped.
+// Every template renders at 4:5, a vertical ratio Instagram's feed shows uncropped.
 export const FLYER_WIDTH = 1080
 export const FLYER_HEIGHT = 1350
 

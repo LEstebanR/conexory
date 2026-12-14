@@ -56,7 +56,7 @@ const formats: { id: PublicFlyerTemplate; text: string; bestFor: string }[] = [
 const formatUses = [
   {
     title: "Feed de Instagram",
-    text: `El flyer mide ${FLYER_WIDTH} × ${FLYER_HEIGHT} px (4:5), el formato vertical más grande que admite el feed: se ve completo sin recortes.`,
+    text: `El flyer mide ${FLYER_WIDTH} × ${FLYER_HEIGHT} px: formato vertical 4:5 compatible con el feed, así se ve completo sin recortes.`,
   },
   {
     title: "WhatsApp",
