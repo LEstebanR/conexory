@@ -61,7 +61,7 @@ describe("mcpProtectedResourceMetadata", () => {
     expect(mcpProtectedResourceMetadata("https://ignored.example")).toEqual({
       resource: "https://conexory-abc.vercel.app/api/mcp",
       authorization_servers: ["https://conexory-abc.vercel.app/api/auth"],
-      scopes_supported: ["account:read", "offline_access"],
+      scopes_supported: ["account:read", "properties:write", "offline_access"],
       bearer_methods_supported: ["header"],
     })
   })

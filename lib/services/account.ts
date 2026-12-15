@@ -4,7 +4,7 @@ import { readMetrics } from "@/lib/property-metrics"
 import { PROPERTY_TYPE_LABELS, TRANSACTION_TYPE_LABELS } from "@/lib/property-types"
 import { daysAgo } from "@/lib/dates"
 import { getAppUrl } from "@/lib/urls"
-import type { Db } from "./types"
+import type { Actor, Db } from "./types"
 
 export type PropertySortKey = "visits" | "shares" | "recent"
 
@@ -24,6 +24,10 @@ function aiMessagesUsedToday(user: { aiMessagesUsedToday: number; aiMessagesRese
 
 function publicUrl(property: { slug: string; published: boolean }): string | null {
   return property.published ? `${getAppUrl()}/p/${property.slug}` : null
+}
+
+export async function getActor(userId: string, db: Db = prisma): Promise<Actor | null> {
+  return db.user.findUnique({ where: { id: userId }, select: { id: true, isPremium: true, role: true } })
 }
 
 export async function getAccountSummary(userId: string, db: Db = prisma) {
