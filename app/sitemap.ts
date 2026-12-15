@@ -5,6 +5,8 @@ import { FLYER_TOOL_PATH, getAppUrl } from "@/lib/urls"
 import { getCityIndex, MIN_CITY_LISTINGS } from "@/lib/properties"
 
 const BASE_URL = getAppUrl()
+// Bump when the flyer tool page's content changes.
+const FLYER_TOOL_LAST_MODIFIED = "2026-12-14"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -13,7 +15,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/blog`, priority: 0.8, changeFrequency: "weekly" },
     { url: `${BASE_URL}/contacto`, priority: 0.5, changeFrequency: "monthly" },
     { url: `${BASE_URL}/propiedades`, priority: 0.7, changeFrequency: "weekly" },
-    { url: `${BASE_URL}${FLYER_TOOL_PATH}`, priority: 0.7, changeFrequency: "monthly" },
+    {
+      url: `${BASE_URL}${FLYER_TOOL_PATH}`,
+      lastModified: FLYER_TOOL_LAST_MODIFIED,
+      priority: 0.7,
+      changeFrequency: "monthly",
+    },
   ]
 
   const blogPosts = getAllPosts().map((post) => ({

@@ -35,4 +35,23 @@ describe("pageMetadata", () => {
     const meta = pageMetadata({ title: "Post", description: "d", path: "/blog/x", type: "article" })
     expect(meta.openGraph).toMatchObject({ type: "article" })
   })
+
+  test("uses the site-wide social image by default", () => {
+    const meta = pageMetadata({ title: "Precios", description: "d", path: "/precios" })
+    const image = { url: "/opengraph-image", alt: "Conexory", width: 1200, height: 630, type: "image/png" }
+    expect(meta.openGraph?.images).toEqual([image])
+    expect(meta.twitter?.images).toEqual([image])
+  })
+
+  test("uses a page's own social image for both Open Graph and Twitter", () => {
+    const meta = pageMetadata({
+      title: "Flyers",
+      description: "d",
+      path: "/herramientas/flyers",
+      image: { url: "/herramientas/flyers/opengraph-image", alt: "Flyers" },
+    })
+    const image = { url: "/herramientas/flyers/opengraph-image", alt: "Flyers", width: 1200, height: 630, type: "image/png" }
+    expect(meta.openGraph?.images).toEqual([image])
+    expect(meta.twitter?.images).toEqual([image])
+  })
 })

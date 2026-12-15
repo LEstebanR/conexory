@@ -3,7 +3,7 @@ import fs from "fs"
 import path from "path"
 import type { ReactElement } from "react"
 import type { Property } from "@prisma/client"
-import type { FlyerOptions, FlyerInfo } from "@/lib/flyer-options"
+import { FLYER_HEIGHT, FLYER_WIDTH, type FlyerOptions, type FlyerInfo } from "@/lib/flyer-options"
 import { formatCOP, formatCOPMillionsValue, PRICE_ABBREVIATION_THRESHOLD } from "@/lib/format"
 
 // Bump when template rendering logic changes so cached flyers (keyed in part
@@ -31,8 +31,8 @@ export const FLYER_RENDER_VERSION = 8
 
 // Deterministic flyer templates (4:5, like the reference real-estate flyers),
 // rendered with Satori + sharp using only the property's real data.
-export const W = 1080
-export const H = 1350
+export const W = FLYER_WIDTH
+export const H = FLYER_HEIGHT
 export const PAD = 48
 
 export const CANVAS = "#f3f3f1"
