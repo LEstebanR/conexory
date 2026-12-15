@@ -30,7 +30,7 @@ Cuando compartes un link en lugar de un archivo, pasan varias cosas importantes:
 
 El error de muchos agentes es pensar en WhatsApp solo como mensajes uno a uno. Hay al menos tres formatos adicionales que multiplican el alcance del mismo link:
 
-**Estados de WhatsApp.** Publicar la ficha en tu estado (con la foto de portada y el precio) la pone frente a todos tus contactos sin que tengas que escribirle a cada uno. Es el equivalente digital de poner un aviso en la ventana.
+**Estados de WhatsApp.** Publicar la ficha en tu estado (con la foto de portada y el precio) la pone frente a todos tus contactos sin que tengas que escribirle a cada uno. Es el equivalente digital de poner un aviso en la ventana. Si no tienes una imagen lista para el estado, arma una con el [generador de flyers inmobiliarios gratis](/herramientas/generador-de-flyers) y pon el link de la ficha en el texto.
 
 **Grupos de compra y venta.** Existen decenas de grupos de WhatsApp por ciudad y por barrio dedicados exclusivamente a inmuebles. Compartir tu link ahí, respetando las reglas de cada grupo (algunos limitan cuántas veces por semana puedes publicar), te da acceso a personas que ya están buscando activamente.
 

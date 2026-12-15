@@ -254,6 +254,12 @@ describe("captureClientEvent", () => {
     expect(mockCapture).toHaveBeenCalledWith("landing_cta_clicked", { cta: "register", location: "hero" })
   })
 
+  test("sends blog tool clicks with their target, slug and location", async () => {
+    await captureClientEvent("blog_tool_clicked", { target: "pricing", slug: "mi-post", location: "inline" })
+
+    expect(mockCapture).toHaveBeenCalledWith("blog_tool_clicked", { target: "pricing", slug: "mi-post", location: "inline" })
+  })
+
   test("never rejects", async () => {
     mockCapture.mockImplementationOnce(() => {
       throw new Error("blocked")

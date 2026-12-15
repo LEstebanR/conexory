@@ -30,7 +30,7 @@ WhatsApp no es solo un canal de comunicación: es donde se cierran la mayoría d
 
 **Perfil de WhatsApp Business**: Si todavía usas WhatsApp personal para trabajar, es el primer cambio que debes hacer. WhatsApp Business (gratuito) te permite crear un perfil con nombre de negocio, descripción del servicio, horario de atención y enlace a tu portafolio. También tiene respuestas rápidas para las preguntas más frecuentes: precio, disponibilidad, zona de operación.
 
-**Estados de WhatsApp**: Son el canal con mejor alcance orgánico entre tus contactos actuales. Publica actualizaciones de propiedades disponibles, precios reducidos y novedades del mercado 2-3 veces por semana. No posts elaborados: una foto con el precio y la zona es suficiente.
+**Estados de WhatsApp**: Son el canal con mejor alcance orgánico entre tus contactos actuales. Publica actualizaciones de propiedades disponibles, precios reducidos y novedades del mercado 2-3 veces por semana. No posts elaborados: una foto con el precio y la zona es suficiente. Si quieres que se vea más armada sin perder tiempo, el [generador de flyers gratis](/herramientas/generador-de-flyers) la deja lista en segundos.
 
 **Listas de difusión**: A diferencia de los grupos, las listas envían el mensaje de forma individual a cada contacto. Segmenta por interés: compradores de apartamentos, personas buscando arriendo, inversionistas. Cada segmento recibe solo lo que le es relevante.
 
