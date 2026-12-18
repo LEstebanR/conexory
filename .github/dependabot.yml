@@ -22,6 +22,53 @@ updates:
         applies-to: version-updates
         update-types: ["minor", "patch"]
         patterns: ["*"]
+    # Major versions below are migrated by hand, in their own tested PR.
+    ignore:
+      # TypeScript 7 is the native (Go) compiler with no JavaScript API, and
+      # typescript-eslint does not support it yet.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Prisma 7 changes the client generator and the driver adapters: the CLI,
+      # the client and every adapter must move together in one migration.
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
+      # @types/node follows the Node.js major Vercel runs, so the types never
+      # offer APIs the runtime lacks.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Next.js majors change routing, caching and request APIs; its ESLint
+      # config and ESLint itself move with it.
+      - dependency-name: "next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint-config-next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      # React majors must match what Next.js supports, together with its types.
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      # better-auth majors can require schema migrations (expand/contract) and
+      # touch login, sessions and the OAuth provider.
+      - dependency-name: "better-auth"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@better-auth/*"
+        update-types: ["version-update:semver-major"]
+      # Tailwind majors change the config and class names across the UI.
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@tailwindcss/*"
+        update-types: ["version-update:semver-major"]
+      # Zod validates every Server Action: a major changes its API and errors.
+      - dependency-name: "zod"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
