@@ -24,10 +24,10 @@ updates:
         patterns: ["*"]
     # Major versions below are migrated by hand, in their own tested PR.
     ignore:
-      # TypeScript 7 is the native (Go) compiler with no JavaScript API, and
-      # typescript-eslint does not support it yet.
+      # TypeScript 7.0 is the native (Go) compiler with no JavaScript API;
+      # typescript-eslint supports TS 7 from 7.1 on.
       - dependency-name: "typescript"
-        update-types: ["version-update:semver-major"]
+        versions: [">=7.0.0 <7.1.0"]
       # Prisma 7 changes the client generator and the driver adapters: the CLI,
       # the client and every adapter must move together in one migration.
       - dependency-name: "prisma"
