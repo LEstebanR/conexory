@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, mock, setSystemTime, test } from "bun:test"
+import { afterEach, describe, expect, mock, spyOn, test } from "bun:test"
 import { workAsyncStorage, type WorkStore } from "next/dist/server/app-render/work-async-storage.external"
 import { setupIncrementalCache } from "@/lib/test-utils/incremental-cache"
 import { cachePublicQuery, PublicQueryConnectionError, querySourceHash, resilientPublicQuery } from "./public-cache"
@@ -45,7 +45,7 @@ describe("cachePublicQuery during a background revalidation", () => {
   const originalConsoleError = console.error
 
   afterEach(() => {
-    setSystemTime()
+    mock.restore()
     console.error = originalConsoleError
     consoleError.mockClear()
   })
@@ -66,10 +66,12 @@ describe("cachePublicQuery during a background revalidation", () => {
     const loadProperty = (slug: string) => query(slug)
     const getProperty = cachePublicQuery(loadProperty, "public-property-test", NO_DELAY)
 
-    setSystemTime(new Date("2026-12-01T00:00:00Z"))
+    const start = performance.now()
+    const clock = spyOn(performance, "now")
+    clock.mockReturnValue(start)
     expect(await getProperty("casa")).toEqual({ slug: "casa", title: "Casa en Laureles" })
 
-    setSystemTime(new Date("2026-12-03T00:00:00Z"))
+    clock.mockReturnValue(start + 2 * 24 * 60 * 60 * 1000)
     query.mockImplementation(() => Promise.reject(webSocketFailure()))
     console.error = consoleError
 
