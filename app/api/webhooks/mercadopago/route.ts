@@ -194,7 +194,10 @@ async function handleApproved(
   // resolve to a userId that doesn't exist. Without this check, user.update
   // and subscription.upsert's create branch below throw (P2025/P2003), which
   // surfaces as an uncaught 500 to Mercado Pago and gets retried forever.
-  const userExists = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, isPremium: true } })
+  const userExists = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, isPremium: true, premiumUntil: true },
+  })
   if (!userExists) return
 
   const existing = await prisma.subscription.findUnique({
@@ -271,9 +274,19 @@ async function handleApproved(
   ])
 
   // Renewals and the first charge of an optimistically activated subscription
-  // find the user already Pro, so they aren't counted as new upgrades.
-  if (!userExists.isPremium) {
-    await trackEvent(userId, "upgrade_completed", { source: "webhook" })
+  // find the user already Pro, so they aren't counted as new upgrades. A trial
+  // user is Pro too, but a subscription Mercado Pago authorizes later (it never
+  // reached "active") is still their upgrade.
+  const convertedTrial =
+    userExists.isPremium &&
+    !!userExists.premiumUntil &&
+    userExists.premiumUntil > new Date() &&
+    existing?.status !== "active"
+  if (!userExists.isPremium || convertedTrial) {
+    await trackEvent(userId, "upgrade_completed", {
+      source: "webhook",
+      ...(convertedTrial ? { from_trial: true } : {}),
+    })
   }
 
   if (!isRenewal) {
