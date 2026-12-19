@@ -91,13 +91,17 @@ describe("featured properties cache", () => {
 
   test("drops withdrawn cards on the first read after invalidation", async () => {
     await getFeaturedProperties()
-    setSystemTime(Date.now() + 1000)
-    findMany.mockImplementation(() => Promise.resolve([]))
-    invalidatePublicListings()
-    expect(mockRevalidateTag).toHaveBeenCalledWith("public-listings", { expire: 0 })
-    await cache.revalidateTag("public-listings", { expire: 0 })
-    expect(await getFeaturedProperties()).toEqual([])
-    expect(findMany).toHaveBeenCalledTimes(2)
+    const clock = spyOn(performance, "now").mockReturnValue(performance.now() + 1000)
+    try {
+      findMany.mockImplementation(() => Promise.resolve([]))
+      invalidatePublicListings()
+      expect(mockRevalidateTag).toHaveBeenCalledWith("public-listings", { expire: 0 })
+      await cache.revalidateTag("public-listings", { expire: 0 })
+      expect(await getFeaturedProperties()).toEqual([])
+      expect(findMany).toHaveBeenCalledTimes(2)
+    } finally {
+      clock.mockRestore()
+    }
   })
 
   test("does not cache a database failure as an empty list", async () => {
