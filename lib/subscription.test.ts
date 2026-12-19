@@ -15,6 +15,15 @@ const mockUserUpdateMany = mock(
     return Promise.resolve({ count: 1 })
   }
 )
+type UserRow = {
+  isPremium?: boolean
+  premiumUntil: Date | null
+  subscription?: { status: string } | null
+}
+const mockUserFindUnique = mock((...args: [unknown]) => {
+  void args
+  return Promise.resolve<UserRow | null>({ premiumUntil: null })
+})
 const mockPropertyFindMany = mock(() => Promise.resolve<{ id: string }[]>([]))
 const mockPropertyUpdateMany = mock(
   (...args: [{ where: { id: { in: string[] } }; data: { published: boolean } }]) => {
@@ -39,7 +48,7 @@ const mockSubscriptionUpsert = mock(
 
 const mockSubscriptionFindUnique = mock((...args: [unknown]) => {
   void args
-  return Promise.resolve<{ mpPreapprovalId: string | null } | null>(null)
+  return Promise.resolve<{ mpPreapprovalId?: string | null; status?: string } | null>(null)
 })
 const mockPaymentEventUpsert = mock((...args: [unknown]) => {
   void args
@@ -53,7 +62,7 @@ afterAll(() => mockTrackEvent.mockRestore())
 
 mock.module("@/lib/prisma", () => ({
   prisma: {
-    user: { update: mockUserUpdate, updateMany: mockUserUpdateMany },
+    user: { update: mockUserUpdate, updateMany: mockUserUpdateMany, findUnique: mockUserFindUnique },
     property: { findMany: mockPropertyFindMany, updateMany: mockPropertyUpdateMany },
     subscription: { upsert: mockSubscriptionUpsert, findUnique: mockSubscriptionFindUnique },
     paymentEvent: { upsert: mockPaymentEventUpsert },
@@ -98,7 +107,87 @@ const mercadoPagoSpies: { mockRestore: () => void }[] = [
 ]
 afterAll(() => mercadoPagoSpies.forEach((spy) => spy.mockRestore()))
 
-const { downgradeToFree, startSubscription } = await import("./subscription")
+const { downgradeToFree, startSubscription, trialFrom, getTrial, isActiveSubscriptionStatus, hasActiveSubscription } =
+  await import("./subscription")
+
+const DAY = 24 * 60 * 60 * 1000
+
+describe("isActiveSubscriptionStatus", () => {
+  test("counts active and canceling as a subscription the user already pays", () => {
+    expect(isActiveSubscriptionStatus("active")).toBe(true)
+    expect(isActiveSubscriptionStatus("canceling")).toBe(true)
+  })
+
+  test("doesn't count missing, unpaid or ended subscriptions", () => {
+    for (const status of [null, undefined, "incomplete", "past_due", "cancelled", "expired"]) {
+      expect(isActiveSubscriptionStatus(status)).toBe(false)
+    }
+  })
+})
+
+describe("hasActiveSubscription", () => {
+  test("is false when the user has no subscription row", async () => {
+    mockSubscriptionFindUnique.mockImplementationOnce(() => Promise.resolve(null))
+    expect(await hasActiveSubscription("u1")).toBe(false)
+  })
+
+  test("is true for an active subscription", async () => {
+    mockSubscriptionFindUnique.mockImplementationOnce(() => Promise.resolve({ status: "active" }))
+    expect(await hasActiveSubscription("u1")).toBe(true)
+  })
+})
+
+describe("trialFrom", () => {
+  const now = new Date("2026-12-10T12:00:00Z")
+
+  test("returns the end date and the days left, rounded up", () => {
+    const endsAt = new Date(now.getTime() + 4.5 * DAY)
+    expect(trialFrom({ isPremium: true, premiumUntil: endsAt, subscription: null }, now)).toEqual({
+      endsAt,
+      daysLeft: 5,
+    })
+  })
+
+  test("counts a trial ending later today as 1 day left", () => {
+    const endsAt = new Date(now.getTime() + 60 * 60 * 1000)
+    expect(trialFrom({ isPremium: true, premiumUntil: endsAt, subscription: null }, now)?.daysLeft).toBe(1)
+  })
+
+  test("is a trial when the subscription isn't paying (e.g. declined or ended)", () => {
+    const endsAt = new Date(now.getTime() + 10 * DAY)
+    for (const status of ["incomplete", "past_due", "cancelled", "expired"]) {
+      expect(trialFrom({ isPremium: true, premiumUntil: endsAt, subscription: { status } }, now)).not.toBeNull()
+    }
+  })
+
+  test("isn't a trial once the user pays an active subscription", () => {
+    const endsAt = new Date(now.getTime() + 10 * DAY)
+    expect(trialFrom({ isPremium: true, premiumUntil: endsAt, subscription: { status: "active" } }, now)).toBeNull()
+    expect(trialFrom({ isPremium: true, premiumUntil: endsAt, subscription: { status: "canceling" } }, now)).toBeNull()
+  })
+
+  test("isn't a trial without a future premiumUntil or without Pro", () => {
+    expect(trialFrom({ isPremium: true, premiumUntil: null, subscription: null }, now)).toBeNull()
+    expect(trialFrom({ isPremium: true, premiumUntil: new Date(now.getTime() - DAY), subscription: null }, now)).toBeNull()
+    expect(trialFrom({ isPremium: false, premiumUntil: new Date(now.getTime() + DAY), subscription: null }, now)).toBeNull()
+  })
+})
+
+describe("getTrial", () => {
+  test("reads the user and returns their trial", async () => {
+    const now = new Date("2026-12-10T12:00:00Z")
+    const endsAt = new Date(now.getTime() + 3 * DAY)
+    mockUserFindUnique.mockImplementationOnce(() =>
+      Promise.resolve({ isPremium: true, premiumUntil: endsAt, subscription: null }),
+    )
+    expect(await getTrial("u1", now)).toEqual({ endsAt, daysLeft: 3 })
+  })
+
+  test("returns null when the user doesn't exist", async () => {
+    mockUserFindUnique.mockImplementationOnce(() => Promise.resolve(null))
+    expect(await getTrial("ghost")).toBeNull()
+  })
+})
 
 describe("downgradeToFree", () => {
   test("clears isPremium", async () => {
@@ -116,7 +205,7 @@ describe("downgradeToFree", () => {
       Promise.resolve([{ id: "p1" }, { id: "p2" }, { id: "p3" }])
     )
     mockPropertyUpdateMany.mockClear()
-    await downgradeToFree("u1")
+    expect(await downgradeToFree("u1")).toBe(0)
     expect(mockPropertyUpdateMany).not.toHaveBeenCalled()
     expect(mockRevalidateTag).not.toHaveBeenCalled()
   })
@@ -127,7 +216,7 @@ describe("downgradeToFree", () => {
       Promise.resolve([{ id: "newest" }, { id: "p2" }, { id: "p3" }, { id: "oldest1" }, { id: "oldest2" }])
     )
     mockPropertyUpdateMany.mockClear()
-    await downgradeToFree("u1")
+    expect(await downgradeToFree("u1")).toBe(2)
     expect(mockPropertyUpdateMany).toHaveBeenCalledWith({
       where: { id: { in: ["oldest1", "oldest2"] } },
       data: { published: false },
@@ -265,6 +354,29 @@ describe("startSubscription", () => {
       Promise.resolve({ ok: true, preapprovalId: "preapproval-123", status: "authorized", cardBrand: "visa" })
     )
     mockUserUpdateMany.mockImplementationOnce(() => Promise.resolve({ count: 0 }))
+    mockTrackEvent.mockClear()
+    await startSubscription(input)
+    expect(mockTrackEvent).not.toHaveBeenCalled()
+  })
+
+  test("counts a trial user paying as an upgrade from the trial", async () => {
+    mockCreatePreapproval.mockImplementationOnce(() =>
+      Promise.resolve({ ok: true, preapprovalId: "preapproval-123", status: "authorized", cardBrand: "visa" })
+    )
+    mockUserFindUnique.mockImplementationOnce(() =>
+      Promise.resolve({ premiumUntil: new Date(Date.now() + 10 * DAY) }),
+    )
+    mockUserUpdateMany.mockImplementationOnce(() => Promise.resolve({ count: 0 }))
+    mockTrackEvent.mockClear()
+    const result = await startSubscription(input)
+    expect(result).toEqual({ ok: true })
+    expect(mockTrackEvent).toHaveBeenCalledWith("u1", "upgrade_completed", { source: "card", from_trial: true })
+  })
+
+  test("doesn't count a trial upgrade until Mercado Pago authorizes the card", async () => {
+    mockUserFindUnique.mockImplementationOnce(() =>
+      Promise.resolve({ premiumUntil: new Date(Date.now() + 10 * DAY) }),
+    )
     mockTrackEvent.mockClear()
     await startSubscription(input)
     expect(mockTrackEvent).not.toHaveBeenCalled()

@@ -5,7 +5,12 @@ import { sendPropertyLimitReached } from "@/lib/email"
 import { sendWithoutBlocking } from "@/lib/after"
 import { reportError } from "@/lib/report-error"
 
-export type LifecycleEmailKind = "property_limit_reached" | "reengagement" | "winback"
+export type LifecycleEmailKind =
+  | "property_limit_reached"
+  | "reengagement"
+  | "winback"
+  | "trial_ending"
+  | "trial_ended"
 
 // The row is written before the email goes out: the unique (userId, kind)
 // makes a concurrent run lose the race instead of double-sending. The trade-off

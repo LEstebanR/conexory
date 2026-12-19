@@ -22,8 +22,14 @@ const mockStartSubscription = mock((...args: [unknown]) => {
 
 // spyOn instead of mock.module for modules with their own test file: a module
 // mock is process-wide and would leak into those tests when they run later.
+const mockHasActiveSubscription = mock((...args: [string]) => {
+  void args
+  return Promise.resolve(false)
+})
+
 const spies: { mockRestore: () => void }[] = [
   spyOn(subscription, "startSubscription").mockImplementation(mockStartSubscription),
+  spyOn(subscription, "hasActiveSubscription").mockImplementation(mockHasActiveSubscription),
   spyOn(urls, "getAppUrl").mockImplementation(() => "https://conexory.com"),
 ]
 
@@ -68,6 +74,8 @@ beforeEach(() => {
   )
   mockStartSubscription.mockClear()
   mockStartSubscription.mockImplementation(() => Promise.resolve({ ok: true }))
+  mockHasActiveSubscription.mockClear()
+  mockHasActiveSubscription.mockImplementation(() => Promise.resolve(false))
   mockSubscriptionFindUnique.mockClear()
   mockSubscriptionFindUnique.mockImplementation(() =>
     Promise.resolve({ mpPreapprovalId: "preapproval-123" })
@@ -91,12 +99,32 @@ describe("subscribeAction", () => {
     expect(mockStartSubscription).not.toHaveBeenCalled()
   })
 
-  test("returns already_premium when the user already has Pro", async () => {
+  test("returns already_premium when the user already pays an active subscription", async () => {
     mockGetSession.mockImplementation(() =>
       Promise.resolve({ user: { id: "u1", email: "a@b.com", isPremium: true } })
     )
+    mockHasActiveSubscription.mockImplementation(() => Promise.resolve(true))
     expect(await subscribeAction("card-token-123")).toEqual({ ok: false, reason: "already_premium" })
+    expect(mockHasActiveSubscription).toHaveBeenCalledWith("u1")
     expect(mockStartSubscription).not.toHaveBeenCalled()
+  })
+
+  test("lets a Pro trial user without an active subscription subscribe", async () => {
+    mockGetSession.mockImplementation(() =>
+      Promise.resolve({ user: { id: "u1", email: "a@b.com", isPremium: true } })
+    )
+    expect(await subscribeAction("card-token-123")).toEqual({ ok: true })
+    expect(mockStartSubscription).toHaveBeenCalledWith({
+      userId: "u1",
+      email: "a@b.com",
+      backUrl: "https://conexory.com/dashboard?upgrade=processing",
+      cardTokenId: "card-token-123",
+    })
+  })
+
+  test("doesn't look up the subscription for a Free user", async () => {
+    await subscribeAction("card-token-123")
+    expect(mockHasActiveSubscription).not.toHaveBeenCalled()
   })
 
   test("starts the subscription with the tokenized card and returns ok", async () => {
