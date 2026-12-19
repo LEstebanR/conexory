@@ -69,6 +69,7 @@ type UserRow = {
   email: string
   name: string
   isPremium?: boolean
+  premiumUntil?: Date | null
   subscription: { status: string; mpPreapprovalId: string | null } | null
 }
 const mockUserFindUnique = mock(() =>
@@ -264,6 +265,50 @@ describe("POST /api/webhooks/mercadopago", () => {
       Promise.resolve({ ok: true, status: "approved", externalReference: reference, preapprovalId: "pa-1" }),
     )
     givenUserIsPremium(true)
+    mockTrackEvent.mockClear()
+    await POST(paymentWebhook())
+    expect(mockTrackEvent).not.toHaveBeenCalled()
+  })
+
+  test("approved payment for a trial user whose subscription never got active counts as a trial upgrade", async () => {
+    mockGetPayment.mockImplementationOnce(() =>
+      Promise.resolve({ ok: true, status: "approved", externalReference: reference, preapprovalId: "pa-1" }),
+    )
+    const row = {
+      id: userId,
+      email: "u@example.com",
+      name: "User",
+      isPremium: true,
+      premiumUntil: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
+      subscription: { status: "incomplete", mpPreapprovalId: "pa-1" },
+    }
+    mockUserFindUnique.mockImplementationOnce(() => Promise.resolve(row))
+    mockUserFindUnique.mockImplementationOnce(() => Promise.resolve(row))
+    mockSubscriptionFindUnique.mockImplementationOnce(() =>
+      Promise.resolve({ currentPeriodEnd: null, status: "incomplete", lastChargeAt: null }),
+    )
+    mockTrackEvent.mockClear()
+    await POST(paymentWebhook())
+    expect(mockTrackEvent).toHaveBeenCalledWith(userId, "upgrade_completed", { source: "webhook", from_trial: true })
+  })
+
+  test("a renewal for a user who still has premiumUntil isn't a trial upgrade", async () => {
+    mockGetPayment.mockImplementationOnce(() =>
+      Promise.resolve({ ok: true, status: "approved", externalReference: reference, preapprovalId: "pa-1" }),
+    )
+    const row = {
+      id: userId,
+      email: "u@example.com",
+      name: "User",
+      isPremium: true,
+      premiumUntil: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
+      subscription: { status: "active", mpPreapprovalId: "pa-1" },
+    }
+    mockUserFindUnique.mockImplementationOnce(() => Promise.resolve(row))
+    mockUserFindUnique.mockImplementationOnce(() => Promise.resolve(row))
+    mockSubscriptionFindUnique.mockImplementationOnce(() =>
+      Promise.resolve({ currentPeriodEnd: new Date(Date.now() + 86400000), status: "active", lastChargeAt: new Date() }),
+    )
     mockTrackEvent.mockClear()
     await POST(paymentWebhook())
     expect(mockTrackEvent).not.toHaveBeenCalled()

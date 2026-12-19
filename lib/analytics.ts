@@ -10,7 +10,7 @@ type FunnelEventProperties = {
   first_property_created: Record<string, never>
   first_property_shared: Record<string, never>
   upgrade_page_viewed: Record<string, never>
-  upgrade_completed: { source: "card" | "webhook" }
+  upgrade_completed: { source: "card" | "webhook"; from_trial?: boolean }
   flyer_tool_generated: { template: string; watermark: boolean; photos: number }
   dashboard_flyer_generated: { template: string }
   mcp_tool_called: { tool: string; source: "mcp"; success: boolean; client_id: string }
