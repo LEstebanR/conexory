@@ -16,6 +16,7 @@ import PortfolioPanel from "./portfolio-panel"
 import { getAppUrl } from "@/lib/urls"
 import { daysAgo, formatColombiaDate, colombiaHour } from "@/lib/dates"
 import { formatCOPCompact } from "@/lib/format"
+import { getTrial, type Trial } from "@/lib/subscription"
 
 function greeting(name: string): string {
   const hour = colombiaHour()
@@ -111,12 +112,17 @@ export default async function DashboardPage({
   const isPremium = hasProAccess({ isPremium: rawIsPremium, role: session.user.role })
 
   let cancelingUntil: Date | null = null
+  let trial: Trial | null = null
   if (rawIsPremium) {
-    const sub = await prisma.subscription.findUnique({
-      where: { userId: session.user.id },
-      select: { status: true, currentPeriodEnd: true },
-    })
+    const [sub, userTrial] = await Promise.all([
+      prisma.subscription.findUnique({
+        where: { userId: session.user.id },
+        select: { status: true, currentPeriodEnd: true },
+      }),
+      getTrial(session.user.id),
+    ])
     if (sub?.status === "canceling") cancelingUntil = sub.currentPeriodEnd
+    trial = userTrial
   }
 
   const limit = propertyLimit(isPremium)
@@ -196,6 +202,22 @@ export default async function DashboardPage({
             </span>
             .
           </p>
+        </div>
+      )}
+
+      {trial && (
+        <div className="mb-6 flex items-center gap-4 rounded-2xl border border-hairline bg-canvas-soft px-4 py-3">
+          <CalendarClock className="w-4 h-4 text-body flex-shrink-0" strokeWidth={1.75} />
+          <p className="flex-1 min-w-0 text-sm text-body">
+            {trial.daysLeft === 1 ? "Te queda " : "Te quedan "}
+            <span className="font-semibold text-ink">
+              {trial.daysLeft === 1 ? "1 día" : `${trial.daysLeft} días`}
+            </span>{" "}
+            de prueba Pro. Suscríbete para no perder tus beneficios.
+          </p>
+          <Button size="sm" className="flex-shrink-0" asChild>
+            <Link href="/dashboard/upgrade">Suscribirme</Link>
+          </Button>
         </div>
       )}
 

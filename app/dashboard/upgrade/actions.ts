@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { getSession } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
-import { startSubscription } from "@/lib/subscription"
+import { hasActiveSubscription, startSubscription } from "@/lib/subscription"
 import { updatePreapprovalCard, getCardToken } from "@/lib/mercadopago"
 import { getAppUrl } from "@/lib/urls"
 import { reportError } from "@/lib/report-error"
@@ -33,7 +33,11 @@ export async function subscribeAction(cardTokenId: string): Promise<SubscribeRes
 
   const session = await getSession()
   if (!session) return { ok: false, reason: "unauthenticated" }
-  if (session.user.isPremium) return { ok: false, reason: "already_premium" }
+  // isPremium alone isn't enough to refuse: a trial user is Pro without paying
+  // and must be able to subscribe before the trial runs out.
+  if (session.user.isPremium && (await hasActiveSubscription(session.user.id))) {
+    return { ok: false, reason: "already_premium" }
+  }
 
   const result = await startSubscription({
     userId: session.user.id,
