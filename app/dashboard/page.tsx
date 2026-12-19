@@ -16,7 +16,7 @@ import PortfolioPanel from "./portfolio-panel"
 import { getAppUrl } from "@/lib/urls"
 import { daysAgo, formatColombiaDate, colombiaHour } from "@/lib/dates"
 import { formatCOPCompact } from "@/lib/format"
-import { getTrial, type Trial } from "@/lib/subscription"
+import { getTrial, isTrialEndingSoon, type Trial } from "@/lib/subscription"
 
 function greeting(name: string): string {
   const hour = colombiaHour()
@@ -122,7 +122,7 @@ export default async function DashboardPage({
       getTrial(session.user.id),
     ])
     if (sub?.status === "canceling") cancelingUntil = sub.currentPeriodEnd
-    trial = userTrial
+    trial = userTrial && isTrialEndingSoon(userTrial) ? userTrial : null
   }
 
   const limit = propertyLimit(isPremium)
@@ -213,7 +213,7 @@ export default async function DashboardPage({
             <span className="font-semibold text-ink">
               {trial.daysLeft === 1 ? "1 día" : `${trial.daysLeft} días`}
             </span>{" "}
-            de prueba Pro. Suscríbete para no perder tus beneficios.
+            de prueba Pro. Suscríbete para no perder tus beneficios: el primer cobro se hace al suscribirte.
           </p>
           <Button size="sm" className="flex-shrink-0" asChild>
             <Link href="/dashboard/upgrade">Suscribirme</Link>

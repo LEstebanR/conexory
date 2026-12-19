@@ -16,15 +16,16 @@ export function isActiveSubscriptionStatus(status: string | null | undefined): b
   return status != null && ACTIVE_SUBSCRIPTION_STATUSES.includes(status)
 }
 
-export async function hasActiveSubscription(userId: string): Promise<boolean> {
-  const subscription = await prisma.subscription.findUnique({
-    where: { userId },
-    select: { status: true },
-  })
-  return isActiveSubscriptionStatus(subscription?.status)
-}
-
 export type Trial = { endsAt: Date; daysLeft: number }
+
+// Mercado Pago charges as soon as the preapproval is created, so subscribing
+// early gives up the remaining trial days. The in-app nudge waits for the same
+// window as the trial_ending email instead of pushing from day one.
+export const TRIAL_REMINDER_DAYS = 5
+
+export function isTrialEndingSoon(trial: Trial): boolean {
+  return trial.daysLeft <= TRIAL_REMINDER_DAYS
+}
 
 // A trial is admin-granted Pro (premiumUntil) still running and not backed by
 // a paid subscription — once the user pays, the subscription is what keeps them Pro.

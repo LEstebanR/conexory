@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma"
-import { downgradeToFree, isActiveSubscriptionStatus } from "@/lib/subscription"
+import { downgradeToFree, isActiveSubscriptionStatus, TRIAL_REMINDER_DAYS } from "@/lib/subscription"
 import { claimLifecycleEmail } from "@/lib/lifecycle"
 import { searchLivePreapprovals } from "@/lib/mercadopago"
 import {
@@ -19,7 +19,6 @@ import { reportError } from "@/lib/report-error"
 export const dynamic = "force-dynamic"
 
 const REMINDER_DAYS = 3
-const TRIAL_REMINDER_DAYS = 5
 
 // Ceiling on how many subscriptions one run may cancel at Mercado Pago. A bug
 // in the classification, or a database that answers but with the wrong data,
