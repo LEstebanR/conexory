@@ -22,14 +22,15 @@ const mockStartSubscription = mock((...args: [unknown]) => {
 
 // spyOn instead of mock.module for modules with their own test file: a module
 // mock is process-wide and would leak into those tests when they run later.
-const mockHasActiveSubscription = mock((...args: [string]) => {
+const TRIAL = { endsAt: new Date("2026-12-30T00:00:00Z"), daysLeft: 11 }
+const mockGetTrial = mock((...args: [string]) => {
   void args
-  return Promise.resolve(false)
+  return Promise.resolve<typeof TRIAL | null>(TRIAL)
 })
 
 const spies: { mockRestore: () => void }[] = [
   spyOn(subscription, "startSubscription").mockImplementation(mockStartSubscription),
-  spyOn(subscription, "hasActiveSubscription").mockImplementation(mockHasActiveSubscription),
+  spyOn(subscription, "getTrial").mockImplementation(mockGetTrial),
   spyOn(urls, "getAppUrl").mockImplementation(() => "https://conexory.com"),
 ]
 
@@ -74,8 +75,8 @@ beforeEach(() => {
   )
   mockStartSubscription.mockClear()
   mockStartSubscription.mockImplementation(() => Promise.resolve({ ok: true }))
-  mockHasActiveSubscription.mockClear()
-  mockHasActiveSubscription.mockImplementation(() => Promise.resolve(false))
+  mockGetTrial.mockClear()
+  mockGetTrial.mockImplementation(() => Promise.resolve(TRIAL))
   mockSubscriptionFindUnique.mockClear()
   mockSubscriptionFindUnique.mockImplementation(() =>
     Promise.resolve({ mpPreapprovalId: "preapproval-123" })
@@ -103,9 +104,20 @@ describe("subscribeAction", () => {
     mockGetSession.mockImplementation(() =>
       Promise.resolve({ user: { id: "u1", email: "a@b.com", isPremium: true } })
     )
-    mockHasActiveSubscription.mockImplementation(() => Promise.resolve(true))
+    mockGetTrial.mockImplementation(() => Promise.resolve(null))
     expect(await subscribeAction("card-token-123")).toEqual({ ok: false, reason: "already_premium" })
-    expect(mockHasActiveSubscription).toHaveBeenCalledWith("u1")
+    expect(mockGetTrial).toHaveBeenCalledWith("u1")
+    expect(mockStartSubscription).not.toHaveBeenCalled()
+  })
+
+  // getTrial is null for a paying Pro whose charge failed (past_due, no
+  // premiumUntil) and for permanent manual Pro (no premiumUntil either).
+  test("returns already_premium for a past_due or permanent manual Pro user", async () => {
+    mockGetSession.mockImplementation(() =>
+      Promise.resolve({ user: { id: "u1", email: "a@b.com", isPremium: true } })
+    )
+    mockGetTrial.mockImplementation(() => Promise.resolve(null))
+    expect(await subscribeAction("card-token-123")).toEqual({ ok: false, reason: "already_premium" })
     expect(mockStartSubscription).not.toHaveBeenCalled()
   })
 
@@ -124,7 +136,7 @@ describe("subscribeAction", () => {
 
   test("doesn't look up the subscription for a Free user", async () => {
     await subscribeAction("card-token-123")
-    expect(mockHasActiveSubscription).not.toHaveBeenCalled()
+    expect(mockGetTrial).not.toHaveBeenCalled()
   })
 
   test("starts the subscription with the tokenized card and returns ok", async () => {

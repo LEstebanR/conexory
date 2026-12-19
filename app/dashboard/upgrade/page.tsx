@@ -179,7 +179,7 @@ export default async function UpgradePage() {
           </h1>
           <p className="text-sm text-body mt-1">
             {trial
-              ? "Suscríbete para seguir en Pro sin interrupciones"
+              ? "Al suscribirte se hace el primer cobro de inmediato y tu plan se renueva cada mes desde ese día"
               : "Sin permanencia · Cancela cuando quieras"}
           </p>
         </div>

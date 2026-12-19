@@ -107,7 +107,7 @@ const mercadoPagoSpies: { mockRestore: () => void }[] = [
 ]
 afterAll(() => mercadoPagoSpies.forEach((spy) => spy.mockRestore()))
 
-const { downgradeToFree, startSubscription, trialFrom, getTrial, isActiveSubscriptionStatus, hasActiveSubscription } =
+const { downgradeToFree, startSubscription, trialFrom, getTrial, isActiveSubscriptionStatus, isTrialEndingSoon, TRIAL_REMINDER_DAYS } =
   await import("./subscription")
 
 const DAY = 24 * 60 * 60 * 1000
@@ -122,18 +122,6 @@ describe("isActiveSubscriptionStatus", () => {
     for (const status of [null, undefined, "incomplete", "past_due", "cancelled", "expired"]) {
       expect(isActiveSubscriptionStatus(status)).toBe(false)
     }
-  })
-})
-
-describe("hasActiveSubscription", () => {
-  test("is false when the user has no subscription row", async () => {
-    mockSubscriptionFindUnique.mockImplementationOnce(() => Promise.resolve(null))
-    expect(await hasActiveSubscription("u1")).toBe(false)
-  })
-
-  test("is true for an active subscription", async () => {
-    mockSubscriptionFindUnique.mockImplementationOnce(() => Promise.resolve({ status: "active" }))
-    expect(await hasActiveSubscription("u1")).toBe(true)
   })
 })
 
@@ -166,10 +154,28 @@ describe("trialFrom", () => {
     expect(trialFrom({ isPremium: true, premiumUntil: endsAt, subscription: { status: "canceling" } }, now)).toBeNull()
   })
 
+  test("isn't a trial for a paying Pro whose subscription is past_due", () => {
+    expect(trialFrom({ isPremium: true, premiumUntil: null, subscription: { status: "past_due" } }, now)).toBeNull()
+  })
+
   test("isn't a trial without a future premiumUntil or without Pro", () => {
     expect(trialFrom({ isPremium: true, premiumUntil: null, subscription: null }, now)).toBeNull()
     expect(trialFrom({ isPremium: true, premiumUntil: new Date(now.getTime() - DAY), subscription: null }, now)).toBeNull()
     expect(trialFrom({ isPremium: false, premiumUntil: new Date(now.getTime() + DAY), subscription: null }, now)).toBeNull()
+  })
+})
+
+describe("isTrialEndingSoon", () => {
+  const endsAt = new Date("2026-12-20T00:00:00Z")
+
+  test("is true within the last TRIAL_REMINDER_DAYS days", () => {
+    expect(isTrialEndingSoon({ endsAt, daysLeft: TRIAL_REMINDER_DAYS })).toBe(true)
+    expect(isTrialEndingSoon({ endsAt, daysLeft: 1 })).toBe(true)
+  })
+
+  test("is false earlier in the trial", () => {
+    expect(isTrialEndingSoon({ endsAt, daysLeft: TRIAL_REMINDER_DAYS + 1 })).toBe(false)
+    expect(isTrialEndingSoon({ endsAt, daysLeft: 25 })).toBe(false)
   })
 })
 
