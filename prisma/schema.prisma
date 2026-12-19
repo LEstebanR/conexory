@@ -410,7 +410,7 @@ model LifecycleEmail {
   id     String   @id @default(cuid())
   userId String
   user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind   String   // property_limit_reached | reengagement | winback
+  kind   String   // property_limit_reached | reengagement | winback | trial_ending | trial_ended
   sentAt DateTime @default(now())
 
   @@unique([userId, kind])
