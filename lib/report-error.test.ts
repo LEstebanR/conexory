@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, mock, spyOn, test } from "bun:test"
 
-const mockCaptureExceptionImmediate = mock((...args: [unknown, unknown, unknown]) => {
+const mockCaptureExceptionImmediate = mock((...args: [unknown, { properties?: Record<string, unknown> }]) => {
   void args
   return Promise.resolve()
 })
@@ -63,10 +63,8 @@ describe("reportError", () => {
     await reportError("createProperty failed", error, { userId: "u1" })
 
     expect(mockConsoleError).toHaveBeenCalledWith("createProperty failed", error, { userId: "u1" })
-    expect(mockCaptureExceptionImmediate).toHaveBeenCalledWith(error, undefined, {
-      ...context,
-      message: "createProperty failed",
-      userId: "u1",
+    expect(mockCaptureExceptionImmediate).toHaveBeenCalledWith(error, {
+      properties: { ...context, message: "createProperty failed", userId: "u1" },
     })
   })
 
@@ -74,7 +72,7 @@ describe("reportError", () => {
     await reportError("Orphan reconciliation skipped", undefined, { error: "http_500" })
 
     expect(mockConsoleError).toHaveBeenCalledWith("Orphan reconciliation skipped", { error: "http_500" })
-    const [sent, , properties] = mockCaptureExceptionImmediate.mock.calls[0]
+    const [sent, { properties }] = mockCaptureExceptionImmediate.mock.calls[0]
     expect(sent).toBeInstanceOf(Error)
     expect((sent as Error).message).toBe("Orphan reconciliation skipped")
     expect(properties).toEqual({ ...context, message: "Orphan reconciliation skipped", error: "http_500" })
@@ -83,7 +81,7 @@ describe("reportError", () => {
   test("keeps a non-Error value as a detail property", async () => {
     await reportError("weird failure", "plain string")
 
-    const [sent, , properties] = mockCaptureExceptionImmediate.mock.calls[0]
+    const [sent, { properties }] = mockCaptureExceptionImmediate.mock.calls[0]
     expect((sent as Error).message).toBe("weird failure")
     expect(properties).toEqual({ ...context, message: "weird failure", detail: "plain string" })
   })
@@ -167,7 +165,7 @@ describe("captureRequestError", () => {
     await captureRequestError(error, request)
 
     expect(mockCaptureImmediate).not.toHaveBeenCalled()
-    expect(mockCaptureExceptionImmediate).toHaveBeenCalledWith(error, undefined, { ...context, ...request })
+    expect(mockCaptureExceptionImmediate).toHaveBeenCalledWith(error, { properties: { ...context, ...request } })
   })
 
   test("never throws when sending the skew event fails", async () => {

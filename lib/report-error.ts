@@ -8,7 +8,7 @@ type Properties = Record<string, unknown>
 export async function captureServerError(error: unknown, properties: Properties = {}): Promise<void> {
   try {
     const posthog = await getPostHogServer()
-    await posthog?.captureExceptionImmediate(error, undefined, { ...posthogContext(), ...properties })
+    await posthog?.captureExceptionImmediate(error, { properties: { ...posthogContext(), ...properties } })
   } catch (sendError) {
     console.error("[posthog] could not report error:", sendError)
   }
