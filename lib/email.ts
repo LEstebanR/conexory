@@ -11,6 +11,8 @@ import { WelcomeEmail } from "@/emails/welcome"
 import { PropertyLimitReachedEmail } from "@/emails/property-limit-reached"
 import { ReengagementEmail } from "@/emails/reengagement"
 import { WinbackEmail } from "@/emails/winback"
+import { TrialEndingEmail } from "@/emails/trial-ending"
+import { TrialEndedEmail } from "@/emails/trial-ended"
 import { FREE_PROPERTY_LIMIT } from "@/lib/plans"
 import { oneClickUnsubscribeUrl, unsubscribePageUrl } from "@/lib/unsubscribe"
 import { formatColombiaDate } from "@/lib/dates"
@@ -113,6 +115,27 @@ export async function sendSubscriptionCancelled(email: string, name: string) {
     to: email,
     subject: "Tu plan Pro de Conexory fue cancelado",
     react: SubscriptionCancelledEmail({ name, appUrl }),
+  })
+}
+
+// Trial notices are about the account's plan, like the renewal reminder, so
+// they go out even to users who opted out of lifecycle emails.
+export async function sendTrialEnding(email: string, name: string, endsAt: Date) {
+  const appUrl = getAppUrl()
+  const date = formatColombiaDate(endsAt, { day: "numeric", month: "long" })
+  await deliver("trial_ending", {
+    to: email,
+    subject: `Tu prueba de Conexory Pro termina el ${date}`,
+    react: TrialEndingEmail({ name, date, appUrl }),
+  })
+}
+
+export async function sendTrialEnded(email: string, name: string, unpublishedCount: number) {
+  const appUrl = getAppUrl()
+  await deliver("trial_ended", {
+    to: email,
+    subject: "Tu prueba de Conexory Pro terminó",
+    react: TrialEndedEmail({ name, unpublishedCount, appUrl }),
   })
 }
 

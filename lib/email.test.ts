@@ -25,6 +25,8 @@ const {
   sendPropertyLimitReached,
   sendReengagement,
   sendWinback,
+  sendTrialEnding,
+  sendTrialEnded,
 } = await import("./email")
 const { unsubscribeToken } = await import("./unsubscribe")
 
@@ -45,6 +47,8 @@ describe("sender and reply address", () => {
     ["sendSubscriptionCancelled", () => sendSubscriptionCancelled("agent@example.com", "Luis")],
     ["sendResetPasswordEmail", () => sendResetPasswordEmail("agent@example.com", "Luis", "https://conexory.com/r?t=a")],
     ["sendVerificationEmail", () => sendVerificationEmail("agent@example.com", "Luis", "https://conexory.com/v?t=a")],
+    ["sendTrialEnding", () => sendTrialEnding("agent@example.com", "Luis", new Date("2026-08-15T17:00:00Z"))],
+    ["sendTrialEnded", () => sendTrialEnded("agent@example.com", "Luis", 2)],
   ]
 
   test.each(sends)("%s sends from no-reply and routes replies to support", async (_name, send) => {
@@ -113,6 +117,43 @@ describe("sendSubscriptionCancelled", () => {
   test("sends the cancellation subject", async () => {
     await sendSubscriptionCancelled("agent@example.com", "Luis")
     expect(lastCall().subject).toBe("Tu plan Pro de Conexory fue cancelado")
+  })
+})
+
+describe("sendTrialEnding", () => {
+  test("puts the Colombian end date in the subject and links to subscribe", async () => {
+    await sendTrialEnding("agent@example.com", "Luis Ramirez", new Date("2026-08-15T17:00:00Z"))
+    const call = lastCall()
+    expect(call.to).toBe("agent@example.com")
+    expect(call.subject).toBe("Tu prueba de Conexory Pro termina el 15 de agosto")
+    const html = renderToStaticMarkup(call.react as ReactElement)
+    expect(html).toContain("Hola, Luis")
+    expect(html).toContain("/dashboard/upgrade")
+    expect(html).not.toContain("Dejar de recibir estos correos")
+  })
+})
+
+describe("sendTrialEnded", () => {
+  test("tells how many properties were unpublished", async () => {
+    await sendTrialEnded("agent@example.com", "Luis", 4)
+    const call = lastCall()
+    expect(call.subject).toBe("Tu prueba de Conexory Pro terminó")
+    const html = renderToStaticMarkup(call.react as ReactElement)
+    expect(html).toContain("Despublicamos 4 propiedades")
+    expect(html).toContain("/dashboard/upgrade")
+  })
+
+  test("uses the singular for one unpublished property", async () => {
+    await sendTrialEnded("agent@example.com", "Luis", 1)
+    const html = renderToStaticMarkup(lastCall().react as ReactElement)
+    expect(html).toContain("Despublicamos 1 propiedad")
+  })
+
+  test("says everything stays published when nothing was unpublished", async () => {
+    await sendTrialEnded("agent@example.com", "Luis", 0)
+    const html = renderToStaticMarkup(lastCall().react as ReactElement)
+    expect(html).toContain("Todas tus propiedades siguen publicadas")
+    expect(html).not.toContain("Despublicamos")
   })
 })
 

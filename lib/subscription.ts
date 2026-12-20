@@ -6,10 +6,55 @@ import { cancelOrphanPreapproval } from "@/lib/orphan-subscriptions"
 import { reportError } from "@/lib/report-error"
 import { trackEvent } from "@/lib/analytics"
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
+// Statuses under which Mercado Pago is (or was until the paid period ends)
+// billing the user: they already pay, so they can't start a second subscription.
+const ACTIVE_SUBSCRIPTION_STATUSES = ["active", "canceling"]
+
+export function isActiveSubscriptionStatus(status: string | null | undefined): boolean {
+  return status != null && ACTIVE_SUBSCRIPTION_STATUSES.includes(status)
+}
+
+export type Trial = { endsAt: Date; daysLeft: number }
+
+// Mercado Pago charges as soon as the preapproval is created, so subscribing
+// early gives up the remaining trial days. The in-app nudge waits for the same
+// window as the trial_ending email instead of pushing from day one.
+export const TRIAL_REMINDER_DAYS = 5
+
+export function isTrialEndingSoon(trial: Trial): boolean {
+  return trial.daysLeft <= TRIAL_REMINDER_DAYS
+}
+
+// A trial is admin-granted Pro (premiumUntil) still running and not backed by
+// a paid subscription — once the user pays, the subscription is what keeps them Pro.
+export function trialFrom(
+  user: {
+    isPremium: boolean
+    premiumUntil: Date | null
+    subscription: { status: string } | null
+  },
+  now: Date = new Date(),
+): Trial | null {
+  if (!user.isPremium || !user.premiumUntil || user.premiumUntil <= now) return null
+  if (isActiveSubscriptionStatus(user.subscription?.status)) return null
+  return { endsAt: user.premiumUntil, daysLeft: Math.ceil((user.premiumUntil.getTime() - now.getTime()) / DAY_MS) }
+}
+
+export async function getTrial(userId: string, now: Date = new Date()): Promise<Trial | null> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { isPremium: true, premiumUntil: true, subscription: { select: { status: true } } },
+  })
+  return user ? trialFrom(user, now) : null
+}
+
 // Drop a user to Free: clear the premium flag and deactivate properties beyond
 // the Free limit (keeping the most recent ones). Used both when a canceled plan
 // reaches its period end and when an unpaid one exhausts its grace window.
-export async function downgradeToFree(userId: string) {
+// Returns how many properties were unpublished.
+export async function downgradeToFree(userId: string): Promise<number> {
   const activeProperties = await prisma.property.findMany({
     where: { userId, published: true },
     select: { id: true },
@@ -31,6 +76,8 @@ export async function downgradeToFree(userId: string) {
         })
       : Promise.resolve(),
   ])
+
+  return idsToDeactivate.length
 }
 
 export type StartSubscriptionResult =
@@ -67,10 +114,13 @@ export async function startSubscription({
   // preapproval it replaces keeps charging on Mercado Pago's side unless we
   // cancel it. Losing the id first would leave that charge running with no
   // local trace of it.
-  const previous = await prisma.subscription.findUnique({
-    where: { userId },
-    select: { mpPreapprovalId: true },
-  })
+  const [previous, user] = await Promise.all([
+    prisma.subscription.findUnique({
+      where: { userId },
+      select: { mpPreapprovalId: true },
+    }),
+    prisma.user.findUnique({ where: { id: userId }, select: { premiumUntil: true } }),
+  ])
 
   const [result, cardToken] = await Promise.all([
     createPreapproval({ userId, email, backUrl, cardTokenId }),
@@ -115,8 +165,11 @@ export async function startSubscription({
       : Promise.resolve({ count: 0 }),
   ])
 
-  if (activated.count > 0) {
-    await trackEvent(userId, "upgrade_completed", { source: "card" })
+  // A trial user is already isPremium, so the update above doesn't match them;
+  // paying is still their upgrade.
+  const convertedTrial = authorized && activated.count === 0 && !!user?.premiumUntil && user.premiumUntil > new Date()
+  if (activated.count > 0 || convertedTrial) {
+    await trackEvent(userId, "upgrade_completed", { source: "card", ...(convertedTrial ? { from_trial: true } : {}) })
   }
 
   // Only after the new subscription is safely persisted: if cancelling the old
