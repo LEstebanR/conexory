@@ -1,5 +1,6 @@
 import { afterAll, describe, test, expect, mock, beforeEach, spyOn } from "bun:test"
 import * as email from "@/lib/email"
+import * as lifecycle from "@/lib/lifecycle"
 import * as mercadopago from "@/lib/mercadopago"
 import * as subscription from "@/lib/subscription"
 
@@ -62,6 +63,18 @@ const mockConsoleError = spyOn(console, "error").mockImplementation(() => {})
 
 const mockDowngradeToFree = mock((...args: [string]) => {
   void args
+  return Promise.resolve(0)
+})
+const mockClaimLifecycleEmail = mock((...args: [string, string]) => {
+  void args
+  return Promise.resolve(true)
+})
+const mockSendTrialEnding = mock((...args: [unknown, unknown, unknown]) => {
+  void args
+  return Promise.resolve()
+})
+const mockSendTrialEnded = mock((...args: [unknown, unknown, unknown]) => {
+  void args
   return Promise.resolve()
 })
 
@@ -81,6 +94,9 @@ const spies: { mockRestore: () => void }[] = [
   spyOn(subscription, "downgradeToFree").mockImplementation(mockDowngradeToFree),
   spyOn(email, "sendRenewalReminder").mockImplementation(mockSendRenewalReminder),
   spyOn(email, "sendSubscriptionCancelled").mockImplementation(mockSendSubscriptionCancelled),
+  spyOn(email, "sendTrialEnding").mockImplementation(mockSendTrialEnding),
+  spyOn(email, "sendTrialEnded").mockImplementation(mockSendTrialEnded),
+  spyOn(lifecycle, "claimLifecycleEmail").mockImplementation(mockClaimLifecycleEmail),
 ]
 afterAll(() => spies.forEach((spy) => spy.mockRestore()))
 
@@ -98,6 +114,13 @@ beforeEach(() => {
   mockUserFindMany.mockImplementation(() => Promise.resolve([]))
   mockUserUpdate.mockClear()
   mockDowngradeToFree.mockClear()
+  mockDowngradeToFree.mockImplementation(() => Promise.resolve(0))
+  mockClaimLifecycleEmail.mockClear()
+  mockClaimLifecycleEmail.mockImplementation(() => Promise.resolve(true))
+  mockSendTrialEnding.mockClear()
+  mockSendTrialEnding.mockImplementation(() => Promise.resolve())
+  mockSendTrialEnded.mockClear()
+  mockSendTrialEnded.mockImplementation(() => Promise.resolve())
   mockSendRenewalReminder.mockImplementation(() => Promise.resolve())
   mockSendRenewalReminder.mockClear()
   mockSendSubscriptionCancelled.mockImplementation(() => Promise.resolve())
@@ -204,7 +227,7 @@ describe("expireCanceled", () => {
     mockSubFindMany.mockImplementation((args: unknown) => {
       const where = (args as { where: Record<string, unknown> }).where
       if (where.status === "canceling") {
-        return Promise.resolve([{ id: "sub-1", userId: "u1" }])
+        return Promise.resolve([{ id: "sub-1", userId: "u1", user: { premiumUntil: null } }])
       }
       return Promise.resolve([])
     })
@@ -224,7 +247,7 @@ describe("downgradeExpired", () => {
     mockSubFindMany.mockImplementation((args: unknown) => {
       const where = (args as { where: Record<string, unknown> }).where
       if (where.status === "past_due") {
-        return Promise.resolve([{ id: "sub-1", userId: "u1", user: { email: "a@b.com", name: "Ana" } }])
+        return Promise.resolve([{ id: "sub-1", userId: "u1", user: { email: "a@b.com", name: "Ana", premiumUntil: null } }])
       }
       return Promise.resolve([])
     })
@@ -240,7 +263,7 @@ describe("downgradeExpired", () => {
     mockSubFindMany.mockImplementation((args: unknown) => {
       const where = (args as { where: Record<string, unknown> }).where
       if (where.status === "past_due") {
-        return Promise.resolve([{ id: "sub-1", userId: "u1", user: { email: "a@b.com", name: "Ana" } }])
+        return Promise.resolve([{ id: "sub-1", userId: "u1", user: { email: "a@b.com", name: "Ana", premiumUntil: null } }])
       }
       return Promise.resolve([])
     })
@@ -254,7 +277,7 @@ describe("downgradeExpired", () => {
 describe("expireManualPro", () => {
   test("only clears premiumUntil when a real subscription is still active", async () => {
     mockUserFindMany.mockImplementation(() =>
-      Promise.resolve([{ id: "u1", subscription: { status: "active" } }])
+      Promise.resolve([{ id: "u1", email: "a@b.com", name: "Ana", subscription: { status: "active" } }])
     )
     const res = await GET(authedRequest())
     const body = await res.json()
@@ -265,7 +288,7 @@ describe("expireManualPro", () => {
 
   test("clears premiumUntil for a canceling subscription too", async () => {
     mockUserFindMany.mockImplementation(() =>
-      Promise.resolve([{ id: "u1", subscription: { status: "canceling" } }])
+      Promise.resolve([{ id: "u1", email: "a@b.com", name: "Ana", subscription: { status: "canceling" } }])
     )
     const res = await GET(authedRequest())
     const body = await res.json()
@@ -274,12 +297,140 @@ describe("expireManualPro", () => {
   })
 
   test("downgrades to free when there's no real subscription backing it", async () => {
-    mockUserFindMany.mockImplementation(() => Promise.resolve([{ id: "u1", subscription: null }]))
+    mockUserFindMany.mockImplementation(() =>
+      Promise.resolve([{ id: "u1", email: "a@b.com", name: "Ana", subscription: null }]),
+    )
     const res = await GET(authedRequest())
     const body = await res.json()
     expect(body.manualExpired).toBe(1)
     expect(mockDowngradeToFree).toHaveBeenCalledWith("u1")
     expect(mockUserUpdate).toHaveBeenCalledWith({ where: { id: "u1" }, data: { premiumUntil: null } })
+  })
+})
+
+describe("trial users", () => {
+  const DAY = 24 * 60 * 60 * 1000
+
+  function trialReminderQuery(args: unknown): boolean {
+    return "lifecycleEmails" in (args as { where: Record<string, unknown> }).where
+  }
+
+  test("asks only for Pro users with a trial ending within 5 days, not paying, not yet reminded", async () => {
+    await GET(authedRequest())
+    const call = mockUserFindMany.mock.calls.find(([args]) => trialReminderQuery(args))
+    const where = (call?.[0] as { where: Record<string, unknown> }).where
+    expect(where).toMatchObject({
+      isPremium: true,
+      NOT: { subscription: { is: { status: { in: ["active", "canceling"] } } } },
+      lifecycleEmails: { none: { kind: "trial_ending" } },
+    })
+    const { gt, lte } = where.premiumUntil as { gt: Date; lte: Date }
+    expect(Math.round((lte.getTime() - gt.getTime()) / DAY)).toBe(5)
+  })
+
+  test("sends the trial-ending email once, claimed in lifecycle_emails", async () => {
+    const endsAt = new Date(Date.now() + 4 * DAY)
+    mockUserFindMany.mockImplementation((args: unknown) =>
+      Promise.resolve(
+        trialReminderQuery(args) ? [{ id: "u1", email: "a@b.com", name: "Ana", premiumUntil: endsAt }] : [],
+      ),
+    )
+    const body = await (await GET(authedRequest())).json()
+    expect(mockClaimLifecycleEmail).toHaveBeenCalledWith("u1", "trial_ending")
+    expect(mockSendTrialEnding).toHaveBeenCalledWith("a@b.com", "Ana", endsAt)
+    expect(body.trialReminded).toBe(1)
+  })
+
+  test("doesn't send the trial-ending email when another run already claimed it", async () => {
+    mockUserFindMany.mockImplementation((args: unknown) =>
+      Promise.resolve(
+        trialReminderQuery(args)
+          ? [{ id: "u1", email: "a@b.com", name: "Ana", premiumUntil: new Date(Date.now() + DAY) }]
+          : [],
+      ),
+    )
+    mockClaimLifecycleEmail.mockImplementation(() => Promise.resolve(false))
+    const body = await (await GET(authedRequest())).json()
+    expect(mockSendTrialEnding).not.toHaveBeenCalled()
+    expect(body.trialReminded).toBe(0)
+  })
+
+  test("emails how many properties were unpublished when the trial ends", async () => {
+    mockUserFindMany.mockImplementation((args: unknown) =>
+      Promise.resolve(
+        trialReminderQuery(args) ? [] : [{ id: "u1", email: "a@b.com", name: "Ana", subscription: null }],
+      ),
+    )
+    mockDowngradeToFree.mockImplementation(() => Promise.resolve(4))
+    const body = await (await GET(authedRequest())).json()
+    expect(mockClaimLifecycleEmail).toHaveBeenCalledWith("u1", "trial_ended")
+    expect(mockSendTrialEnded).toHaveBeenCalledWith("a@b.com", "Ana", 4)
+    expect(body.trialEndedNotified).toBe(1)
+  })
+
+  test("doesn't send the trial-ended email twice", async () => {
+    mockUserFindMany.mockImplementation((args: unknown) =>
+      Promise.resolve(
+        trialReminderQuery(args) ? [] : [{ id: "u1", email: "a@b.com", name: "Ana", subscription: null }],
+      ),
+    )
+    mockClaimLifecycleEmail.mockImplementation(() => Promise.resolve(false))
+    const body = await (await GET(authedRequest())).json()
+    expect(mockDowngradeToFree).toHaveBeenCalledWith("u1")
+    expect(mockSendTrialEnded).not.toHaveBeenCalled()
+    expect(body.trialEndedNotified).toBe(0)
+  })
+
+  test("doesn't send the trial-ended email to a user whose subscription keeps them Pro", async () => {
+    mockUserFindMany.mockImplementation((args: unknown) =>
+      Promise.resolve(
+        trialReminderQuery(args)
+          ? []
+          : [{ id: "u1", email: "a@b.com", name: "Ana", subscription: { status: "active" } }],
+      ),
+    )
+    await GET(authedRequest())
+    expect(mockClaimLifecycleEmail).not.toHaveBeenCalled()
+    expect(mockSendTrialEnded).not.toHaveBeenCalled()
+  })
+
+  test("a declined subscription doesn't cut a running trial short", async () => {
+    mockSubFindMany.mockImplementation((args: unknown) => {
+      const where = (args as { where: Record<string, unknown> }).where
+      if (where.status === "past_due") {
+        return Promise.resolve([
+          {
+            id: "sub-1",
+            userId: "u1",
+            user: { email: "a@b.com", name: "Ana", premiumUntil: new Date(Date.now() + 10 * DAY) },
+          },
+        ])
+      }
+      return Promise.resolve([])
+    })
+    const body = await (await GET(authedRequest())).json()
+    expect(mockDowngradeToFree).not.toHaveBeenCalled()
+    expect(mockSubUpdate).toHaveBeenCalledWith({ where: { id: "sub-1" }, data: { status: "expired", endedAt: expect.any(Date) } })
+    expect(mockSendSubscriptionCancelled).not.toHaveBeenCalled()
+    expect(body.downgraded).toBe(0)
+  })
+
+  test("a cancelled subscription doesn't cut a running trial short", async () => {
+    mockSubFindMany.mockImplementation((args: unknown) => {
+      const where = (args as { where: Record<string, unknown> }).where
+      if (where.status === "canceling") {
+        return Promise.resolve([
+          { id: "sub-1", userId: "u1", user: { premiumUntil: new Date(Date.now() + 10 * DAY) } },
+        ])
+      }
+      return Promise.resolve([])
+    })
+    await GET(authedRequest())
+    expect(mockDowngradeToFree).not.toHaveBeenCalled()
+    expect(mockSubUpdate).toHaveBeenCalledWith({
+      where: { id: "sub-1" },
+      data: { status: "cancelled", endedAt: expect.any(Date) },
+    })
   })
 })
 

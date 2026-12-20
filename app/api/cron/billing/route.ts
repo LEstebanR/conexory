@@ -1,12 +1,13 @@
 import { prisma } from "@/lib/prisma"
-import { downgradeToFree } from "@/lib/subscription"
+import { downgradeToFree, isActiveSubscriptionStatus, TRIAL_REMINDER_DAYS } from "@/lib/subscription"
+import { claimLifecycleEmail } from "@/lib/lifecycle"
 import { searchLivePreapprovals } from "@/lib/mercadopago"
 import {
   classifyPreapproval,
   cancelOrphanPreapproval,
   type OrphanReason,
 } from "@/lib/orphan-subscriptions"
-import { sendRenewalReminder, sendSubscriptionCancelled } from "@/lib/email"
+import { sendRenewalReminder, sendSubscriptionCancelled, sendTrialEnded, sendTrialEnding } from "@/lib/email"
 import { reportError } from "@/lib/report-error"
 
 // Daily billing job (scheduled in vercel.json). Mercado Pago drives the
@@ -43,15 +44,31 @@ export async function GET(req: Request) {
   }
 
   const now = new Date()
-  const summary = { reminded: 0, downgraded: 0, canceled: 0, manualExpired: 0, orphansCanceled: 0 }
+  const summary = {
+    reminded: 0,
+    trialReminded: 0,
+    downgraded: 0,
+    canceled: 0,
+    manualExpired: 0,
+    trialEndedNotified: 0,
+    orphansCanceled: 0,
+  }
 
   await sendReminders(now, summary)
+  await sendTrialReminders(now, summary)
   await expireCanceled(now, summary)
   await downgradeExpired(now, summary)
   await expireManualPro(now, summary)
   await cancelOrphanSubscriptions(summary)
 
   return Response.json({ ok: true, ...summary })
+}
+
+// A user who subscribed before a decline or cancellation keeps the trial they
+// were already given: the subscription ending must not cut it short.
+// expireManualPro downgrades them when the trial itself ends.
+function hasRunningTrial(user: { premiumUntil: Date | null }, now: Date): boolean {
+  return !!user.premiumUntil && user.premiumUntil > now
 }
 
 // Plans the user canceled: keep them Pro until the paid period ends, then drop
@@ -62,11 +79,11 @@ async function expireCanceled(
 ) {
   const due = await prisma.subscription.findMany({
     where: { status: "canceling", currentPeriodEnd: { lt: now } },
-    select: { id: true, userId: true },
+    select: { id: true, userId: true, user: { select: { premiumUntil: true } } },
   })
 
   for (const sub of due) {
-    await downgradeToFree(sub.userId)
+    if (!hasRunningTrial(sub.user, now)) await downgradeToFree(sub.userId)
     await prisma.subscription.update({
       where: { id: sub.id },
       data: { status: "cancelled", endedAt: now },
@@ -121,17 +138,45 @@ async function downgradeExpired(
       status: "past_due",
       pastDueSince: { lte: now },
     },
-    select: { id: true, userId: true, user: { select: { email: true, name: true } } },
+    select: { id: true, userId: true, user: { select: { email: true, name: true, premiumUntil: true } } },
   })
 
   for (const sub of expired) {
-    await downgradeToFree(sub.userId)
+    const keepsTrial = hasRunningTrial(sub.user, now)
+    if (!keepsTrial) await downgradeToFree(sub.userId)
     await prisma.subscription.update({
       where: { id: sub.id },
       data: { status: "expired", endedAt: now },
     })
+    if (keepsTrial) continue
     await sendSubscriptionCancelled(sub.user.email, sub.user.name).catch(() => null)
     summary.downgraded++
+  }
+}
+
+// Admin-granted manual Pro (a trial) about to run out with no paid
+// subscription behind it: one heads-up per user, with a link to subscribe.
+async function sendTrialReminders(
+  now: Date,
+  summary: { trialReminded: number },
+) {
+  const due = await prisma.user.findMany({
+    where: {
+      isPremium: true,
+      premiumUntil: { gt: now, lte: daysFromNow(TRIAL_REMINDER_DAYS) },
+      NOT: { subscription: { is: { status: { in: ["active", "canceling"] } } } },
+      lifecycleEmails: { none: { kind: "trial_ending" } },
+    },
+    select: { id: true, email: true, name: true, premiumUntil: true },
+  })
+
+  for (const user of due) {
+    if (!user.premiumUntil) continue
+    if (!(await claimLifecycleEmail(user.id, "trial_ending"))) continue
+    await sendTrialEnding(user.email, user.name, user.premiumUntil).catch((err) =>
+      reportError("Trial ending email failed", err, { userId: user.id }),
+    )
+    summary.trialReminded++
   }
 }
 
@@ -140,32 +185,36 @@ async function downgradeExpired(
 // the manual date so the real subscription continues uninterrupted.
 async function expireManualPro(
   now: Date,
-  summary: { manualExpired: number },
+  summary: { manualExpired: number; trialEndedNotified: number },
 ) {
   const expired = await prisma.user.findMany({
     where: { isPremium: true, premiumUntil: { lte: now } },
     select: {
       id: true,
+      email: true,
+      name: true,
       subscription: { select: { status: true } },
     },
   })
 
   for (const user of expired) {
-    const hasActiveSub =
-      user.subscription?.status === "active" ||
-      user.subscription?.status === "canceling"
-
-    if (hasActiveSub) {
+    if (isActiveSubscriptionStatus(user.subscription?.status)) {
       await prisma.user.update({
         where: { id: user.id },
         data: { premiumUntil: null },
       })
     } else {
-      await downgradeToFree(user.id)
+      const unpublished = await downgradeToFree(user.id)
       await prisma.user.update({
         where: { id: user.id },
         data: { premiumUntil: null },
       })
+      if (await claimLifecycleEmail(user.id, "trial_ended")) {
+        await sendTrialEnded(user.email, user.name, unpublished).catch((err) =>
+          reportError("Trial ended email failed", err, { userId: user.id }),
+        )
+        summary.trialEndedNotified++
+      }
     }
     summary.manualExpired++
   }

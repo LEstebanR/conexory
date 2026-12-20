@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import { Suspense } from "react"
-import { Check, CreditCard, Zap, ShieldCheck, CheckCircle2, AlertTriangle, Sparkles } from "lucide-react"
+import { Check, CreditCard, Zap, ShieldCheck, CheckCircle2, AlertTriangle, Sparkles, CalendarClock } from "lucide-react"
 import { getSession } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { Button } from "@/components/ui/button"
@@ -11,6 +11,7 @@ import { UpgradeErrorToast } from "./upgrade-error-toast"
 import { hasProAccess, PRO_VALUE_POINTS } from "@/lib/plans"
 import { SUPPORT_EMAIL } from "@/lib/urls"
 import { trackEvent } from "@/lib/analytics"
+import { getTrial } from "@/lib/subscription"
 import type { Metadata } from "next"
 import { formatColombiaDate } from "@/lib/dates"
 
@@ -46,10 +47,14 @@ export default async function UpgradePage() {
   const session = await getSession()
   if (!session) redirect("/login")
 
-  // Pro users land here to manage their plan; only the offer counts as a funnel step.
-  if (!hasProAccess(session.user)) await trackEvent(session.user.id, "upgrade_page_viewed")
+  // A trial user is Pro without paying: they get the offer, not plan management.
+  const trial = session.user.isPremium ? await getTrial(session.user.id) : null
+  const showsOffer = trial !== null || !hasProAccess(session.user)
 
-  if (hasProAccess(session.user)) {
+  // Pro users land here to manage their plan; only the offer counts as a funnel step.
+  if (showsOffer) await trackEvent(session.user.id, "upgrade_page_viewed")
+
+  if (!showsOffer) {
     const subscription = await prisma.subscription.findUnique({
       where: { userId: session.user.id },
       select: { currentPeriodEnd: true, createdAt: true, status: true, cardBrand: true, cardLastFour: true },
@@ -163,13 +168,19 @@ export default async function UpgradePage() {
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-ink mb-4">
-            <Zap className="w-5 h-5 text-white" strokeWidth={2} />
+            {trial ? (
+              <CalendarClock className="w-5 h-5 text-white" strokeWidth={2} />
+            ) : (
+              <Zap className="w-5 h-5 text-white" strokeWidth={2} />
+            )}
           </div>
           <h1 className="text-2xl font-bold text-ink">
-            Pasa a Pro
+            {trial ? `Tu prueba termina el ${formatDate(trial.endsAt)}` : "Pasa a Pro"}
           </h1>
           <p className="text-sm text-body mt-1">
-            Sin permanencia · Cancela cuando quieras
+            {trial
+              ? "Al suscribirte se hace el primer cobro de inmediato y tu plan se renueva cada mes desde ese día"
+              : "Sin permanencia · Cancela cuando quieras"}
           </p>
         </div>
 
@@ -213,7 +224,9 @@ export default async function UpgradePage() {
             </div>
 
             <p className="text-xs font-medium text-white/50 mb-3">
-              Se renueva automáticamente cada mes · Cancela cuando quieras
+              {trial
+                ? "El primer cobro se hace al suscribirte y se renueva cada mes · Cancela cuando quieras"
+                : "Se renueva automáticamente cada mes · Cancela cuando quieras"}
             </p>
             <SubscribeCardForm email={session.user.email} />
         </div>
