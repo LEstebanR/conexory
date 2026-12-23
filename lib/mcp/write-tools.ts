@@ -3,7 +3,7 @@ import { z } from "zod"
 import { attachedImageSchema, downloadAttachedImage } from "@/lib/mcp/attached-image"
 import { userIdFromContext } from "@/lib/mcp/tools"
 import { MCP_WRITE_SCOPE } from "@/lib/oauth"
-import { hasProAccess } from "@/lib/plans"
+import { hasProAccess, propertyLimit } from "@/lib/plans"
 import {
   PROPERTY_TYPE_IDS,
   PROPERTY_TYPE_LABELS,
@@ -17,7 +17,12 @@ import type { Actor } from "@/lib/services/types"
 import { getAppUrl } from "@/lib/urls"
 import type { PropertyInput } from "@/lib/validations/property"
 
-const WRITE = { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
+// ChatGPT and Claude decide from these whether to ask before running a tool:
+// - destructiveHint: overwrites, removes or takes away access to something, even if it can be undone.
+// - openWorldHint: the change can be seen by anyone on the property's public page.
+const ADDS_PUBLIC_CONTENT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }
+const CHANGES_PUBLIC_CONTENT = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true }
+const DELETES = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
 
 const NOT_FOUND = "No encontramos esa propiedad en tu cuenta. Usa list_properties para ver los ids."
 // Clients registered before properties:write existed keep their old allowed scopes,
@@ -26,8 +31,8 @@ const MISSING_WRITE_SCOPE =
   "Tu asistente tiene acceso de solo lectura a Conexory. Para permitirle crear y editar propiedades, " +
   "elimina el conector de Conexory en tu asistente y agrégalo de nuevo (no basta con reconectarlo)."
 const MISSING_TRANSACTION_TYPE =
-  "Esta propiedad no tiene operación (venta, arriendo, arriendo amoblado o permuta). Pregúntale al agente " +
-  "cuál es y envíala en transactionType junto con el cambio."
+  "Esta propiedad no tiene operación (venta, arriendo, arriendo amoblado o permuta). Hay que " +
+  "enviarla en transactionType junto con el cambio."
 
 function json(data: unknown): CallToolResult {
   return { content: [{ type: "text", text: JSON.stringify(data) }] }
@@ -50,15 +55,15 @@ function hasWriteScope(ctx: ServerContext): boolean {
   return ctx.http?.authInfo?.scopes?.includes(MCP_WRITE_SCOPE) ?? false
 }
 
-function serviceFailure(
-  actor: Actor,
-  result: { error: string; code?: string },
-  extra: Record<string, unknown> = {},
-): CallToolResult {
-  if (result.code === "plan_limit" && !hasProAccess(actor)) {
-    return failure(result.error, { ...extra, upgradeUrl: `${getAppUrl()}/dashboard/upgrade` })
-  }
-  return failure(result.error, extra)
+// The service's message invites to change plan, which the web can do but OpenAI's
+// directory forbids in a connector: here it only explains the limit.
+function publishFailure(actor: Actor, result: { error: string; code?: string }): CallToolResult {
+  if (result.code !== "plan_limit") return failure(result.error)
+  const limit = propertyLimit(hasProAccess(actor))
+  return failure(
+    `La cuenta ya llegó al límite de ${limit} propiedades activas de su plan. Para publicar esta, primero hay que ` +
+      "ocultar o borrar otra.",
+  )
 }
 
 // Write tools need the write scope and a real account; anything unexpected is
@@ -96,7 +101,7 @@ const propertyFields = {
     .describe(
       "Operación: " +
         TRANSACTION_TYPE_IDS.map((id) => `${id} (${TRANSACTION_TYPE_LABELS[id]})`).join(", ") +
-        ". Pregúntale al agente si no es claro; no asumas venta.",
+        ". No hay un valor por defecto.",
     ),
   priceCOP: z
     .number()
@@ -188,10 +193,9 @@ export function registerWriteTools(server: McpServer) {
       title: "Crear una propiedad",
       description:
         "Crea y publica una propiedad del agente en Conexory y devuelve su link público para compartir. " +
-        "Pide al agente los datos obligatorios que falten (título, tipo, operación, precio y ciudad) en vez de " +
-        "inventarlos. Si el agente adjuntó fotos en el chat, agrégalas después con upload_property_image; si no, " +
-        "comparte editUrl para que las suba desde Conexory. Si el plan no permite más propiedades activas, devuelve el " +
-        "error y, en el plan gratuito, upgradeUrl para pasar a Pro.",
+        "Necesita título, tipo, operación, precio y ciudad, con los datos que dio el agente. Queda visible para " +
+        "cualquiera que tenga el link y se crea sin fotos: se agregan con upload_property_image o en editUrl. Si la " +
+        "cuenta ya llegó al límite de propiedades activas de su plan, no la crea y devuelve un error.",
       inputSchema: z.object({
         ...propertyFields,
         state: propertyFields.state.optional(),
@@ -206,7 +210,7 @@ export function registerWriteTools(server: McpServer) {
         videoUrl: propertyFields.videoUrl.optional(),
         showContact: propertyFields.showContact.optional(),
       }),
-      annotations: { ...WRITE, idempotentHint: false },
+      annotations: ADDS_PUBLIC_CONTENT,
     },
     writeHandler("create_property", async (actor, args) => {
       const fields: PropertyFields = {
@@ -215,7 +219,7 @@ export function registerWriteTools(server: McpServer) {
         ...withoutUndefined(args),
       } as PropertyFields
       const result = await propertyService.createProperty(actor, toPropertyInput(fields))
-      if (!result.success) return serviceFailure(actor, result)
+      if (!result.success) return publishFailure(actor, result)
       return json({
         id: result.id,
         published: true,
@@ -231,24 +235,25 @@ export function registerWriteTools(server: McpServer) {
     {
       title: "Editar una propiedad",
       description:
-        "Cambia uno o varios datos de una propiedad del agente (precio, descripción, habitaciones, etc.). Envía " +
-        "solo los campos que cambian; los demás se conservan. Usa null para borrar un dato opcional. Para " +
-        "agregar fotos usa upload_property_image. Borrar u ordenar fotos, la ubicación en el mapa y la versión en " +
-        "inglés solo se hacen desde Conexory (editUrl). Para publicarla u ocultarla usa set_published.",
+        "Cambia uno o varios datos de una propiedad del agente (precio, descripción, habitaciones, etc.). " +
+        "Reemplaza el valor anterior de los campos enviados y conserva los demás; null borra un dato opcional. Si la " +
+        "propiedad está publicada, el cambio se ve de inmediato en su página pública. No cambia las fotos " +
+        "(upload_property_image las agrega) ni si está publicada (set_published). Borrar u ordenar fotos, la " +
+        "ubicación en el mapa y la versión en inglés solo se hacen desde Conexory (editUrl).",
       inputSchema: z.object({
         propertyId,
         ...Object.fromEntries(
           Object.entries(propertyFields).map(([key, schema]) => [key, schema.optional()]),
         ) as { [K in keyof typeof propertyFields]: z.ZodOptional<(typeof propertyFields)[K]> },
       }),
-      annotations: { ...WRITE, idempotentHint: true },
+      annotations: CHANGES_PUBLIC_CONTENT,
     },
     writeHandler("update_property", async (actor, { propertyId, ...changes }) => {
       const current = await propertyService.findOwnedProperty(actor.id, propertyId)
       if (!current) return failure(NOT_FOUND)
       if (!current.transactionType && changes.transactionType === undefined) return failure(MISSING_TRANSACTION_TYPE)
       const result = await propertyService.patchProperty(actor, propertyId, toPropertyPatch(changes))
-      if (!result.success) return serviceFailure(actor, result)
+      if (!result.success) return failure(result.error)
       return json({ id: propertyId, updated: true, publicUrl: publicUrl(current), editUrl: editUrl(propertyId) })
     }),
   )
@@ -259,10 +264,10 @@ export function registerWriteTools(server: McpServer) {
       title: "Agregar una foto a una propiedad",
       description:
         "Agrega a la galería de una propiedad una imagen que el agente adjuntó en el chat, sin quitar las que ya " +
-        "tiene ni cambiar si está publicada u oculta. Si no es claro a cuál propiedad va, búscala con " +
-        "list_properties y confirma con el agente. Llámala una vez por cada foto. Solo recibe archivos adjuntos: no " +
-        "inventes la imagen ni uses links de internet; si no hay adjunto, comparte el link de edición. Al terminar, " +
-        "confirma cuántas fotos tiene y muestra cómo quedó con show_properties.",
+        "tiene ni cambiar si está publicada u oculta. Con setAsCover queda de portada y las demás pasan a los " +
+        "puestos siguientes. Recibe una foto por llamada y solo archivos adjuntos en el chat, no links de internet; " +
+        "sin adjunto, las fotos se suben desde Conexory (editUrl). Si la propiedad está publicada, la foto se ve de " +
+        "inmediato en su página pública. Devuelve cuántas fotos tiene y cuántas más permite el plan.",
       inputSchema: z.object({
         propertyId,
         image: attachedImageSchema.describe("Imagen adjuntada por el agente en el chat"),
@@ -281,7 +286,7 @@ export function registerWriteTools(server: McpServer) {
         publicUrl: z.string().nullable().describe("null si la propiedad está oculta"),
         editUrl: z.string(),
       }),
-      annotations: { ...WRITE, idempotentHint: false },
+      annotations: ADDS_PUBLIC_CONTENT,
       _meta: { "openai/fileParams": ["image"] },
     },
     writeHandler("upload_property_image", async (actor, { propertyId, image, setAsCover = false }) => {
@@ -290,7 +295,7 @@ export function registerWriteTools(server: McpServer) {
       const result = await propertyService.addPropertyPhoto(actor, propertyId, () => downloadAttachedImage(image), {
         setAsCover,
       })
-      if (!result.success) return serviceFailure(actor, result, { editUrl: editUrl(propertyId) })
+      if (!result.success) return failure(result.error, { editUrl: editUrl(propertyId) })
       const output = {
         uploaded: true as const,
         propertyId,
@@ -311,19 +316,20 @@ export function registerWriteTools(server: McpServer) {
       title: "Publicar u ocultar una propiedad",
       description:
         "Publica (published: true) u oculta (published: false) una propiedad del agente. Oculta, su link público " +
-        "deja de abrir pero la propiedad y sus estadísticas se conservan. Publicar cuenta contra el límite de " +
-        "propiedades activas del plan; si se supera devuelve el error y, en el plan gratuito, upgradeUrl.",
+        "deja de abrir pero la propiedad y sus estadísticas se conservan. Publicada, la puede ver cualquiera que " +
+        "tenga el link y cuenta para el límite de propiedades activas del plan; si ya se alcanzó, no la publica y " +
+        "devuelve un error.",
       inputSchema: z.object({
         propertyId,
         published: z.boolean().describe("true: publicar; false: ocultar"),
       }),
-      annotations: { ...WRITE, idempotentHint: true },
+      annotations: CHANGES_PUBLIC_CONTENT,
     },
     writeHandler("set_published", async (actor, { propertyId, published }) => {
       const current = await propertyService.findOwnedProperty(actor.id, propertyId)
       if (!current) return failure(NOT_FOUND)
       const result = await propertyService.setPublished(actor, propertyId, published)
-      if (!result.success) return serviceFailure(actor, result)
+      if (!result.success) return publishFailure(actor, result)
       return json({ id: propertyId, published, publicUrl: publicUrl({ slug: current.slug, published }) })
     }),
   )
@@ -333,17 +339,17 @@ export function registerWriteTools(server: McpServer) {
     {
       title: "Borrar una propiedad",
       description:
-        "Borra para siempre una propiedad del agente, con sus fotos y estadísticas. No se puede deshacer: " +
-        "confirma con el agente cuál propiedad es (título y ubicación) antes de llamarla. Si solo quiere que " +
-        "deje de verse, usa set_published con published: false.",
+        "Borra para siempre una propiedad del agente, con sus fotos y estadísticas, y su link público deja de abrir. " +
+        "No se puede deshacer. Para que solo deje de verse, sin perder los datos, está set_published con " +
+        "published: false.",
       inputSchema: z.object({ propertyId }),
-      annotations: { ...WRITE, destructiveHint: true, idempotentHint: true },
+      annotations: DELETES,
     },
     writeHandler("delete_property", async (actor, { propertyId }) => {
       const current = await propertyService.findOwnedProperty(actor.id, propertyId)
       if (!current) return failure(NOT_FOUND)
       const result = await propertyService.deleteProperty(actor, propertyId)
-      if (!result.success) return serviceFailure(actor, result)
+      if (!result.success) return failure(result.error)
       return json({ id: propertyId, deleted: true, title: current.title })
     }),
   )
@@ -353,9 +359,10 @@ export function registerWriteTools(server: McpServer) {
     {
       title: "Link para compartir una propiedad",
       description:
-        "Devuelve el link público de una propiedad y los datos clave para que redactes tú mismo el mensaje de " +
-        "WhatsApp. Usa la operación que viene en transaction (no digas \"en venta\" si es arriendo o permuta). " +
-        "Si la propiedad está oculta, el link no abre: ofrécele publicarla con set_published.",
+        "Devuelve el link público de una propiedad y sus datos clave (tipo, operación, precio en COP, ubicación, " +
+        "habitaciones, baños y área) para escribir el mensaje con el que el agente la comparte por WhatsApp. " +
+        "transaction indica si es venta, arriendo, arriendo amoblado o permuta. No envía ningún mensaje. Si la " +
+        "propiedad está oculta devuelve un error, porque su link no abre.",
       inputSchema: z.object({ propertyId }),
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
