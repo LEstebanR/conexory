@@ -20,14 +20,7 @@ El script valida los límites del directorio, rechaza campos y archivos que no c
 
 ## Datos que necesita la cuenta de demostración
 
-Los casos de prueba suponen que la cuenta tiene:
-
-- Una sola casa en Envigado, en venta, publicada y con un precio distinto de $620.000.000.
-- Un solo apartamento en Chapinero, Bogotá, publicado.
-- Al menos una propiedad oculta.
-- Fotos en las propiedades publicadas.
-- Una propiedad con más visitas que las demás en los últimos 7 días.
-- Espacio para crear propiedades: cada revisión agrega un apartamento en Laureles.
+Las propiedades están en `lib/demo-account.ts`, y [demo-account.md](./demo-account.md) explica cómo cargarlas y restaurarlas. Los casos de prueba dependen de que haya una sola casa en Envigado, un solo apartamento en Chapinero, ninguna propiedad en Laureles y alguna oculta.
 
 Hay que restaurar los datos antes de cada envío, porque los casos 3 y 4 los cambian. Las visitas de los últimos 7 días también vencen.
 
