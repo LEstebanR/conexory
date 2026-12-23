@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma"
 import Link from "next/link"
 import { Plus, Building2, Zap, LinkIcon, Eye, Share2, CalendarClock } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { propertyLimit, hasProAccess, PRO_PROPERTY_LIMIT } from "@/lib/plans"
+import { propertyLimit, hasProAccess, PRO_PRICE_LABEL, PRO_PROPERTY_LIMIT } from "@/lib/plans"
 import PropertiesList, { type PropertyItem } from "./properties-list"
 import UpgradeSuccessToast from "./upgrade-success-toast"
 import OnboardingStepper from "./onboarding-stepper"
@@ -292,7 +292,7 @@ export default async function DashboardPage({
             <Zap className="w-5 h-5 text-white" strokeWidth={1.75} />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-ink">Pasa a Pro por $99.999/mes</p>
+            <p className="text-sm font-bold text-ink">Pasa a Pro por {PRO_PRICE_LABEL}/mes</p>
             <p className="text-xs text-body mt-0.5">50 propiedades activas y hasta 20 fotos por propiedad.</p>
           </div>
           <Button size="sm" className="flex-shrink-0 hidden sm:flex" asChild>

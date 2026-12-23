@@ -1,4 +1,5 @@
 import crypto from "crypto"
+import { PRO_PRICE_COP } from "@/lib/plans"
 
 const MERCADOPAGO_ACCESS_TOKEN = process.env.MERCADOPAGO_ACCESS_TOKEN ?? ""
 const MERCADOPAGO_WEBHOOK_SECRET = process.env.MERCADOPAGO_WEBHOOK_SECRET ?? ""
@@ -13,7 +14,6 @@ export function mercadoPagoApiBase(): string {
   return process.env.MERCADOPAGO_API_BASE || PRODUCTION_API_BASE
 }
 
-export const PRO_AMOUNT_COP = 99_999
 const CURRENCY = "COP"
 const SUBSCRIPTION_REASON = "Conexory Pro — suscripción mensual"
 
@@ -75,7 +75,7 @@ export async function createPreapproval({
       auto_recurring: {
         frequency: 1,
         frequency_type: "months",
-        transaction_amount: PRO_AMOUNT_COP,
+        transaction_amount: PRO_PRICE_COP,
         currency_id: CURRENCY,
       },
     }),

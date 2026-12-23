@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components"
 import { EmailButton, EmailLayout, emailStyles } from "@/emails/components/layout"
-import { FREE_PROPERTY_LIMIT } from "@/lib/plans"
+import { FREE_PROPERTY_LIMIT, PRO_PRICE_LABEL } from "@/lib/plans"
 
 export function TrialEndingEmail({
   name,
@@ -21,8 +21,8 @@ export function TrialEndingEmail({
         {FREE_PROPERTY_LIMIT} propiedades más recientes.
       </Text>
       <Text style={emailStyles.text}>
-        Si quieres seguir en Pro, suscríbete con tu tarjeta por $99.999 COP al
-        mes. Sin permanencia: cancelas cuando quieras.
+        Si quieres seguir en Pro, suscríbete con tu tarjeta por {PRO_PRICE_LABEL} COP
+        al mes. Sin permanencia: cancelas cuando quieras.
       </Text>
       <EmailButton href={`${appUrl}/dashboard/upgrade`}>Seguir en Pro</EmailButton>
     </EmailLayout>

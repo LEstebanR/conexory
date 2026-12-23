@@ -7,7 +7,7 @@ metadata:
 
 Conexory is a SaaS for real estate agents in Colombia. Freemium with three plans:
 - **Free:** 3 active properties, 10 photos per property.
-- **Pro ($99,999 COP/month):** 50 properties, 20 photos per property.
+- **Pro ($49,900 COP/month):** 50 properties, 20 photos per property.
 - **Custom:** teams/agencies, no limit, by contact (`/contacto`).
 
 **Stack:** Next.js 16.2.6, React 19, TypeScript, Tailwind CSS 4, better-auth, Prisma 5 + Neon PostgreSQL, Vercel Blob, Bun, Vercel deploy.

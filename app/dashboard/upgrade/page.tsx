@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { SubscribeCardForm } from "./subscribe-card-form"
 import { ChangeCardForm } from "./change-card-form"
 import { UpgradeErrorToast } from "./upgrade-error-toast"
-import { hasProAccess, PRO_VALUE_POINTS } from "@/lib/plans"
+import { hasProAccess, PRO_PRICE_LABEL, PRO_VALUE_POINTS } from "@/lib/plans"
 import { SUPPORT_EMAIL } from "@/lib/urls"
 import { trackEvent } from "@/lib/analytics"
 import { getTrial } from "@/lib/subscription"
@@ -187,7 +187,7 @@ export default async function UpgradePage() {
         <div className="rounded-3xl bg-ink text-white p-7">
           <div className="mb-6 pb-6 border-b border-white/10">
             <div className="flex items-baseline gap-1">
-              <span className="text-5xl font-bold">$99.999</span>
+              <span className="text-5xl font-bold">{PRO_PRICE_LABEL}</span>
               <span className="text-base font-medium text-white/50">/mes</span>
             </div>
             <p className="text-xs text-white/40 mt-1">COP · facturación mensual</p>

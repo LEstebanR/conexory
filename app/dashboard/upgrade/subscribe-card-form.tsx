@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation"
 import { CardTokenForm } from "./card-token-form"
 import { subscribeAction } from "./actions"
-import { PRO_AMOUNT_COP } from "@/lib/mercadopago"
+import { PRO_PRICE_COP, PRO_PRICE_LABEL } from "@/lib/plans"
 
 export function SubscribeCardForm({ email }: { email: string }) {
   const router = useRouter()
@@ -11,10 +11,10 @@ export function SubscribeCardForm({ email }: { email: string }) {
   return (
     <CardTokenForm
       email={email}
-      amount={PRO_AMOUNT_COP}
-      revealLabel={`Suscribirme — $${PRO_AMOUNT_COP.toLocaleString("es-CO")}/mes`}
+      amount={PRO_PRICE_COP}
+      revealLabel={`Suscribirme — ${PRO_PRICE_LABEL}/mes`}
       modalTitle="Confirma tu tarjeta"
-      submitLabel={`Confirmar — $${PRO_AMOUNT_COP.toLocaleString("es-CO")}/mes`}
+      submitLabel={`Confirmar — ${PRO_PRICE_LABEL}/mes`}
       submittingLabel="Confirmando…"
       errorMessage="No pudimos iniciar la suscripción con Mercado Pago. Intenta de nuevo."
       onTokenize={subscribeAction}

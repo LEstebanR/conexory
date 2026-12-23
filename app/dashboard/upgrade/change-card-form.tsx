@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { CardTokenForm } from "./card-token-form"
 import { changeCardAction } from "./actions"
-import { PRO_AMOUNT_COP } from "@/lib/mercadopago"
+import { PRO_PRICE_COP } from "@/lib/plans"
 
 export function ChangeCardForm({ email }: { email: string }) {
   const router = useRouter()
@@ -12,7 +12,7 @@ export function ChangeCardForm({ email }: { email: string }) {
   return (
     <CardTokenForm
       email={email}
-      amount={PRO_AMOUNT_COP}
+      amount={PRO_PRICE_COP}
       revealLabel="Cambiar tarjeta"
       modalTitle="Nueva tarjeta"
       submitLabel="Guardar tarjeta"

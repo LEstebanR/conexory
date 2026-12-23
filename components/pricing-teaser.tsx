@@ -3,6 +3,7 @@ import {
   FREE_PHOTO_LIMIT,
   FREE_PROPERTY_LIMIT,
   PRO_PHOTO_LIMIT,
+  PRO_PRICE_LABEL,
   PRO_PROPERTY_LIMIT,
 } from "@/lib/plans"
 import Reveal from "@/components/reveal"
@@ -27,7 +28,7 @@ const plans = [
   },
   {
     name: "Pro",
-    price: "$99.999",
+    price: PRO_PRICE_LABEL,
     cadence: "COP / mes",
     dark: true,
     features: [

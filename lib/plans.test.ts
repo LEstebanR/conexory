@@ -12,6 +12,8 @@ import {
   PINNED_LIMIT,
   FREE_AI_MESSAGE_LIMIT,
   PRO_AI_MESSAGE_LIMIT,
+  PRO_PRICE_COP,
+  PRO_PRICE_LABEL,
 } from "./plans"
 
 describe("propertyLimit", () => {
@@ -62,4 +64,9 @@ describe("hasProAccess", () => {
   test("is true for an admin regardless of isPremium", () => {
     expect(hasProAccess({ isPremium: false, role: "admin" })).toBe(true)
   })
+})
+
+test("the price label matches what Mercado Pago charges", () => {
+  expect(PRO_PRICE_LABEL).toBe("$49.900")
+  expect(Number(PRO_PRICE_LABEL.replace(/\D/g, ""))).toBe(PRO_PRICE_COP)
 })

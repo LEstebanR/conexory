@@ -11,6 +11,11 @@ export const PINNED_LIMIT = 3
 export const FREE_AI_MESSAGE_LIMIT = 0
 export const PRO_AI_MESSAGE_LIMIT = 10
 
+// What Mercado Pago charges new subscriptions and what every screen shows.
+// Changing it doesn't touch existing ones: each keeps the amount it was created with.
+export const PRO_PRICE_COP = 49_900
+export const PRO_PRICE_LABEL = `$${PRO_PRICE_COP.toLocaleString("es-CO")}`
+
 export const PRO_VALUE_POINTS = [
   {
     title: "Comparte en menos tiempo",

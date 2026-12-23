@@ -4,13 +4,13 @@ import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 import Reveal from "@/components/reveal"
 import { Button } from "@/components/ui/button"
-import { PRO_AI_MESSAGE_LIMIT, PRO_VALUE_POINTS } from "@/lib/plans"
+import { PRO_AI_MESSAGE_LIMIT, PRO_PRICE_LABEL, PRO_VALUE_POINTS } from "@/lib/plans"
 import { pageMetadata } from "@/lib/page-metadata"
 
 export const metadata = pageMetadata({
   title: "Planes y precios — Conexory para asesores inmobiliarios",
   description:
-    "Plan gratuito para siempre con 3 propiedades. Plan Pro a $99.999 COP/mes con hasta 50 propiedades. Sin permanencia, cancela cuando quieras. Diseñado para agentes colombianos.",
+    `Plan gratuito para siempre con 3 propiedades. Plan Pro a ${PRO_PRICE_LABEL} COP/mes con hasta 50 propiedades. Sin permanencia, cancela cuando quieras. Diseñado para agentes colombianos.`,
   path: "/precios",
   absoluteTitle: true,
 })
@@ -36,7 +36,7 @@ const plans = [
   },
   {
     name: "Pro",
-    price: "$99.999",
+    price: PRO_PRICE_LABEL,
     priceSuffix: "/mes",
     cadence: "COP · facturación mensual",
     cta: "Comenzar con Pro",
@@ -278,7 +278,7 @@ export default function PreciosPage() {
                       {name}
                     </p>
                     <p className={`text-xl font-bold mt-1 ${i === 1 ? "text-white" : "text-ink"}`}>
-                      {i === 0 ? "$0" : i === 1 ? "$99.999" : "—"}
+                      {i === 0 ? "$0" : i === 1 ? PRO_PRICE_LABEL : "—"}
                     </p>
                     {i === 1 && (
                       <p className="text-[11px] text-white/40 mt-0.5">COP/mes</p>

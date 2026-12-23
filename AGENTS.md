@@ -15,7 +15,7 @@ Key changes already present in this project:
 **Conexory** (`conexory.com`) is a SaaS for real estate agents in Colombia. It lets agents create property listings, get a unique link per property, and share it via WhatsApp with a rich preview (OG image). The agent doesn't need to know anything about technology — full flow in under 60 seconds.
 
 **Target market:** independent real estate agents in Colombia.
-**Business model:** Freemium — Free (3 properties), Pro ($99,999 COP/month, 50 properties) and Custom (by contact). Plan limit details in the "Plans and limits" section. **A working payment gateway is part of the MVP.**
+**Business model:** Freemium — Free (3 properties), Pro ($49,900 COP/month, 50 properties) and Custom (by contact). Plan limit details in the "Plans and limits" section. **A working payment gateway is part of the MVP.**
 
 ---
 
@@ -222,6 +222,7 @@ The system is **monochrome white/black/grays**, inspired by Uber (see `DESIGN.md
 - Three plans: **Free** (3 active properties, 10 photos/property), **Pro** (50 properties, 20 photos/property), **Custom** (teams/agencies, by contact, no limit).
 - The only plan flag is `User.isPremium` (boolean), exposed in the session — server-side via `getSession`, client-side via `useSession` (auth-client uses `inferAdditionalFields` to type it). There's no flag for "Custom": it's managed by contact.
 - Limits live in `lib/plans.ts` (`propertyLimit()` / `photoLimit()`) — **single source of truth**. Never hardcode the numbers (3/50, 10/20); derive them from there both in UI and enforcement.
+- The Pro price is `PRO_PRICE_COP` / `PRO_PRICE_LABEL` in the same file. There's no plan object in Mercado Pago: each subscription stores the amount it was created with, so a price change only reaches new subscriptions unless the existing ones are updated there.
 - Real enforcement happens in the server actions, gated on `isPremium`. Zod validation uses the **absolute ceiling** (Pro limit); the per-plan limit is applied by the action.
 
 ### Blog
