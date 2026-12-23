@@ -55,9 +55,11 @@ const EMPTY = {
   videoUrl: "",
 }
 
+// The review cases sent to OpenAI name some of these listings: the only house in
+// Envigado, the only apartment in Chapinero, and none in Laureles, where they create one.
 export const DEMO_PROPERTIES: DemoProperty[] = [
   {
-    slug: "demo-apartamento-laureles",
+    slug: "demo-apartamento-chapinero",
     published: true,
     photos: ["living-room", "dining-room", "kitchen", "balcony-view"],
     visits: 24,
@@ -65,13 +67,13 @@ export const DEMO_PROPERTIES: DemoProperty[] = [
     whatsappClicks: 5,
     input: {
       ...EMPTY,
-      title: "Apartamento con balcón en Laureles",
+      title: "Apartamento con balcón en Chapinero",
       type: "apartment",
       transactionType: "sale",
-      price: "620000000",
-      state: "Antioquia",
-      city: "Medellín",
-      neighborhood: "Laureles",
+      price: "650000000",
+      state: "Cundinamarca",
+      city: "Bogotá D.C.",
+      neighborhood: "Chapinero",
       area: "92",
       bedrooms: "3",
       bathrooms: "2",
@@ -81,7 +83,7 @@ export const DEMO_PROPERTIES: DemoProperty[] = [
     },
   },
   {
-    slug: "demo-casa-chia",
+    slug: "demo-casa-envigado",
     published: true,
     photos: ["dining-room", "kitchen"],
     visits: 11,
@@ -89,12 +91,12 @@ export const DEMO_PROPERTIES: DemoProperty[] = [
     whatsappClicks: 2,
     input: {
       ...EMPTY,
-      title: "Casa en conjunto cerrado en Chía",
+      title: "Casa en conjunto cerrado en Envigado",
       type: "house",
       transactionType: "sale",
-      price: "980000000",
-      state: "Cundinamarca",
-      city: "Chía",
+      price: "690000000",
+      state: "Antioquia",
+      city: "Envigado",
       area: "180",
       landArea: "240",
       bedrooms: "4",
@@ -105,7 +107,7 @@ export const DEMO_PROPERTIES: DemoProperty[] = [
     },
   },
   {
-    slug: "demo-oficina-chapinero",
+    slug: "demo-oficina-poblado",
     published: true,
     photos: ["living-room", "balcony-view"],
     visits: 6,
@@ -113,13 +115,13 @@ export const DEMO_PROPERTIES: DemoProperty[] = [
     whatsappClicks: 1,
     input: {
       ...EMPTY,
-      title: "Oficina tipo loft en Chapinero",
+      title: "Oficina tipo loft en El Poblado",
       type: "office",
       transactionType: "rent",
       price: "4800000",
-      state: "Cundinamarca",
-      city: "Bogotá D.C.",
-      neighborhood: "Chapinero",
+      state: "Antioquia",
+      city: "Medellín",
+      neighborhood: "El Poblado",
       area: "75",
       bathrooms: "1",
       parking: "1",

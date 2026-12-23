@@ -40,6 +40,16 @@ describe("DEMO_PROPERTIES", () => {
     expect(new Set(DEMO_PROPERTIES.map((p) => p.slug)).size).toBe(DEMO_PROPERTIES.length)
   })
 
+  test("have the listings that the ChatGPT review cases ask for", () => {
+    const published = DEMO_PROPERTIES.filter((p) => p.published).map((p) => p.input)
+    const houses = published.filter((p) => p.type === "house" && p.city === "Envigado")
+    expect(houses).toHaveLength(1)
+    expect(houses[0]).toMatchObject({ transactionType: "sale" })
+    expect(houses[0].price).not.toBe("620000000")
+    expect(published.filter((p) => p.type === "apartment" && p.neighborhood === "Chapinero")).toHaveLength(1)
+    expect(DEMO_PROPERTIES.some((p) => p.input.neighborhood === "Laureles")).toBe(false)
+  })
+
   test("mix published and hidden listings of several types and cities", () => {
     expect(new Set(DEMO_PROPERTIES.map((p) => p.published)).size).toBe(2)
     expect(new Set(DEMO_PROPERTIES.map((p) => p.input.type)).size).toBeGreaterThan(2)
