@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import Image from "next/image"
+import { Sparkles } from "lucide-react"
 import AgentProfileMock from "@/components/agent-profile-mock"
 import { EXAMPLE_LISTING, EXAMPLE_PHOTOS } from "@/components/example-listing"
 import PhotosToChat from "@/components/photos-to-chat"
@@ -7,6 +8,7 @@ import Reveal from "@/components/reveal"
 import TrackedLink from "@/components/tracked-link"
 import { Button } from "@/components/ui/button"
 import { CONNECT_AI_PATH } from "@/lib/urls"
+import { cn } from "@/lib/utils"
 
 function FormMock() {
   return (
@@ -80,17 +82,48 @@ function ShareMock() {
   )
 }
 
+const MESSAGE_TYPES = ["Presentación", "Seguimiento", "Precio reducido", "Agendar visita", "Oportunidad", "Inversión"]
+const SELECTED_TYPE = "Precio reducido"
+
 function AIMessageMock() {
   return (
-    <div className="rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 overflow-hidden">
-      <Image
-        src="/marketing/share-panel-ai.png"
-        alt="Panel de Conexory generando un mensaje de WhatsApp con IA para una propiedad"
-        width={1408}
-        height={1866}
-        sizes="(max-width: 1024px) 100vw, 500px"
-        className="w-full h-auto"
-      />
+    <div className="rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 p-6 space-y-5">
+      <div className="space-y-2.5">
+        <p className="text-xs font-medium text-body">Tipo de mensaje</p>
+        <div className="flex flex-wrap gap-2">
+          {MESSAGE_TYPES.map((type) => (
+            <span
+              key={type}
+              className={cn(
+                "rounded-full px-3 py-1.5 text-xs font-semibold",
+                type === SELECTED_TYPE ? "bg-ink text-white" : "bg-canvas-soft text-body"
+              )}
+            >
+              {type}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 rounded-2xl bg-canvas-soft p-4 text-sm leading-relaxed text-ink">
+        <p>¡Hola! Te tengo buenas noticias del apartamento en El Poblado que te compartí.</p>
+        <p>
+          Bajó de {EXAMPLE_LISTING.previousPrice} a <strong>{EXAMPLE_LISTING.price}</strong>. Tiene 95 m², 3 habitaciones, 2
+          baños, parqueadero y un balcón con vista a las montañas, en unidad cerrada.
+        </p>
+        <p>¿Te gustaría visitarlo esta semana?</p>
+        <p className="font-medium break-words underline underline-offset-2">{EXAMPLE_LISTING.link}</p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white">
+          <Sparkles className="h-4 w-4" />
+          Generar con IA
+        </span>
+        <span className="flex h-11 items-center rounded-full border border-hairline-strong px-5 text-sm font-semibold text-ink">
+          Enviar por WhatsApp
+        </span>
+      </div>
     </div>
   )
 }
