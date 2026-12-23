@@ -36,7 +36,6 @@ export async function getAccountSummary(userId: string, db: Db = prisma) {
     where: { id: userId },
     select: {
       name: true,
-      email: true,
       role: true,
       isPremium: true,
       agentSlug: true,
@@ -57,7 +56,6 @@ export async function getAccountSummary(userId: string, db: Db = prisma) {
 
   return {
     name: user.name,
-    email: user.email,
     plan: proAccess ? "pro" : "free",
     publicProfileUrl: user.agentSlug && user.profilePublished ? `${getAppUrl()}/agente/${user.agentSlug}` : null,
     properties: { total, active, hidden: total - active, activeLimit: propertyLimit(proAccess) },

@@ -25,6 +25,7 @@ const UNTESTED_ALLOWLIST: Record<string, string> = {
   "app/api/auth/[...all]/route.ts": "one-line better-auth handler re-export",
   "app/.well-known/oauth-authorization-server/[[...issuer]]/route.ts": "one-line oauth-provider metadata handler re-export",
   "app/.well-known/oauth-protected-resource/[[...resource]]/route.ts": "bun test skips dot-folders; the metadata it serves is tested in lib/oauth.test.ts",
+  "app/.well-known/openai-apps-challenge/route.ts": "bun test skips dot-folders; its handler is tested in lib/mcp/openai-challenge.test.ts",
   "app/p/[slug]/og.jpg/route.tsx": "OG image rendering, checked with a link preview",
 }
 
