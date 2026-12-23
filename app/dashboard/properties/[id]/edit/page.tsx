@@ -1,5 +1,6 @@
-import { notFound, redirect } from "next/navigation"
+import { notFound } from "next/navigation"
 import { getSession } from "@/lib/auth"
+import { redirectToLogin } from "@/lib/redirect-to-login"
 import { prisma } from "@/lib/prisma"
 import EditForm, { type InitialData } from "./edit-form"
 import { DEFAULT_TRANSACTION_TYPE } from "@/lib/property-types"
@@ -13,7 +14,7 @@ export default async function EditPropertyPage({
   const { id } = await params
 
   const session = await getSession()
-  if (!session) redirect("/login")
+  if (!session) return redirectToLogin()
 
   const property = await prisma.property.findUnique({
     where: { id, userId: session.user.id },

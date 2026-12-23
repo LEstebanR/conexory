@@ -6,6 +6,7 @@ import {
   SIGNUP_SOURCE_COOKIE_OPTIONS,
   signupSourceToRemember,
 } from "@/lib/attribution"
+import { RETURN_PATH_HEADER } from "@/lib/return-path"
 import { CONNECT_AI_PATH, DASHBOARD_CONNECT_AI_PATH } from "@/lib/urls"
 
 async function isPublishedListing(slug: string): Promise<boolean | null> {
@@ -52,6 +53,12 @@ export async function proxy(request: NextRequest) {
     return response
   }
 
+  if (pathname.startsWith("/dashboard")) {
+    const headers = new Headers(request.headers)
+    headers.set(RETURN_PATH_HEADER, `${pathname}${request.nextUrl.search}`)
+    return NextResponse.next({ request: { headers } })
+  }
+
   if (pathname === CONNECT_AI_PATH) return signedInRedirect(request, DASHBOARD_CONNECT_AI_PATH)
 
   // /register only stores the attribution; its own page handles a signed-in visitor.
@@ -74,5 +81,5 @@ function signedInRedirect(request: NextRequest, destination: string): NextRespon
 }
 
 export const config = {
-  matcher: ["/", "/login", "/register", "/conecta-ia", "/p/:slug"],
+  matcher: ["/", "/login", "/register", "/conecta-ia", "/dashboard/:path*", "/p/:slug"],
 }

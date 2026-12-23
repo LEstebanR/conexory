@@ -87,6 +87,18 @@ describe("proxy on /conecta-ia", () => {
   })
 })
 
+describe("proxy on the dashboard", () => {
+  test("tells the page its own path, ignoring one sent by the client", async () => {
+    const response = await proxy(
+      new NextRequest("http://localhost:3000/dashboard/properties/abc/edit?x=1", {
+        headers: { "x-return-path": "/p/other" },
+      })
+    )
+    expect(response.headers.get("location")).toBeNull()
+    expect(response.headers.get("x-middleware-request-x-return-path")).toBe("/dashboard/properties/abc/edit?x=1")
+  })
+})
+
 describe("proxy on a public listing", () => {
   const listing = () => new NextRequest("http://localhost:3000/p/abc123")
 

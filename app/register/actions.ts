@@ -9,6 +9,7 @@ import { generateAgentSlug } from "@/lib/agent-slug"
 import { trackAnonymousEvent } from "@/lib/analytics"
 import { oauthRedirectURL } from "@/lib/oauth-query"
 import { oauthRequestContext } from "@/lib/oauth-request"
+import { safeReturnPath } from "@/lib/return-path"
 import { registerSchema, type RegisterErrors } from "@/lib/schemas/auth.schema"
 
 const AUTH_ERRORS: Record<string, string> = {
@@ -47,11 +48,7 @@ export async function registerAction(
 
   const { name, email, password, oauthQuery } = parsed.data
 
-  const redirectTo = formData.get("redirect")
-  const destination =
-    typeof redirectTo === "string" && redirectTo.startsWith("/")
-      ? redirectTo
-      : "/dashboard"
+  const destination = safeReturnPath(formData.get("redirect"))
 
   // oauth_query isn't in signUpEmail's typed body: the oauth-provider plugin
   // reads it to resume an MCP authorization started before sign-up.

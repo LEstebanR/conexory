@@ -1,7 +1,8 @@
-import { notFound, redirect } from "next/navigation"
+import { notFound } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft, BedDouble, Bath, Ruler, Car, MapPin, EyeOff, LandPlot, ShieldCheck, Eye, MessageCircle, TrendingUp, TrendingDown, Users, Contact } from "lucide-react"
 import { getSession } from "@/lib/auth"
+import { redirectToLogin } from "@/lib/redirect-to-login"
 import { prisma } from "@/lib/prisma"
 import { getAppUrl } from "@/lib/urls"
 import { youtubeId } from "@/lib/youtube"
@@ -28,7 +29,7 @@ export default async function PropertyDetailPage({
   const [{ id }, { nueva }] = await Promise.all([params, searchParams])
 
   const session = await getSession()
-  if (!session) redirect("/login")
+  if (!session) return redirectToLogin()
 
   const weekAgo = daysAgo(7)
   const twoWeeksAgo = daysAgo(14)
