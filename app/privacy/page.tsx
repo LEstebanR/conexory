@@ -58,10 +58,6 @@ export default function PrivacyPage() {
             Conexory SAS
           </p>
           <p>
-            <span className="font-semibold text-ink">NIT:</span> En
-            proceso de registro
-          </p>
-          <p>
             <span className="font-semibold text-ink">Domicilio:</span>{" "}
             Medellín, Colombia
           </p>
