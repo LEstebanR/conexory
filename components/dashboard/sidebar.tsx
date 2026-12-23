@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import Script from "next/script"
 import { usePathname, useRouter } from "next/navigation"
 import {
   LayoutGrid,
@@ -320,6 +321,16 @@ export default function Sidebar({ user }: { user: User }) {
             <SidebarContent user={user} onClose={() => setMobileOpen(false)} variant="mobile" />
           </div>
         </>
+      )}
+
+      {process.env.NEXT_PUBLIC_USECHANGELOG_WIDGET_KEY && (
+        <Script
+          src="https://www.usechangelog.com/widget.js"
+          data-key={process.env.NEXT_PUBLIC_USECHANGELOG_WIDGET_KEY}
+          data-trigger="[data-whats-new]"
+          lang="es"
+          strategy="afterInteractive"
+        />
       )}
     </>
   )
