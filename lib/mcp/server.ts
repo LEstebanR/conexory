@@ -2,6 +2,7 @@ import type { AuthInfo, CallToolResult, McpServer, ServerContext } from "@modelc
 import { createMcpHandler, withMcpAuth } from "mcp-handler"
 import { trackEvent } from "@/lib/analytics"
 import { rateLimitedResponse, type RateLimitDecision } from "@/lib/mcp/rate-limit"
+import { registerPropertyCards } from "@/lib/mcp/property-cards"
 import { registerReadTools } from "@/lib/mcp/tools"
 import { registerWriteTools } from "@/lib/mcp/write-tools"
 import { MCP_SCOPES } from "@/lib/oauth"
@@ -40,6 +41,7 @@ function registerTools(server: McpServer) {
   trackToolCalls(server)
   registerReadTools(server)
   registerWriteTools(server)
+  registerPropertyCards(server)
 }
 
 // Counted after authentication, per connected app. If the counter itself fails
@@ -80,6 +82,7 @@ export function createConexoryMcpHandler(verifyToken: VerifyToken, rateLimit: Ra
     instructions:
       "Conexory es la herramienta con la que un agente inmobiliario en Colombia publica sus propiedades y las " +
       "comparte por WhatsApp. Responde siempre en español y con los precios en pesos colombianos. " +
+      "Cuando el agente quiera ver propiedades, muéstralas con show_properties en vez de escribir una lista. " +
       "Si el agente adjunta fotos para una propiedad, agrégalas con upload_property_image; si tu app no envía " +
       "archivos adjuntos, comparte el link de edición para que las suba en Conexory.",
   })

@@ -91,6 +91,7 @@ const assistants: { id: string; name: string; requirement: string; steps: Step[]
 
 const examplePrompts = [
   "Publica en Conexory un apartamento en arriendo en Laureles, Medellín: 3 habitaciones, 2 baños, 85 m², $2.800.000.",
+  "Muéstrame mis propiedades en arriendo.",
   "¿Cuál de mis propiedades tuvo más visitas en los últimos 7 días?",
   "Baja el precio de la casa de Envigado a $620.000.000.",
   "Dame el link del apartamento de Chapinero y escríbeme un mensaje de WhatsApp para enviárselo a un cliente.",

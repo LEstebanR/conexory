@@ -258,3 +258,44 @@ describe("getActor", () => {
     expect(userFindUnique.mock.calls.at(-1)?.[0].where).toEqual({ id: "u1" })
   })
 })
+
+describe("getPropertyCards", () => {
+  const photo = "https://blob.example.com/a b.jpg"
+  const card = (overrides: Record<string, unknown>) =>
+    row({ neighborhood: "El Poblado", bedrooms: 3, area: 85.5, images: [photo, "other"], published: true, ...overrides })
+
+  test("returns only the user's properties, in the order asked and without repeats", async () => {
+    propertyFindMany.mockImplementationOnce(() => Promise.resolve([card({ id: "p1" }), card({ id: "p2" })]))
+
+    const cards = await account.getPropertyCards("u1", ["p2", "someone-elses", "p1", "p2"], db)
+
+    expect(propertyFindMany.mock.calls.at(-1)?.[0].where).toEqual({
+      userId: "u1",
+      id: { in: ["p2", "someone-elses", "p1", "p2"] },
+    })
+    expect(cards.map((c) => c.id)).toEqual(["p2", "p1"])
+  })
+
+  test("prepares what the card shows, with the cover photo resized", async () => {
+    propertyFindMany.mockImplementationOnce(() => Promise.resolve([card({})]))
+    const [result] = await account.getPropertyCards("u1", ["p1"], db)
+
+    expect(result.price.replace(/\s/g, " ")).toBe("$ 450.000.000")
+    expect(result).toMatchObject({
+      details: "Apartamento en venta · El Poblado, Medellín · 3 hab. · 85,5 m²",
+      photoUrl: `https://conexory.com/_next/image?url=${encodeURIComponent(photo)}&w=640&q=75`,
+      publicUrl: "https://conexory.com/p/apto-poblado",
+      editUrl: "https://conexory.com/dashboard/properties/p1/edit",
+    })
+  })
+
+  test("a hidden property has no public link, and missing data is left out", async () => {
+    propertyFindMany.mockImplementationOnce(() =>
+      Promise.resolve([
+        card({ published: false, images: [], transactionType: null, neighborhood: null, bedrooms: null, area: null }),
+      ]),
+    )
+    const [result] = await account.getPropertyCards("u1", ["p1"], db)
+    expect(result).toMatchObject({ publicUrl: null, photoUrl: null, published: false, details: "Apartamento · Medellín" })
+  })
+})
