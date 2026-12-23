@@ -8,7 +8,7 @@ export const getPublicProperty = cache(cachePublicQuery(async (slug: string) => 
     include: {
       user: {
         select: {
-          name: true, email: true, image: true, location: true, bio: true, bioEn: true,
+          name: true, email: true, role: true, image: true, location: true, bio: true, bioEn: true,
           phone: true, phoneIsWhatsapp: true,
           instagram: true, facebook: true, tiktok: true, linkedin: true, youtube: true,
         },
@@ -34,6 +34,7 @@ export const getPublicAgent = cache(cachePublicQuery(async (slug: string) => {
       name: true,
       image: true,
       email: true,
+      role: true,
       location: true,
       bio: true,
       phone: true,

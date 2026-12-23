@@ -24,7 +24,7 @@ export function registerReadTools(server: McpServer) {
     {
       title: "Ver mi cuenta",
       description:
-        "Devuelve la cuenta del agente inmobiliario en Conexory: plan (free o pro), cuántas propiedades tiene " +
+        "Devuelve la cuenta del agente inmobiliario en Conexory: nombre, link de su perfil público, plan (free o pro), cuántas propiedades tiene " +
         "(total, activas y ocultas) frente al límite de propiedades activas de su plan, el límite de fotos por " +
         "propiedad, las propiedades fijadas y los mensajes con IA usados hoy. Úsala para preguntas sobre el plan, " +
         "los límites o cuánto le queda disponible.",
@@ -43,7 +43,7 @@ export function registerReadTools(server: McpServer) {
       description:
         "Lista todas las propiedades del agente con sus estadísticas: visitas totales y de los últimos 7 días, " +
         "veces compartida y clics de WhatsApp, además del precio en pesos colombianos (COP), la ubicación, si está " +
-        "publicada y su link público (null si está oculta, porque ese link no abre).Úsala para contar propiedades, compararlas o encontrar la que tiene más visitas. " +
+        "publicada y su link público (null si está oculta, porque ese link no abre). Úsala para contar propiedades, compararlas o encontrar la que tiene más visitas. " +
         "Para ver el detalle completo de una propiedad usa get_property con su id.",
       inputSchema: z.object({
         published: z

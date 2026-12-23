@@ -2,6 +2,7 @@ import { Suspense } from "react"
 import { redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { Building2 } from "lucide-react"
+import { LISTED_PROPERTY } from "@/lib/demo-account"
 import {
   getProperties, getPropertyFacets, getPropertiesForMap,
   parsePropertyQuery, withPropertyPage, PROPERTIES_PAGE_SIZE,
@@ -19,7 +20,7 @@ export default async function DashboardPropertiesPage({
 }) {
   const sp = await searchParams
   const { filters, sort, page } = parsePropertyQuery(sp)
-  const base = { published: true }
+  const base = LISTED_PROPERTY
 
   const [{ properties, total }, facets, mapProperties] = await Promise.all([
     getProperties(base, filters, sort, page, PROPERTIES_PAGE_SIZE),
