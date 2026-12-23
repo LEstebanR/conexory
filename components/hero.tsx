@@ -1,29 +1,16 @@
-import Image from "next/image";
+import HeroListing from "@/components/hero-listing";
 import { Button } from "@/components/ui/button";
 import TrackedLink from "@/components/tracked-link";
 import { FLYER_TOOL_PATH } from "@/lib/urls";
 
-// Real screenshot of /p/[slug] — see components/hero.tsx history for the
-// CSS mock this replaced. Regenerate via the same demo-data flow if the
-// public ficha layout changes materially.
-function BrowserMock() {
+function ListingMock() {
   return (
     <div className="relative mx-auto w-full max-w-xs sm:max-w-sm">
-      <div className="rounded-[2rem] border border-hairline bg-white shadow-2xl shadow-black/10 overflow-hidden">
-        <Image
-          src="/marketing/hero-ficha.png"
-          alt="Ficha pública de una propiedad en Conexory, con precio, ubicación y botón de WhatsApp"
-          width={860}
-          height={1600}
-          sizes="(max-width: 640px) 320px, 384px"
-          className="w-full h-auto"
-          priority
-        />
-      </div>
+      <HeroListing />
 
       {/* Floating: link copied */}
       <div
-        className="hidden lg:flex absolute -top-5 -left-6 bg-white rounded-full shadow-xl border border-hairline px-4 py-2.5 items-center z-10 animate-fade-up"
+        className="hidden lg:flex absolute -top-8 -left-6 bg-white rounded-full shadow-xl border border-hairline px-4 py-2.5 items-center z-10 animate-fade-up"
         style={{ animationDelay: "500ms" }}
       >
         <span className="text-xs font-bold text-ink">Link copiado</span>
@@ -103,7 +90,7 @@ export default function Hero() {
         </div>
 
         <div className="animate-fade-up" style={{ animationDelay: "360ms" }}>
-          <BrowserMock />
+          <ListingMock />
         </div>
       </div>
     </section>

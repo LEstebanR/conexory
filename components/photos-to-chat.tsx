@@ -1,26 +1,27 @@
 import type { ReactNode } from "react"
 import Image from "next/image"
 import { Check } from "lucide-react"
+import { EXAMPLE_LISTING, EXAMPLE_PHOTOS } from "@/components/example-listing"
 import { cn } from "@/lib/utils"
 
-const PHOTO = "/marketing/ficha-photo.jpg"
+const { balcony, livingRoom, diningRoom, kitchen } = EXAMPLE_PHOTOS
 
-const CAMERA_ROLL: { focus: string; zoom: number; pick?: number }[] = [
-  { focus: "30% 30%", zoom: 1, pick: 1 },
-  { focus: "0% 45%", zoom: 2.4, pick: 2 },
-  { focus: "52% 72%", zoom: 2.6 },
-  { focus: "100% 100%", zoom: 2.2, pick: 3 },
-  { focus: "28% 88%", zoom: 2.8 },
-  { focus: "75% 82%", zoom: 3 },
-  { focus: "50% 50%", zoom: 1.7 },
-  { focus: "0% 100%", zoom: 2.6 },
-  { focus: "100% 78%", zoom: 3.2 },
-  { focus: "38% 40%", zoom: 2.2 },
-  { focus: "60% 100%", zoom: 2.4 },
-  { focus: "20% 60%", zoom: 1.8 },
-  { focus: "85% 90%", zoom: 1.9 },
-  { focus: "35% 100%", zoom: 1.5 },
-  { focus: "10% 25%", zoom: 1.6 },
+const CAMERA_ROLL: { photo: { src: string }; focus: string; zoom: number; pick?: number }[] = [
+  { photo: balcony, focus: "50% 50%", zoom: 1, pick: 1 },
+  { photo: livingRoom, focus: "60% 50%", zoom: 1, pick: 2 },
+  { photo: diningRoom, focus: "80% 60%", zoom: 2 },
+  { photo: kitchen, focus: "50% 50%", zoom: 1, pick: 3 },
+  { photo: diningRoom, focus: "30% 50%", zoom: 1 },
+  { photo: balcony, focus: "20% 45%", zoom: 2.2 },
+  { photo: livingRoom, focus: "10% 70%", zoom: 2 },
+  { photo: kitchen, focus: "85% 55%", zoom: 2.2 },
+  { photo: livingRoom, focus: "95% 60%", zoom: 2 },
+  { photo: balcony, focus: "90% 80%", zoom: 1.8 },
+  { photo: diningRoom, focus: "10% 80%", zoom: 1.9 },
+  { photo: kitchen, focus: "30% 40%", zoom: 2.4 },
+  { photo: livingRoom, focus: "60% 75%", zoom: 2.4 },
+  { photo: balcony, focus: "50% 20%", zoom: 1.6 },
+  { photo: kitchen, focus: "60% 90%", zoom: 1.7 },
 ]
 
 function Phone({ className, children }: { className: string; children: ReactNode }) {
@@ -36,10 +37,10 @@ function CameraRoll() {
     <>
       <p className="px-4 pt-5 pb-3 text-sm font-bold text-ink">3 fotos</p>
       <div className="grid grid-cols-3 gap-0.5">
-        {CAMERA_ROLL.map(({ focus, zoom, pick }) => (
-          <div key={focus} className="relative aspect-square overflow-hidden bg-canvas-soft">
+        {CAMERA_ROLL.map(({ photo, focus, zoom, pick }) => (
+          <div key={`${photo.src} ${focus}`} className="relative aspect-square overflow-hidden bg-canvas-soft">
             <Image
-              src={PHOTO}
+              src={photo.src}
               alt=""
               fill
               sizes="256px"
@@ -69,15 +70,15 @@ function ClientChat() {
       </div>
       <div className="space-y-2.5 p-3 text-[13px] leading-snug">
         <p className="w-fit max-w-[85%] rounded-2xl rounded-bl-md bg-canvas-soft px-3 py-2 text-ink">
-          Hola, ¿tienes algo en Laureles?
+          Hola, ¿tienes algo en El Poblado?
         </p>
         <div className="ml-auto w-[88%] overflow-hidden rounded-2xl rounded-br-md bg-ink text-white">
           <div className="relative aspect-[16/10]">
-            <Image src={PHOTO} alt="" fill sizes="256px" className="object-cover object-[50%_65%]" />
+            <Image src={balcony.src} alt="" fill sizes="256px" className="object-cover" />
           </div>
           <div className="px-3 pt-2.5 pb-2">
-            <p className="text-base font-bold leading-tight">$580.000.000</p>
-            <p className="mt-0.5 text-xs text-white/70">Apartamento en Laureles</p>
+            <p className="text-base font-bold leading-tight">{EXAMPLE_LISTING.price}</p>
+            <p className="mt-0.5 text-xs text-white/70">{EXAMPLE_LISTING.name}</p>
             <p className="mt-2 flex items-center justify-between text-[11px] text-white/70">
               conexory.com
               <Check className="h-3.5 w-3.5" strokeWidth={2.5} />

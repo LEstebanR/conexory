@@ -15,7 +15,7 @@ const markBlack = `data:image/png;base64,${fs.readFileSync(
 ).toString("base64")}`
 
 const PROPERTY_IMAGE = `data:image/jpeg;base64,${fs.readFileSync(
-  path.join(process.cwd(), "public/marketing/ficha-photo.jpg")
+  path.join(process.cwd(), "public/marketing/listing/balcony-view.jpg")
 ).toString("base64")}`
 
 export default async function Image() {
@@ -164,7 +164,7 @@ export default async function Image() {
             }}
           >
             <span style={{ color: "#fff", fontWeight: 900, fontSize: 18, letterSpacing: -0.5 }}>
-              $450 M
+              $780 M
             </span>
           </div>
         </div>
@@ -185,7 +185,7 @@ export default async function Image() {
             Medellín, Antioquia
           </span>
           <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-            {["3 hab", "2 baños", "85 m²"].map((tag) => (
+            {["3 hab", "2 baños", "95 m²"].map((tag) => (
               <div
                 key={tag}
                 style={{

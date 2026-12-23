@@ -1,22 +1,21 @@
 import type { ReactNode } from "react"
 import Image from "next/image"
+import { EXAMPLE_LISTING, EXAMPLE_PHOTOS } from "@/components/example-listing"
 import PhotosToChat from "@/components/photos-to-chat"
 import Reveal from "@/components/reveal"
 import TrackedLink from "@/components/tracked-link"
 import { Button } from "@/components/ui/button"
 import { CONNECT_AI_PATH } from "@/lib/urls"
 
-const LISTING_PHOTO = "/marketing/ficha-photo.jpg"
-
 function FormMock() {
   return (
     <div className="rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 p-6 space-y-4">
       <div className="grid grid-cols-3 gap-2">
         <div className="relative aspect-square rounded-xl overflow-hidden">
-          <Image src={LISTING_PHOTO} alt="Foto de propiedad" fill sizes="120px" className="object-cover object-left" />
+          <Image src={EXAMPLE_PHOTOS.livingRoom.src} alt="Foto de la sala" fill sizes="160px" className="object-cover" />
         </div>
         <div className="relative aspect-square rounded-xl overflow-hidden">
-          <Image src={LISTING_PHOTO} alt="Foto de propiedad" fill sizes="120px" className="object-cover object-right" />
+          <Image src={EXAMPLE_PHOTOS.kitchen.src} alt="Foto de la cocina" fill sizes="160px" className="object-cover" />
         </div>
         <div className="aspect-square rounded-xl border-2 border-dashed border-hairline-strong flex items-center justify-center text-2xl font-light text-body">
           +
@@ -25,7 +24,7 @@ function FormMock() {
       <div className="space-y-1.5">
         <div className="h-2.5 w-16 rounded-full bg-canvas-soft" />
         <div className="h-11 rounded-lg border border-hairline-strong flex items-center px-3 text-sm font-bold text-ink">
-          $580.000.000
+          {EXAMPLE_LISTING.price}
         </div>
       </div>
       <div className="space-y-1.5">
@@ -47,7 +46,7 @@ function ShareMock() {
     <div className="rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 p-6 space-y-4">
       <div className="flex flex-col gap-2.5 rounded-2xl border border-hairline-strong px-4 py-3 sm:flex-row sm:items-center sm:gap-2 sm:rounded-full">
         <div className="flex items-center min-w-0 sm:flex-1">
-          <span className="text-sm text-ink truncate">conexory.com/p/casa-laureles</span>
+          <span className="text-sm text-ink truncate">{EXAMPLE_LISTING.link}</span>
         </div>
         <span className="flex items-center justify-center gap-1 bg-canvas-soft rounded-full px-3 py-1.5 text-xs font-semibold text-ink flex-shrink-0">
           Copiar
@@ -59,16 +58,16 @@ function ShareMock() {
       {/* OG image preview — split layout matching real design */}
       <div className="rounded-xl overflow-hidden border border-hairline flex h-24">
         <div className="relative w-[45%] flex-shrink-0">
-          <Image src={LISTING_PHOTO} alt="Preview de la propiedad" fill sizes="160px" className="object-cover" />
+          <Image src={EXAMPLE_PHOTOS.balcony.src} alt="Preview de la propiedad" fill sizes="160px" className="object-cover" />
         </div>
         <div className="flex-1 bg-black px-3 py-2.5 flex flex-col justify-between">
           <span className="text-[9px] font-bold text-white">Conexory</span>
           <div>
-            <p className="text-sm font-bold text-white leading-none">$580.000.000</p>
-            <p className="text-[10px] text-white/60 mt-0.5">Casa · zona residencial</p>
+            <p className="text-sm font-bold text-white leading-none">{EXAMPLE_LISTING.price}</p>
+            <p className="text-[10px] text-white/60 mt-0.5">{EXAMPLE_LISTING.name}</p>
           </div>
           <div className="flex gap-1 flex-wrap">
-            {["3 hab.", "2 baños", "120 m²"].map((f) => (
+            {["3 hab.", "2 baños", "95 m²"].map((f) => (
               <span key={f} className="text-[8px] text-white/70 border border-white/20 rounded-full px-1.5 py-0.5">
                 {f}
               </span>
@@ -130,23 +129,23 @@ function ChatMock() {
     <div className="rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 p-6 space-y-5">
       <div className="ml-auto w-fit max-w-[85%] space-y-2">
         <div className="relative ml-auto h-24 w-32 rounded-2xl overflow-hidden">
-          <Image src={LISTING_PHOTO} alt="Foto adjunta en el chat" fill sizes="128px" className="object-cover" />
+          <Image src={EXAMPLE_PHOTOS.kitchen.src} alt="Foto adjunta en el chat" fill sizes="128px" className="object-cover" />
         </div>
         <p className="rounded-2xl bg-canvas-soft px-4 py-3 text-sm text-ink">
-          Agrega esta foto a mi casa de Laureles y baja el precio a $560.000.000
+          Agrega esta foto a mi apartamento de El Poblado y baja el precio a {EXAMPLE_LISTING.price}
         </p>
       </div>
       <div className="space-y-3">
         <p className="text-sm text-ink leading-relaxed">
-          Listo. La casa de Laureles ya tiene 6 fotos y el nuevo precio es $560.000.000.
+          Listo. El apartamento de El Poblado ya tiene 4 fotos y el nuevo precio es {EXAMPLE_LISTING.price}.
         </p>
         <div className="flex items-center gap-3 rounded-xl border border-hairline p-3">
           <div className="relative h-14 w-14 flex-shrink-0 rounded-lg overflow-hidden">
-            <Image src={LISTING_PHOTO} alt="Casa en Laureles" fill sizes="56px" className="object-cover" />
+            <Image src={EXAMPLE_PHOTOS.balcony.src} alt={EXAMPLE_LISTING.name} fill sizes="56px" className="object-cover" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-bold text-ink">$560.000.000</p>
-            <p className="text-xs text-body truncate">conexory.com/p/casa-laureles</p>
+            <p className="text-sm font-bold text-ink">{EXAMPLE_LISTING.price}</p>
+            <p className="text-xs text-body truncate">{EXAMPLE_LISTING.link}</p>
           </div>
         </div>
       </div>
