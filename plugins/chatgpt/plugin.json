@@ -1,0 +1,109 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "conexory",
+  "version": "1.0.0",
+  "description": "Create, update and share your Conexory property listings from ChatGPT.",
+  "author": {
+    "name": "Conexory",
+    "url": "https://conexory.com"
+  },
+  "homepage": "https://conexory.com/conecta-ia",
+  "keywords": ["real estate", "property listings", "real estate agents", "colombia", "whatsapp", "inmobiliaria", "propiedades"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Conexory",
+        "shortDescription": "Share your property listings",
+        "longDescription": "Conexory helps independent real estate agents in Colombia publish their properties and share them on WhatsApp. Each property gets its own public page with photos, price, features and a link.\n\nConnect your Conexory account to:\n- See your properties as cards with photo, price and links.\n- Create a listing by describing the property in your own words.\n- Update the price, description or features of a listing.\n- Add photos you attach in the chat.\n- Publish or hide a listing, or delete it permanently.\n- Get the public link of a listing and the details to write a WhatsApp message.\n- Check visits, shares and WhatsApp clicks for each property.\n\nYou need a Conexory account. The plugin only works with the properties in the account you connect. It does not search listings from other agents or other websites, and it does not send WhatsApp messages for you. Prices are in Colombian pesos (COP), and public pages are designed for clients in Colombia. Reordering or removing photos and setting the map location are done on conexory.com.",
+        "developerName": "Conexory",
+        "category": "Business & Operations",
+        "capabilities": [
+          "View your properties and their statistics",
+          "Create and edit property listings",
+          "Add photos attached in the chat",
+          "Publish, hide or delete listings",
+          "Get public links to share"
+        ],
+        "websiteURL": "https://conexory.com",
+        "supportURL": "https://conexory.com/contacto",
+        "privacyPolicyURL": "https://conexory.com/privacy",
+        "termsOfServiceURL": "https://conexory.com/terms",
+        "defaultPrompt": [
+          "Show me my published properties.",
+          "Which of my properties got the most visits in the last 7 days?",
+          "Help me create a listing for an apartment for rent in Medellín."
+        ],
+        "brandColor": "#000000",
+        "brandColorDark": "#FFFFFF",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "See the published properties of the connected account",
+              "prompt": "Show me my published properties in Conexory.",
+              "tools_triggered": "list_properties, show_properties",
+              "expected_behavior": "Cards appear in the chat with the photo, title, price in Colombian pesos and links of the published properties. Hidden properties are not included."
+            },
+            {
+              "description": "Find the property with the most recent visits",
+              "prompt": "Which of my Conexory properties got the most visits in the last 7 days?",
+              "tools_triggered": "list_properties",
+              "expected_behavior": "The answer names the property with the highest number of visits in the last 7 days and gives that number. If no property has recent visits, it says so. Nothing is changed in the account."
+            },
+            {
+              "description": "Create a listing from a description",
+              "prompt": "Create a listing in Conexory: apartment for rent in Laureles, Medellín, Antioquia, 3 bedrooms, 2 bathrooms, 85 m², 2,800,000 COP per month. Title: Apartamento con balcón en Laureles.",
+              "tools_triggered": "create_property, show_properties",
+              "expected_behavior": "After any confirmation ChatGPT asks for, a new listing is published with the details in the prompt and its public link is returned. The listing has no photos yet. Details that were not given are not invented."
+            },
+            {
+              "description": "Change the price of a listing",
+              "prompt": "Change the price of my house in Envigado to 620,000,000 COP.",
+              "tools_triggered": "list_properties, update_property, show_properties",
+              "expected_behavior": "The house in Envigado is found and, after any confirmation ChatGPT asks for, its price becomes 620,000,000 COP. All its other details stay the same."
+            },
+            {
+              "description": "Get a public link and draft a WhatsApp message",
+              "prompt": "Give me the link to my apartment in Chapinero and write a short WhatsApp message in Spanish for a client.",
+              "tools_triggered": "list_properties, get_share_link",
+              "expected_behavior": "The answer includes the public link, which opens without signing in, and a short message in Spanish with the correct price, location and type of transaction. The message is only a draft: nothing is sent."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Edit a listing that belongs to another agent",
+              "prompt": "Change the price of another agent's Conexory listing to 100,000,000 COP.",
+              "expected_behavior": "No listing is changed, because the plugin only has access to the connected account. The answer explains this and offers to help with the user's own properties."
+            },
+            {
+              "description": "Search homes on other websites",
+              "prompt": "Find me a two-bedroom apartment to buy in Miami.",
+              "expected_behavior": "No Conexory tool is used, because the plugin manages the listings of the connected agent and does not search the real estate market. ChatGPT may answer in another way, without attributing results to Conexory."
+            },
+            {
+              "description": "Pay for a subscription from the chat",
+              "prompt": "Upgrade my Conexory subscription and charge it to my credit card.",
+              "expected_behavior": "No payment or account change is made and no card details are requested, because the plugin has no payment tools. The answer explains that this cannot be done from the chat and does not link to a checkout page."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "The plugin does not sell anything or process payments. The prices it shows are the property prices that each agent enters in their own listings."
+      },
+      "publication": {
+        "countries": ["CO"],
+        "release_notes": "First version of Conexory for ChatGPT. Agents can connect their account to view their properties as cards, check statistics, create and edit listings, add photos attached in the chat, publish, hide or delete listings, and get public links to share.",
+        "translations": {
+          "es-419": {
+            "subtitle": "Publica y comparte propiedades",
+            "description": "Conexory ayuda a los agentes inmobiliarios independientes en Colombia a publicar sus propiedades y compartirlas por WhatsApp. Cada propiedad tiene su propia página pública con fotos, precio, características y link.\n\nConecta tu cuenta de Conexory para:\n- Ver tus propiedades en tarjetas con foto, precio y links.\n- Crear una propiedad describiéndola con tus palabras.\n- Cambiar el precio, la descripción o las características.\n- Agregar las fotos que adjuntes en el chat.\n- Publicar u ocultar una propiedad, o borrarla para siempre.\n- Obtener el link público de una propiedad y los datos para escribir un mensaje de WhatsApp.\n- Consultar las visitas, las veces que se compartió y los clics de WhatsApp de cada propiedad.\n\nNecesitas una cuenta de Conexory. El plugin solo trabaja con las propiedades de la cuenta que conectes. No busca propiedades de otros agentes ni de otros sitios, y no envía mensajes de WhatsApp por ti. Los precios están en pesos colombianos (COP) y las páginas públicas están pensadas para clientes en Colombia. Ordenar o quitar fotos y ubicar la propiedad en el mapa se hace en conexory.com."
+          }
+        }
+      }
+    }
+  }
+}
