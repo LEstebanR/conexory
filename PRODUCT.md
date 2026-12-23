@@ -29,7 +29,7 @@ The competitor is a habit, not a portal: agents today send loose photos and text
 - Agents work from the phone, between visits; the dashboard must work one-handed on mobile as well as on desktop.
 - Distribution happens in WhatsApp chats and Instagram (DMs, bio link). Link previews (Open Graph images) are the first impression of the product, often before anyone opens a page.
 - Clients open listings on phones of every kind, on mobile data, with no account and no patience.
-- Business model: freemium. Free and Pro (monthly subscription through Mercado Pago, $99.999 COP/month) plus Custom by contact. Plan limits live in `lib/plans.ts`, the single source of truth; never restate the numbers elsewhere.
+- Business model: freemium. Free and Pro (monthly subscription through Mercado Pago, $49.900 COP/month) plus Custom by contact. Plan limits live in `lib/plans.ts`, the single source of truth; never restate the numbers elsewhere.
 - Growth today is founder-led outreach to individual agents over Instagram and WhatsApp.
 
 ## Capabilities and Constraints

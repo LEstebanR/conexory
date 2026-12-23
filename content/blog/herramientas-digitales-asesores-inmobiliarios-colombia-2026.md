@@ -18,7 +18,7 @@ Esta es la categoría más importante. La forma en que presentas una propiedad d
 
 Conexory está diseñado específicamente para el asesor inmobiliario independiente en Colombia. En menos de cinco minutos puedes crear una ficha completa (fotos, precio, características, descripción) y obtener un link único que se ve bien en el teléfono del cliente, con preview enriquecida al compartir por WhatsApp.
 
-El plan gratuito incluye hasta tres propiedades activas, lo que es suficiente para empezar o para asesores con portafolio pequeño. El plan Pro ($99.999 COP/mes) sube el límite a 50 propiedades y aumenta la capacidad de fotos por ficha.
+El plan gratuito incluye hasta tres propiedades activas, lo que es suficiente para empezar o para asesores con portafolio pequeño. El plan Pro ($49.900 COP/mes) sube el límite a 50 propiedades y aumenta la capacidad de fotos por ficha.
 
 Lo que lo hace diferente: no requiere conocimientos técnicos, funciona desde el navegador sin instalar nada, y el resultado es una ficha profesional que cualquier cliente puede ver desde el celular en segundos.
 

@@ -18,9 +18,9 @@ export function RenewalReminderEmail({
       <Text style={emailStyles.heading}>Hola, {firstName}</Text>
       {hasPaymentMethod ? (
         <Text style={emailStyles.text}>
-          El {date} renovaremos tu plan Pro de Conexory por $99.999 COP con el
-          método de pago que tienes registrado. No tienes que hacer nada para
-          continuar; si quieres cancelar, puedes hacerlo desde el dashboard.
+          El {date} renovaremos tu plan Pro de Conexory con el método de pago
+          que tienes registrado. No tienes que hacer nada para continuar; si
+          quieres cancelar, puedes hacerlo desde el dashboard.
         </Text>
       ) : (
         <Text style={emailStyles.text}>
