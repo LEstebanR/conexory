@@ -113,6 +113,8 @@ If the push is rejected because the remote branch diverged, `fetch` with the sam
 
 Draft the description **from the real diff**, following the template in `.github/pull_request_template.md`. Don't leave placeholders: fill every section.
 
+For the `## Changelog` section, follow the `changelog-entry` skill: it decides whether the change deserves a post in the public changelog and how to write it. If it doesn't, leave `Title:` empty.
+
 ```bash
 gh pr create \
   --base main \
@@ -141,6 +143,13 @@ Closes #N                                            ← GitHub (auto-closes on 
 
 1. (concrete steps to verify; if it's UI, mention what to look at)
 2.
+
+## Changelog
+
+Title: (for agents, in Spanish; empty if they won't notice the change)
+Category: new | improved | fixed
+
+(1-3 short sentences in Spanish, no headings; nothing if Title is empty)
 
 ## Checklist
 
@@ -171,3 +180,4 @@ Close with a brief summary:
 - Included commits (subjects).
 - Result of the local checks (lockfile / typecheck / lint / test / coverage).
 - Any checklist item left unverified and why.
+- The changelog post's title and text, which becomes a draft in UseChangelog on merge (or one line on why there's none).

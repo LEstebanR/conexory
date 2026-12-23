@@ -321,6 +321,7 @@ chore: migrate recurring billing to Mercado Pago
 - What the PR does (1-3 sentences)
 - Related issue — Linear link (`Closes:`) or `Closes #{number}` if the issue is on GitHub (auto-closes it on merge)
 - Steps to test it
+- Changelog entry, if agents will notice the change: on merge, `.github/workflows/usechangelog.yml` sends it to UseChangelog as a draft that Luis publishes. Write it with the `changelog-entry` skill; leave `Title:` empty for internal changes
 - Build, types and migrations checklist
 
 ---
