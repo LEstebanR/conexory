@@ -1,7 +1,7 @@
-import type { ReactNode } from "react"
 import Image from "next/image"
 import { Check } from "lucide-react"
 import { EXAMPLE_LISTING, EXAMPLE_PHOTOS } from "@/components/example-listing"
+import PhoneFrame from "@/components/phone-frame"
 import { cn } from "@/lib/utils"
 
 const { balcony, livingRoom, diningRoom, kitchen } = EXAMPLE_PHOTOS
@@ -23,14 +23,6 @@ const CAMERA_ROLL: { photo: { src: string }; focus: string; zoom: number; pick?:
   { photo: balcony, focus: "50% 20%", zoom: 1.6 },
   { photo: kitchen, focus: "60% 90%", zoom: 1.7 },
 ]
-
-function Phone({ className, children }: { className: string; children: ReactNode }) {
-  return (
-    <div className={cn("absolute rounded-[2.25rem] bg-elevated p-2 shadow-2xl shadow-black/60 ring-1 ring-white/15", className)}>
-      <div className="h-full overflow-hidden rounded-[1.75rem] bg-white">{children}</div>
-    </div>
-  )
-}
 
 function CameraRoll() {
   return (
@@ -113,12 +105,12 @@ export default function PhotosToChat() {
         aria-label="Tres fotos elegidas en el celular del agente se convierten en un link con foto y precio en el chat de su clienta"
         className="relative mx-auto h-[29rem] w-full max-w-[21rem] sm:h-[31rem] sm:max-w-[31rem] lg:h-[34rem]"
       >
-        <Phone className="top-24 left-0 h-[34rem] w-52 sm:top-28 sm:left-4 sm:w-60 lg:top-32">
+        <PhoneFrame className="absolute top-24 left-0 h-[34rem] w-52 sm:top-28 sm:left-4 sm:w-60 lg:top-32">
           <CameraRoll />
-        </Phone>
-        <Phone className="top-10 right-0 h-[34rem] w-56 sm:right-4 sm:w-64 lg:top-14">
+        </PhoneFrame>
+        <PhoneFrame className="absolute top-10 right-0 h-[34rem] w-56 sm:right-4 sm:w-64 lg:top-14">
           <ClientChat />
-        </Phone>
+        </PhoneFrame>
       </div>
     </div>
   )

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import Image from "next/image"
+import AgentProfileMock from "@/components/agent-profile-mock"
 import { EXAMPLE_LISTING, EXAMPLE_PHOTOS } from "@/components/example-listing"
 import PhotosToChat from "@/components/photos-to-chat"
 import Reveal from "@/components/reveal"
@@ -75,21 +76,6 @@ function ShareMock() {
           </div>
         </div>
       </div>
-    </div>
-  )
-}
-
-function GalleryMock() {
-  return (
-    <div className="rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 overflow-hidden">
-      <Image
-        src="/marketing/agent-gallery.png"
-        alt="Perfil público de un agente en Conexory con su portafolio de propiedades activas"
-        width={2560}
-        height={1780}
-        sizes="(max-width: 1024px) 100vw, 500px"
-        className="w-full h-auto"
-      />
     </div>
   )
 }
@@ -201,7 +187,7 @@ const blocks: { title: string; description: string; points: string[]; mock: Reac
     description:
       "Todas tus propiedades activas en un solo lugar, con tu nombre y tu foto. Una galería que comparte tu marca personal y genera confianza con cada cliente.",
     points: ["Tu marca personal", "Todas tus propiedades activas", "Una sola URL para compartir"],
-    mock: <GalleryMock />,
+    mock: <AgentProfileMock />,
   },
 ]
 

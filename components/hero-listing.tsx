@@ -6,7 +6,7 @@ import { Bath, BedDouble, Car, ChevronLeft, ChevronRight, MapPin, Pause, Play, R
 import { EXAMPLE_LISTING, EXAMPLE_PHOTOS } from "@/components/example-listing"
 import { cn } from "@/lib/utils"
 
-const SLIDE_MS = 4000
+const SLIDE_MS = 3000
 
 const photos = Object.values(EXAMPLE_PHOTOS)
 
@@ -23,16 +23,14 @@ const roundButton =
 function PhotoCarousel() {
   const [current, setCurrent] = useState(0)
   const [playing, setPlaying] = useState(true)
-  const [held, setHeld] = useState(false)
 
   useEffect(() => {
-    if (!playing || held || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (!playing || matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const timer = setTimeout(() => setCurrent((i) => (i + 1) % photos.length), SLIDE_MS)
     return () => clearTimeout(timer)
-  }, [current, playing, held])
+  }, [current, playing])
 
   function goTo(index: number) {
-    setPlaying(false)
     setCurrent((index + photos.length) % photos.length)
   }
 
@@ -42,10 +40,6 @@ function PhotoCarousel() {
       aria-roledescription="carrusel"
       aria-label="Fotos de la propiedad de ejemplo"
       className="relative aspect-[4/3] overflow-hidden bg-canvas-soft"
-      onPointerEnter={() => setHeld(true)}
-      onPointerLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={() => setHeld(false)}
     >
       {photos.map(({ src, label }, i) => (
         <Image
@@ -108,10 +102,7 @@ function PhotoCarousel() {
       </div>
       <button
         type="button"
-        onClick={() => {
-          setPlaying(!playing)
-          setHeld(false)
-        }}
+        onClick={() => setPlaying(!playing)}
         aria-label={playing ? "Pausar fotos" : "Reproducir fotos"}
         className={cn(roundButton, "absolute right-3 bottom-3 h-8 w-8 motion-reduce:hidden")}
       >
