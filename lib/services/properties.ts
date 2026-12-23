@@ -2,10 +2,12 @@ import { del } from "@vercel/blob"
 import { prisma } from "@/lib/prisma"
 import { invalidatePublicListings } from "@/lib/public-cache"
 import { PropertySchema, type PropertyInput } from "@/lib/validations/property"
-import { propertyLimit, photoLimit, pinnedLimit, hasProAccess, PRO_PROPERTY_LIMIT } from "@/lib/plans"
+import { propertyLimit, photoLimit, pinnedLimit, hasProAccess, PRO_PHOTO_LIMIT, PRO_PROPERTY_LIMIT } from "@/lib/plans"
 import { setOnboardingFlag } from "@/lib/onboarding-server"
 import { trackEvent } from "@/lib/analytics"
 import { notifyIfReachedFreeLimit } from "@/lib/lifecycle"
+import { optimizePhoto, PhotoError, storePhoto } from "@/lib/property-photos"
+import { reportError } from "@/lib/report-error"
 import type { Actor, Db, ServiceResult } from "./types"
 
 const SLUG_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789"
@@ -245,6 +247,84 @@ export async function patchProperty(
   invalidatePublicListings()
 
   return { success: true }
+}
+
+type AddedPhoto = { url: string; photos: number; remaining: number }
+
+// Several photos can be added at once, so the gallery is only replaced if it's
+// still the one that was read; otherwise it's read again and the limit rechecked.
+async function attachPhoto(
+  userId: string,
+  propertyId: string,
+  url: string,
+  { setAsCover, limit }: { setAsCover: boolean; limit: number },
+  db: Db,
+): Promise<ServiceResult<AddedPhoto>> {
+  const attached = (images: string[]): ServiceResult<AddedPhoto> => ({
+    success: true,
+    url,
+    photos: images.length,
+    remaining: limit - images.length,
+  })
+
+  for (let attempt = 0; attempt < PRO_PHOTO_LIMIT; attempt++) {
+    const property = await db.property.findFirst({ where: { id: propertyId, userId }, select: { images: true } })
+    if (!property) return { success: false, error: "Propiedad no encontrada" }
+    // The client retries dropped connections, so an update that did commit can come back as 0 rows.
+    if (property.images.includes(url)) return attached(property.images)
+    if (property.images.length >= limit) return photoLimitReached(limit)
+
+    const images = setAsCover ? [url, ...property.images] : [...property.images, url]
+    const { count } = await db.property.updateMany({
+      where: { id: propertyId, userId, images: { equals: property.images } },
+      data: { images },
+    })
+    if (count === 1) return attached(images)
+  }
+  return { success: false, error: "La galería cambió mientras subíamos la foto. Inténtalo de nuevo." }
+}
+
+function photoLimitReached(limit: number): { success: false; error: string; code: "plan_limit" } {
+  return {
+    success: false,
+    code: "plan_limit",
+    error: `Tu plan permite máximo ${limit} fotos por propiedad y esta ya las tiene. Borra una desde Conexory para agregar otra.`,
+  }
+}
+
+export async function addPropertyPhoto(
+  actor: Actor,
+  propertyId: string,
+  loadPhoto: () => Promise<Uint8Array>,
+  { setAsCover = false }: { setAsCover?: boolean } = {},
+  db: Db = prisma,
+): Promise<ServiceResult<AddedPhoto>> {
+  const limit = photoLimit(hasProAccess(actor))
+  const property = await db.property.findFirst({
+    where: { id: propertyId, userId: actor.id },
+    select: { images: true },
+  })
+  if (!property) return { success: false, error: "Propiedad no encontrada" }
+  if (property.images.length >= limit) return photoLimitReached(limit)
+
+  let jpeg: Buffer
+  try {
+    jpeg = await optimizePhoto(await loadPhoto())
+  } catch (error) {
+    if (error instanceof PhotoError) return { success: false, error: error.message }
+    throw error
+  }
+
+  const url = await storePhoto(actor.id, jpeg)
+  let attached = false
+  try {
+    const result = await attachPhoto(actor.id, propertyId, url, { setAsCover, limit }, db)
+    attached = result.success
+    if (attached) invalidatePublicListings()
+    return result
+  } finally {
+    if (!attached) await del(url).catch((error) => reportError("Orphan property photo not deleted", error, { url }))
+  }
 }
 
 export async function setPublished(

@@ -95,6 +95,7 @@ const examplePrompts = [
   "Baja el precio de la casa de Envigado a $620.000.000.",
   "Dame el link del apartamento de Chapinero y escríbeme un mensaje de WhatsApp para enviárselo a un cliente.",
   "Oculta la bodega de Itagüí, ya se arrendó.",
+  "Agrega esta foto a mi apartamento de Laureles y ponla de portada. (Solo en ChatGPT)",
   "Revisa las descripciones de mis propiedades y dime cuáles debería mejorar.",
 ]
 
@@ -106,13 +107,14 @@ const canSee = [
 
 const canDo = [
   "Crear y editar tus propiedades",
+  "En ChatGPT, agregar las fotos que adjuntes en el chat",
   "Publicarlas u ocultarlas",
   "Borrarlas para siempre, con sus fotos y estadísticas",
 ]
 
 const cannotDo = [
   "Ver tu contraseña o tus datos de pago",
-  "Subir fotos: te da un link para agregarlas en Conexory",
+  "En Claude, subir fotos: te da un link para agregarlas en Conexory",
   "Ver o cambiar las cuentas de otros agentes",
 ]
 

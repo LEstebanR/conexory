@@ -1,5 +1,6 @@
 import type { CallToolResult, McpServer, ServerContext } from "@modelcontextprotocol/server"
 import { z } from "zod"
+import { attachedImageSchema, downloadAttachedImage } from "@/lib/mcp/attached-image"
 import { userIdFromContext } from "@/lib/mcp/tools"
 import { MCP_WRITE_SCOPE } from "@/lib/oauth"
 import { hasProAccess } from "@/lib/plans"
@@ -49,11 +50,15 @@ function hasWriteScope(ctx: ServerContext): boolean {
   return ctx.http?.authInfo?.scopes?.includes(MCP_WRITE_SCOPE) ?? false
 }
 
-function serviceFailure(actor: Actor, result: { error: string; code?: string }): CallToolResult {
+function serviceFailure(
+  actor: Actor,
+  result: { error: string; code?: string },
+  extra: Record<string, unknown> = {},
+): CallToolResult {
   if (result.code === "plan_limit" && !hasProAccess(actor)) {
-    return failure(result.error, { upgradeUrl: `${getAppUrl()}/dashboard/upgrade` })
+    return failure(result.error, { ...extra, upgradeUrl: `${getAppUrl()}/dashboard/upgrade` })
   }
-  return failure(result.error)
+  return failure(result.error, extra)
 }
 
 // Write tools need the write scope and a real account; anything unexpected is
@@ -184,8 +189,8 @@ export function registerWriteTools(server: McpServer) {
       description:
         "Crea y publica una propiedad del agente en Conexory y devuelve su link público para compartir. " +
         "Pide al agente los datos obligatorios que falten (título, tipo, operación, precio y ciudad) en vez de " +
-        "inventarlos. No se pueden subir fotos desde el chat: después de crearla, comparte editUrl para que el " +
-        "agente agregue las fotos desde Conexory. Si el plan no permite más propiedades activas, devuelve el " +
+        "inventarlos. Si el agente adjuntó fotos en el chat, agrégalas después con upload_property_image; si no, " +
+        "comparte editUrl para que las suba desde Conexory. Si el plan no permite más propiedades activas, devuelve el " +
         "error y, en el plan gratuito, upgradeUrl para pasar a Pro.",
       inputSchema: z.object({
         ...propertyFields,
@@ -227,9 +232,9 @@ export function registerWriteTools(server: McpServer) {
       title: "Editar una propiedad",
       description:
         "Cambia uno o varios datos de una propiedad del agente (precio, descripción, habitaciones, etc.). Envía " +
-        "solo los campos que cambian; los demás se conservan. Usa null para borrar un dato opcional. Las fotos, " +
-        "la ubicación en el mapa y la versión en inglés solo se editan desde Conexory (editUrl). Para publicarla " +
-        "u ocultarla usa set_published.",
+        "solo los campos que cambian; los demás se conservan. Usa null para borrar un dato opcional. Para " +
+        "agregar fotos usa upload_property_image. Borrar u ordenar fotos, la ubicación en el mapa y la versión en " +
+        "inglés solo se hacen desde Conexory (editUrl). Para publicarla u ocultarla usa set_published.",
       inputSchema: z.object({
         propertyId,
         ...Object.fromEntries(
@@ -245,6 +250,58 @@ export function registerWriteTools(server: McpServer) {
       const result = await propertyService.patchProperty(actor, propertyId, toPropertyPatch(changes))
       if (!result.success) return serviceFailure(actor, result)
       return json({ id: propertyId, updated: true, publicUrl: publicUrl(current), editUrl: editUrl(propertyId) })
+    }),
+  )
+
+  server.registerTool(
+    "upload_property_image",
+    {
+      title: "Agregar una foto a una propiedad",
+      description:
+        "Agrega a la galería de una propiedad una imagen que el agente adjuntó en el chat, sin quitar las que ya " +
+        "tiene ni cambiar si está publicada u oculta. Si no es claro a cuál propiedad va, búscala con " +
+        "list_properties y confirma con el agente. Llámala una vez por cada foto. Solo recibe archivos adjuntos: no " +
+        "inventes la imagen ni uses links de internet; si no hay adjunto, comparte el link de edición. Al terminar, " +
+        "confirma cuántas fotos tiene y muestra imageUrl como vista previa si el chat lo permite.",
+      inputSchema: z.object({
+        propertyId,
+        image: attachedImageSchema.describe("Imagen adjuntada por el agente en el chat"),
+        setAsCover: z
+          .boolean()
+          .optional()
+          .describe("true: ponerla de portada (primera foto); por defecto va al final de la galería"),
+      }),
+      outputSchema: z.object({
+        uploaded: z.literal(true),
+        propertyId: z.string(),
+        imageUrl: z.string(),
+        isCover: z.boolean(),
+        photos: z.number().describe("Total de fotos de la propiedad"),
+        remainingPhotos: z.number().describe("Cuántas fotos más permite el plan en esta propiedad"),
+        publicUrl: z.string().nullable().describe("null si la propiedad está oculta"),
+        editUrl: z.string(),
+      }),
+      annotations: { ...WRITE, idempotentHint: false },
+      _meta: { "openai/fileParams": ["image"] },
+    },
+    writeHandler("upload_property_image", async (actor, { propertyId, image, setAsCover = false }) => {
+      const current = await propertyService.findOwnedProperty(actor.id, propertyId)
+      if (!current) return failure(NOT_FOUND)
+      const result = await propertyService.addPropertyPhoto(actor, propertyId, () => downloadAttachedImage(image), {
+        setAsCover,
+      })
+      if (!result.success) return serviceFailure(actor, result, { editUrl: editUrl(propertyId) })
+      const output = {
+        uploaded: true as const,
+        propertyId,
+        imageUrl: result.url,
+        isCover: setAsCover || result.photos === 1,
+        photos: result.photos,
+        remainingPhotos: result.remaining,
+        publicUrl: publicUrl(current),
+        editUrl: editUrl(propertyId),
+      }
+      return { ...json(output), structuredContent: output }
     }),
   )
 
