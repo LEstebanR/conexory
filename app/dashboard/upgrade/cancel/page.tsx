@@ -2,6 +2,7 @@ import { redirect } from "next/navigation"
 import Link from "next/link"
 import { AlertTriangle } from "lucide-react"
 import { getSession } from "@/lib/auth"
+import { redirectToLogin } from "@/lib/redirect-to-login"
 import { Button } from "@/components/ui/button"
 import { cancelSubscription } from "./actions"
 import type { Metadata } from "next"
@@ -18,7 +19,7 @@ const LOSSES = [
 
 export default async function CancelPage() {
   const session = await getSession()
-  if (!session) redirect("/login")
+  if (!session) return redirectToLogin()
   if (!session.user.isPremium) redirect("/dashboard")
 
   return (

@@ -11,6 +11,7 @@ import TrackPageview from "@/components/track-pageview"
 import { cn } from "@/lib/utils"
 import { signIn } from "@/lib/auth-client"
 import { signedOAuthQuery } from "@/lib/oauth-query"
+import { safeReturnPath, withReturnPath } from "@/lib/return-path"
 import { registerAction } from "./actions"
 
 function GoogleIcon() {
@@ -32,12 +33,9 @@ export default function RegisterPage() {
   const [terms, setTerms] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [state, formAction, isPending] = useActionState(registerAction, {})
-  const oauthQuery = signedOAuthQuery(useSearchParams().toString())
-  const [redirectTo] = useState(() => {
-    if (typeof window === "undefined") return "/dashboard"
-    const r = new URLSearchParams(window.location.search).get("redirect")
-    return r?.startsWith("/") ? r : "/dashboard"
-  })
+  const searchParams = useSearchParams()
+  const redirectTo = safeReturnPath(searchParams.get("redirect"))
+  const oauthQuery = signedOAuthQuery(searchParams.toString())
   const [ref] = useState(() => {
     if (typeof window === "undefined") return ""
     return new URLSearchParams(window.location.search).get("ref") ?? ""
@@ -283,11 +281,7 @@ export default function RegisterPage() {
           ¿Ya tienes cuenta?{" "}
           <Link
             href={
-              oauthQuery
-                ? `/login?${oauthQuery}`
-                : redirectTo !== "/dashboard"
-                  ? `/login?redirect=${encodeURIComponent(redirectTo)}`
-                  : "/login"
+              oauthQuery ? `/login?${oauthQuery}` : withReturnPath("/login", redirectTo)
             }
             className="font-bold text-ink hover:opacity-70 transition-opacity"
           >

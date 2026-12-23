@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
-import { redirect } from "next/navigation"
 import Script from "next/script"
 import { getSession } from "@/lib/auth"
+import { redirectToLogin } from "@/lib/redirect-to-login"
 import Sidebar from "@/components/dashboard/sidebar"
 import VerifyEmailGate from "./verify-email-gate"
 
@@ -17,7 +17,7 @@ export default async function DashboardLayout({
 }) {
   const session = await getSession()
 
-  if (!session) redirect("/login")
+  if (!session) return redirectToLogin()
 
   if (!session.user.emailVerified) {
     return <VerifyEmailGate email={session.user.email} />
