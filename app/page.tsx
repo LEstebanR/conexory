@@ -52,6 +52,7 @@ export default async function Home() {
       "Preview enriquecida al compartir por WhatsApp",
       "Perfil público del agente",
       "Subida de fotos desde el celular",
+      "Conexión con ChatGPT y Claude para manejar propiedades desde el chat",
     ],
   }
 
