@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { PlugZap } from "lucide-react"
-import { CONNECT_AI_PATH } from "@/lib/urls"
+import { DASHBOARD_CONNECT_AI_PATH } from "@/lib/urls"
 import { formatColombiaDate } from "@/lib/dates"
 import type { ConnectedApp } from "@/lib/services/connected-apps"
 import RevokeAppButton from "./revoke-app-button"
@@ -44,8 +44,7 @@ export default function ConnectedAppsCard({ apps }: { apps: ConnectedApp[] }) {
         </>
       )}
       <Link
-        href={CONNECT_AI_PATH}
-        target="_blank"
+        href={DASHBOARD_CONNECT_AI_PATH}
         className="inline-block mt-4 text-xs font-semibold text-ink hover:underline"
       >
         Cómo conectar Claude o ChatGPT

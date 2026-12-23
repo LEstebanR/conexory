@@ -20,7 +20,7 @@ import {
 import { cn } from "@/lib/utils"
 import { signOut } from "@/lib/auth-client"
 import { hasProAccess } from "@/lib/plans"
-import { CONNECT_AI_PATH, SUPPORT_EMAIL } from "@/lib/urls"
+import { DASHBOARD_CONNECT_AI_PATH, SUPPORT_EMAIL } from "@/lib/urls"
 import FeedbackModal from "./feedback-modal"
 
 interface User {
@@ -99,7 +99,6 @@ function NavLink({
   label,
   exact = false,
   soon = false,
-  newTab = false,
   onClick,
   id,
 }: {
@@ -108,7 +107,6 @@ function NavLink({
   label: string
   exact?: boolean
   soon?: boolean
-  newTab?: boolean
   onClick?: () => void
   id?: string
 }) {
@@ -129,7 +127,6 @@ function NavLink({
     <Link
       id={id}
       href={href}
-      target={newTab ? "_blank" : undefined}
       onClick={onClick}
       className={cn(
         "flex items-center gap-3 px-3 py-2.5 rounded-full transition-all duration-150",
@@ -221,7 +218,7 @@ function SidebarContent({
             onClick={onClose}
           />
         ))}
-        <NavLink href={CONNECT_AI_PATH} icon={PlugZap} label="Conecta tu IA" newTab onClick={onClose} />
+        <NavLink href={DASHBOARD_CONNECT_AI_PATH} icon={PlugZap} label="Conecta tu IA" onClick={onClose} />
         <FeedbackModal userName={user.name} />
         {process.env.NEXT_PUBLIC_USECHANGELOG_WIDGET_KEY && (
           <button
