@@ -33,6 +33,15 @@ Closes:
 1.
 2.
 
+## Changelog
+
+<!-- Only for changes agents will notice: on merge it's sent to UseChangelog as a draft post. Leave Title empty to skip it.
+     Category: new, improved or fixed. Below it, 1-3 short sentences in Spanish, with no headings.
+     Keep this section before the Checklist. Guide: .claude/skills/changelog-entry/SKILL.md -->
+
+Title:
+Category: improved
+
 ## Checklist
 
 - [ ] The code compiles with no errors (`bun build`)
