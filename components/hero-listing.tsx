@@ -74,7 +74,7 @@ function PhotoCarousel() {
         type="button"
         onClick={() => goTo(current - 1)}
         aria-label="Foto anterior"
-        className={cn(roundButton, "absolute top-1/2 left-3 h-10 w-10 -translate-y-1/2")}
+        className={cn(roundButton, "absolute top-1/2 left-3 h-11 w-11 -translate-y-1/2")}
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
@@ -82,7 +82,7 @@ function PhotoCarousel() {
         type="button"
         onClick={() => goTo(current + 1)}
         aria-label="Foto siguiente"
-        className={cn(roundButton, "absolute top-1/2 right-3 h-10 w-10 -translate-y-1/2")}
+        className={cn(roundButton, "absolute top-1/2 right-3 h-11 w-11 -translate-y-1/2")}
       >
         <ChevronRight className="h-5 w-5" />
       </button>
@@ -108,7 +108,10 @@ function PhotoCarousel() {
       </div>
       <button
         type="button"
-        onClick={() => setPlaying(!playing)}
+        onClick={() => {
+          setPlaying(!playing)
+          setHeld(false)
+        }}
         aria-label={playing ? "Pausar fotos" : "Reproducir fotos"}
         className={cn(roundButton, "absolute right-3 bottom-3 h-8 w-8 motion-reduce:hidden")}
       >
