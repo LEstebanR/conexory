@@ -126,14 +126,9 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-mute">
-            © 2026 Conexory · Hecho en Colombia
-          </p>
-          <p className="text-xs text-mute">
-            En proceso de registro · Colombia
-          </p>
-        </div>
+        <p className="border-t border-white/10 pt-8 text-center text-xs text-mute sm:text-left">
+          © 2026 Conexory · Hecho en Medellín, Colombia
+        </p>
       </div>
     </footer>
   )

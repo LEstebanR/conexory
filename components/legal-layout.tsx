@@ -102,7 +102,7 @@ export default function LegalLayout({
       <footer className="border-t border-hairline py-8">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-body">
-            © 2026 Conexory · Hecho en Colombia
+            © 2026 Conexory · Hecho en Medellín, Colombia
           </p>
           <div className="flex items-center gap-6">
             <Link

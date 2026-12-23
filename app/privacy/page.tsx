@@ -37,7 +37,7 @@ export default function PrivacyPage() {
     <LegalLayout
       title="Política de Privacidad"
       description="Cómo recopilamos, usamos y protegemos tus datos personales, en cumplimiento de la Ley 1581 de 2012 (Habeas Data) y demás normas colombianas aplicables."
-      lastUpdated="22 de diciembre de 2026"
+      lastUpdated="23 de diciembre de 2026"
       sections={sections}
     >
       <LegalHighlight>
@@ -63,7 +63,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             <span className="font-semibold text-ink">Domicilio:</span>{" "}
-            Bogotá D.C., Colombia
+            Medellín, Colombia
           </p>
           <p>
             <span className="font-semibold text-ink">
@@ -359,7 +359,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             <span className="font-semibold text-ink">Ciudad:</span>{" "}
-            Bogotá D.C., Colombia
+            Medellín, Colombia
           </p>
           <p>
             <span className="font-semibold text-ink">
