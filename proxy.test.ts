@@ -7,7 +7,9 @@ let getPublicProperty: Mock<typeof publicPages.getPublicProperty>
 
 function landing(query: string, cookies: Record<string, string> = {}) {
   const cookie = Object.entries(cookies).map(([name, value]) => `${name}=${value}`).join("; ")
-  return new NextRequest(`http://localhost:3000/${query}`, { headers: cookie ? { cookie } : {} })
+  return new NextRequest(`http://localhost:3000/${query}`, {
+    headers: { "sec-fetch-dest": "document", ...(cookie ? { cookie } : {}) },
+  })
 }
 
 describe("proxy on the landing", () => {
@@ -80,10 +82,17 @@ describe("proxy on /conecta-ia", () => {
   })
 
   test("sends a visitor with a session cookie to the guide inside the dashboard", async () => {
-    const response = await proxy(guide({ cookie: "better-auth.session_token=x" }))
+    const response = await proxy(guide({ cookie: "better-auth.session_token=x", "sec-fetch-dest": "document" }))
 
     expect(new URL(response.headers.get("location") ?? "").pathname).toBe("/dashboard/conecta-ia")
     expect(response.cookies.get("landing_bounce")?.value).toBe("1")
+  })
+
+  test("doesn't mark the visitor when Next only prefetches the link", async () => {
+    const response = await proxy(guide({ cookie: "better-auth.session_token=x", "sec-fetch-dest": "empty" }))
+
+    expect(new URL(response.headers.get("location") ?? "").pathname).toBe("/dashboard/conecta-ia")
+    expect(response.cookies.getAll()).toEqual([])
   })
 })
 
@@ -132,11 +141,22 @@ describe("proxy on /login", () => {
 
   test("clears a dead session cookie right after a landing bounce", async () => {
     const response = await proxy(
-      new NextRequest("http://localhost:3000/login", { headers: { cookie: "landing_bounce=1" } })
+      new NextRequest("http://localhost:3000/login", {
+        headers: { cookie: "landing_bounce=1", "sec-fetch-dest": "document" },
+      })
     )
 
     expect(response.cookies.get("landing_bounce")?.value).toBe("")
     expect(response.cookies.get("better-auth.session_token")?.maxAge).toBe(0)
     expect(response.cookies.get("__Secure-better-auth.session_token")?.secure).toBe(true)
+  })
+
+  test("keeps the session when Next only prefetches /login", async () => {
+    const response = await proxy(
+      new NextRequest("http://localhost:3000/login", {
+        headers: { cookie: "landing_bounce=1; better-auth.session_token=x", "sec-fetch-dest": "empty" },
+      })
+    )
+    expect(response.cookies.getAll()).toEqual([])
   })
 })

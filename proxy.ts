@@ -44,7 +44,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (pathname === "/login") {
-    if (!request.cookies.has(LANDING_BOUNCE_COOKIE)) return NextResponse.next()
+    if (!isPageLoad(request) || !request.cookies.has(LANDING_BOUNCE_COOKIE)) return NextResponse.next()
     const response = NextResponse.next()
     response.cookies.delete(LANDING_BOUNCE_COOKIE)
     for (const name of SESSION_COOKIES) {
@@ -71,12 +71,18 @@ export async function proxy(request: NextRequest) {
   return response
 }
 
+// Next prefetches the links a page shows: if those requests counted as visits,
+// prefetching / and then /login would sign out a valid session.
+function isPageLoad(request: NextRequest): boolean {
+  return request.headers.get("sec-fetch-dest") === "document"
+}
+
 // A stale session cookie also lands here on its way to /login, so the
 // attribution is stored on both branches.
 function signedInRedirect(request: NextRequest, destination: string): NextResponse {
   if (!getSessionCookie(request)) return NextResponse.next()
   const response = NextResponse.redirect(new URL(destination, request.url))
-  response.cookies.set(LANDING_BOUNCE_COOKIE, "1", { maxAge: 10, httpOnly: true, path: "/" })
+  if (isPageLoad(request)) response.cookies.set(LANDING_BOUNCE_COOKIE, "1", { maxAge: 10, httpOnly: true, path: "/" })
   return response
 }
 
