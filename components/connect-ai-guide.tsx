@@ -3,7 +3,7 @@ import Link from "next/link"
 import CopyButton from "@/components/copy-button"
 import { Button } from "@/components/ui/button"
 import { MCP_RESOURCE_PATH } from "@/lib/oauth"
-import { CONNECT_AI_PATH, getAppUrl } from "@/lib/urls"
+import { CONNECT_AI_PATH, getAppUrl, SUPPORT_EMAIL } from "@/lib/urls"
 import { cn } from "@/lib/utils"
 import chatgptChat from "@/public/marketing/connect-ai/chatgpt-chat.png"
 import chatgptForm from "@/public/marketing/connect-ai/chatgpt-form.png"
@@ -139,6 +139,10 @@ export const connectAiFaqs = [
   {
     q: "¿Puedo usarlo desde el celular?",
     a: "Haz la conexión desde un computador. Después, en la app de Claude para celular puedes usar los conectores que ya agregaste. En ChatGPT, los servidores personalizados solo funcionan en la versión web.",
+  },
+  {
+    q: "Algo no funciona. ¿Dónde pido ayuda?",
+    a: `Escríbenos a ${SUPPORT_EMAIL} y cuéntanos qué asistente usas, qué le pediste y qué te respondió. No nos envíes tu contraseña.`,
   },
 ]
 
