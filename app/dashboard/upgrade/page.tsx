@@ -1,8 +1,8 @@
-import { redirect } from "next/navigation"
 import Link from "next/link"
 import { Suspense } from "react"
 import { Check, CreditCard, Zap, ShieldCheck, CheckCircle2, AlertTriangle, Sparkles, CalendarClock } from "lucide-react"
 import { getSession } from "@/lib/auth"
+import { redirectToLogin } from "@/lib/redirect-to-login"
 import { prisma } from "@/lib/prisma"
 import { Button } from "@/components/ui/button"
 import { SubscribeCardForm } from "./subscribe-card-form"
@@ -45,7 +45,7 @@ function formatDate(date: Date) {
 
 export default async function UpgradePage() {
   const session = await getSession()
-  if (!session) redirect("/login")
+  if (!session) return redirectToLogin()
 
   // A trial user is Pro without paying: they get the offer, not plan management.
   const trial = session.user.isPremium ? await getTrial(session.user.id) : null

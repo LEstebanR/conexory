@@ -1,5 +1,9 @@
+import type { ReactNode } from "react"
 import Image from "next/image"
 import Reveal from "@/components/reveal"
+import TrackedLink from "@/components/tracked-link"
+import { Button } from "@/components/ui/button"
+import { CONNECT_AI_PATH } from "@/lib/urls"
 
 const LISTING_PHOTO = "/marketing/ficha-photo.jpg"
 
@@ -120,13 +124,56 @@ function AnalyticsMock() {
   )
 }
 
-const blocks = [
+function ChatMock() {
+  return (
+    <div className="rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 p-6 space-y-5">
+      <div className="ml-auto w-fit max-w-[85%] space-y-2">
+        <div className="relative ml-auto h-24 w-32 rounded-2xl overflow-hidden">
+          <Image src={LISTING_PHOTO} alt="Foto adjunta en el chat" fill sizes="128px" className="object-cover" />
+        </div>
+        <p className="rounded-2xl bg-canvas-soft px-4 py-3 text-sm text-ink">
+          Agrega esta foto a mi casa de Laureles y baja el precio a $560.000.000
+        </p>
+      </div>
+      <div className="space-y-3">
+        <p className="text-sm text-ink leading-relaxed">
+          Listo. La casa de Laureles ya tiene 6 fotos y el nuevo precio es $560.000.000.
+        </p>
+        <div className="flex items-center gap-3 rounded-xl border border-hairline p-3">
+          <div className="relative h-14 w-14 flex-shrink-0 rounded-lg overflow-hidden">
+            <Image src={LISTING_PHOTO} alt="Casa en Laureles" fill sizes="56px" className="object-cover" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-ink">$560.000.000</p>
+            <p className="text-xs text-body truncate">conexory.com/p/casa-laureles</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const blocks: { title: string; description: string; points: string[]; mock: ReactNode; cta?: ReactNode }[] = [
   {
     title: "Un formulario, nada más.",
     description:
       "Solo fotos, precio y una breve descripción. Sin campos innecesarios ni formularios eternos. Sube las fotos directo desde la cámara de tu celular y publica al instante.",
     points: ["Video, área de lote y conjunto cerrado si aplican", "Funciona 100% desde el celular", "Edita y actualiza cuando quieras"],
     mock: <FormMock />,
+  },
+  {
+    title: "Maneja tus propiedades desde ChatGPT o Claude.",
+    description:
+      "Conecta tu cuenta y pídelo con tus palabras: publica una propiedad, cambia un precio o pregunta cuál tuvo más visitas. La IA lo hace en Conexory por ti.",
+    points: ["Agrega fotos desde el chat en ChatGPT", "Sin costo adicional en Conexory", "Quita el acceso cuando quieras"],
+    mock: <ChatMock />,
+    cta: (
+      <Button size="lg" variant="secondary" className="mt-8" asChild>
+        <TrackedLink href={CONNECT_AI_PATH} cta="connect_ai" location="features">
+          Conecta tu IA
+        </TrackedLink>
+      </Button>
+    ),
   },
   {
     title: "Mensajes de WhatsApp con IA.",
@@ -192,6 +239,7 @@ export default function Features() {
                         </li>
                       ))}
                     </ul>
+                    {block.cta}
                   </div>
 
                   {/* Mock */}

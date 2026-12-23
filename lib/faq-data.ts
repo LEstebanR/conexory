@@ -34,6 +34,10 @@ export const faqs = [
     a: "Sí, si tienes el plan Pro. Eliges el tipo de mensaje (presentación, seguimiento, rebaja de precio, invitación a visita, entre otros) y la IA lo redacta con los datos reales de la propiedad. Siempre puedes editarlo antes de enviarlo.",
   },
   {
+    q: "¿Puedo manejar mis propiedades desde ChatGPT o Claude?",
+    a: "Sí. Conectas tu cuenta de Conexory una sola vez y desde el chat puedes publicar, editar y ocultar propiedades, o preguntar cuántas visitas tienen. En ChatGPT también puedes agregar las fotos que adjuntes; en Claude recibes un link para subirlas. Conexory no cobra por la conexión, aunque ChatGPT puede limitarla según tu plan.",
+  },
+  {
     q: "¿Hay alguna forma de conseguir el plan Pro más barato?",
     a: "Sí. Desde tu perfil obtienes un link de referido para compartir con otros agentes. Cuando alguien se registra con tu link y pasa a Pro, recibes un mes de Pro gratis.",
   },

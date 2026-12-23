@@ -6,6 +6,7 @@ import { isAPIError } from "better-auth/api"
 import { auth } from "@/lib/auth"
 import { oauthRedirectURL } from "@/lib/oauth-query"
 import { oauthRequestContext } from "@/lib/oauth-request"
+import { safeReturnPath } from "@/lib/return-path"
 import { loginSchema, type LoginErrors } from "@/lib/schemas/auth.schema"
 
 const AUTH_ERRORS: Record<string, string> = {
@@ -59,10 +60,5 @@ export async function loginAction(
 
   if (oauthRedirect) redirect(oauthRedirect)
 
-  const redirectTo = formData.get("redirect")
-  const destination =
-    typeof redirectTo === "string" && redirectTo.startsWith("/")
-      ? redirectTo
-      : "/dashboard"
-  redirect(destination)
+  redirect(safeReturnPath(formData.get("redirect")))
 }

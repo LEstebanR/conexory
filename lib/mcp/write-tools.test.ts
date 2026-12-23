@@ -5,6 +5,7 @@ import * as analytics from "@/lib/analytics"
 import * as reporting from "@/lib/report-error"
 import * as accountData from "@/lib/services/account"
 import * as propertyService from "@/lib/services/properties"
+import * as attachedImage from "@/lib/mcp/attached-image"
 import { createConexoryMcpHandler, MCP_READ_SCOPE } from "@/lib/mcp/server"
 import { MCP_WRITE_SCOPE } from "@/lib/oauth"
 
@@ -59,10 +60,16 @@ const setPublished = spyOn(propertyService, "setPublished").mockImplementation((
 const deleteProperty = spyOn(propertyService, "deleteProperty").mockImplementation(() =>
   Promise.resolve({ success: true }),
 )
+const addPropertyPhoto = spyOn(propertyService, "addPropertyPhoto").mockImplementation(() =>
+  Promise.resolve({ success: true, url: "https://blob/new.jpg", photos: 2, remaining: 8 }),
+)
+const downloadAttachedImage = spyOn(attachedImage, "downloadAttachedImage").mockImplementation(() =>
+  Promise.resolve(Buffer.from("bytes")),
+)
 const reportError = spyOn(reporting, "reportError").mockImplementation(() => Promise.resolve())
 const trackEvent = spyOn(analytics, "trackEvent").mockImplementation(() => Promise.resolve())
 
-const spies = [trackEvent, getActor, findOwnedProperty, createProperty, patchProperty, setPublished, deleteProperty, reportError]
+const spies = [trackEvent, getActor, findOwnedProperty, createProperty, patchProperty, setPublished, deleteProperty, addPropertyPhoto, downloadAttachedImage, reportError]
 
 afterAll(() => {
   for (const spy of spies) spy.mockRestore()
@@ -102,7 +109,11 @@ async function rpc(method: string, params: Record<string, unknown>, token = "tok
 
 async function callTool(name: string, args: Record<string, unknown> = {}, token?: string) {
   const { result } = await rpc("tools/call", { name, arguments: args }, token)
-  return result as { content: { type: string; text: string }[]; isError?: boolean }
+  return result as {
+    content: { type: string; text: string }[]
+    structuredContent?: Record<string, unknown>
+    isError?: boolean
+  }
 }
 
 const NEW_PROPERTY = {
@@ -310,6 +321,89 @@ describe("MCP write tools", () => {
         expect(deleteProperty).not.toHaveBeenCalled()
       })
     }
+  })
+
+  describe("upload_property_image", () => {
+    const image = {
+      download_url: "https://files.oaiusercontent.com/file-abc",
+      file_id: "file_abc",
+      mime_type: "image/png",
+      file_name: "sala.png",
+    }
+
+    test("declares its file input the way ChatGPT requires", async () => {
+      const { result } = await rpc("tools/list", {})
+      const tool = result.tools.find((t: { name: string }) => t.name === "upload_property_image")
+
+      expect(tool._meta).toEqual({ "openai/fileParams": ["image"] })
+      expect(tool.inputSchema.required).toEqual(["propertyId", "image"])
+      const file = tool.inputSchema.properties.image
+      expect(file.type).toBe("object")
+      expect(Object.keys(file.properties).sort()).toEqual(["download_url", "file_id", "file_name", "mime_type"])
+      expect(file.required.sort()).toEqual(["download_url", "file_id"])
+      expect(tool.outputSchema.type).toBe("object")
+    })
+
+    test("adds the attached image and says how the gallery ended up", async () => {
+      const result = await callTool("upload_property_image", { propertyId: "ana-1", image })
+
+      const [actor, propertyId, loadPhoto, options] = addPropertyPhoto.mock.calls[0]
+      expect(actor).toEqual(ACTORS["user-ana"])
+      expect(propertyId).toBe("ana-1")
+      expect(options).toEqual({ setAsCover: false })
+      await loadPhoto()
+      expect(downloadAttachedImage).toHaveBeenCalledWith(image)
+
+      const expected = {
+        uploaded: true,
+        propertyId: "ana-1",
+        imageUrl: "https://blob/new.jpg",
+        isCover: false,
+        photos: 2,
+        remainingPhotos: 8,
+        publicUrl: "http://localhost:3000/p/abc1234",
+        editUrl: "http://localhost:3000/dashboard/properties/ana-1/edit",
+      }
+      expect(result.structuredContent).toEqual(expected)
+      expect(JSON.parse(result.content[0].text)).toEqual(expected)
+    })
+
+    test("works on a hidden property without publishing it", async () => {
+      findOwnedProperty.mockImplementationOnce(() => Promise.resolve({ ...ANA_PROPERTY, published: false }))
+      const result = await callTool("upload_property_image", { propertyId: "ana-1", image, setAsCover: true })
+
+      expect(result.structuredContent).toMatchObject({ uploaded: true, isCover: true, publicUrl: null })
+      expect(setPublished).not.toHaveBeenCalled()
+    })
+
+    test("needs the write scope and a property of the agent", async () => {
+      expect((await callTool("upload_property_image", { propertyId: "ana-1", image }, "token-ana-readonly")).isError).toBe(true)
+      expect((await callTool("upload_property_image", { propertyId: "ana-1", image }, "token-beto")).isError).toBe(true)
+      expect(addPropertyPhoto).not.toHaveBeenCalled()
+    })
+
+    test("at the Free photo limit returns the edit and upgrade links", async () => {
+      addPropertyPhoto.mockImplementationOnce(() =>
+        Promise.resolve({ success: false, code: "plan_limit", error: "Tu plan permite máximo 10 fotos" }),
+      )
+      const result = await callTool("upload_property_image", { propertyId: "ana-1", image })
+
+      expect(result.isError).toBe(true)
+      expect(JSON.parse(result.content[0].text)).toEqual({
+        error: "Tu plan permite máximo 10 fotos",
+        editUrl: "http://localhost:3000/dashboard/properties/ana-1/edit",
+        upgradeUrl: "http://localhost:3000/dashboard/upgrade",
+      })
+    })
+
+    test("a storage failure is reported and answered with a generic message", async () => {
+      addPropertyPhoto.mockImplementationOnce(() => Promise.reject(new Error("blob token xyz")))
+      const result = await callTool("upload_property_image", { propertyId: "ana-1", image })
+
+      expect(result.isError).toBe(true)
+      expect(result.content[0].text).not.toContain("xyz")
+      expect(reportError).toHaveBeenCalledTimes(1)
+    })
   })
 
   describe("get_share_link", () => {

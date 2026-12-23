@@ -212,7 +212,9 @@ The system is **monochrome white/black/grays**, inspired by Uber (see `DESIGN.md
 ### Property images
 
 - Uploaded to **Vercel Blob** via `POST /api/upload`
-- Stored as an array of URLs in `Property.images`
+- `lib/property-photos.ts` validates, compresses and stores every photo (web upload and MCP). Don't duplicate that pipeline
+- ChatGPT attachments arrive through the MCP tool `upload_property_image`: ChatGPT fills in the file input listed in `_meta["openai/fileParams"]` with a temporary `download_url`. `lib/mcp/attached-image.ts` only downloads from ChatGPT's file host (SSRF guard). Claude doesn't send attachments to connectors outside its directory
+- Stored as an array of URLs in `Property.images`; the first one is the cover. Add to it with `addPropertyPhoto()`, which is safe when several photos arrive at once
 - Photo limit **per plan**: 10 (Free) / 20 (Pro). Lives in `lib/plans.ts` and is enforced server-side in the actions; the uploader (`components/image-upload.tsx`) receives `maxImages` as a prop.
 
 ### Plans and limits

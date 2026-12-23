@@ -1,4 +1,5 @@
-import { describe, test, expect, mock } from "bun:test"
+import { afterAll, describe, test, expect, mock, spyOn } from "bun:test"
+import * as propertyPhotos from "@/lib/property-photos"
 
 const mockGetSession = mock(() =>
   Promise.resolve<{ user: { id: string } } | null>({ user: { id: "user-1" } })
@@ -11,28 +12,13 @@ mock.module("@/lib/auth", () => ({
 
 // next/headers is mocked globally in test-setup.ts
 
-const mockToBuffer = mock(() => Promise.resolve(Buffer.from("fake-jpeg")))
-mock.module("sharp", () => ({
-  default: () => ({
-    rotate: () => ({
-      resize: () => ({
-        jpeg: () => ({ toBuffer: mockToBuffer }),
-      }),
-    }),
-  }),
-}))
+const optimizePhoto = spyOn(propertyPhotos, "optimizePhoto").mockResolvedValue(Buffer.from("fake-jpeg"))
+const storePhoto = spyOn(propertyPhotos, "storePhoto").mockResolvedValue("https://blob.example.com/img.jpg")
 
-// The args are only there so mockPut.mock.calls[0] has the right tuple type
-// (see the "calls put with..." test below) — void marks them as read.
-const mockPut = mock((...args: [string, Buffer, { access: string; contentType: string }?]) => {
-  void args
-  return Promise.resolve({ url: "https://blob.example.com/img.jpg" })
+afterAll(() => {
+  optimizePhoto.mockRestore()
+  storePhoto.mockRestore()
 })
-// Spread the real module so unrelated exports (del, needed by
-// dashboard/properties/[id]/actions.test.ts) stay real — mock.module()
-// replaces "@vercel/blob" process-wide, not just for this file.
-const realBlob = await import("@vercel/blob")
-mock.module("@vercel/blob", () => ({ ...realBlob, put: mockPut }))
 
 // next/server (NextResponse.json) is mocked globally in test-setup.ts
 
@@ -90,11 +76,21 @@ describe("POST /api/upload", () => {
     expect(body.url).toBe("https://blob.example.com/img.jpg")
   })
 
-  test("calls put with public access and jpeg content type", async () => {
-    mockPut.mockClear()
+  test("stores the optimized photo under the agent's folder", async () => {
+    storePhoto.mockClear()
     await POST(makeRequest(validFile))
-    expect(mockPut).toHaveBeenCalledTimes(1)
-    const [, , options] = mockPut.mock.calls[0]
-    expect(options).toMatchObject({ access: "public", contentType: "image/jpeg" })
+    expect(storePhoto).toHaveBeenCalledWith("user-1", Buffer.from("fake-jpeg"))
+  })
+
+  test("returns 400 when the file isn't a readable image", async () => {
+    optimizePhoto.mockRejectedValueOnce(new propertyPhotos.PhotoError("No pudimos leer esa imagen."))
+    const res = await POST(makeRequest(validFile))
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toBe("No pudimos leer esa imagen.")
+  })
+
+  test("doesn't hide a storage failure as an invalid image", async () => {
+    storePhoto.mockRejectedValueOnce(new Error("blob down"))
+    await expect(POST(makeRequest(validFile))).rejects.toThrow("blob down")
   })
 })

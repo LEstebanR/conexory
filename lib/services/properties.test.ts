@@ -4,8 +4,11 @@ import * as publicCache from "@/lib/public-cache"
 import * as onboardingServer from "@/lib/onboarding-server"
 import * as analytics from "@/lib/analytics"
 import * as lifecycle from "@/lib/lifecycle"
-import { FREE_PHOTO_LIMIT, FREE_PROPERTY_LIMIT, PINNED_LIMIT, PRO_PROPERTY_LIMIT } from "@/lib/plans"
+import { FREE_PHOTO_LIMIT, FREE_PROPERTY_LIMIT, PINNED_LIMIT, PRO_PHOTO_LIMIT, PRO_PROPERTY_LIMIT } from "@/lib/plans"
+import * as propertyPhotos from "@/lib/property-photos"
+import * as reporting from "@/lib/report-error"
 import {
+  addPropertyPhoto,
   createProperty,
   deleteProperty,
   findOwnedProperty,
@@ -331,6 +334,150 @@ describe("patchProperty", () => {
       images: discounted.images,
       latitude: 6.24,
     })
+  })
+})
+
+describe("addPropertyPhoto", () => {
+  const optimizePhoto = spyOn(propertyPhotos, "optimizePhoto")
+  const storePhoto = spyOn(propertyPhotos, "storePhoto")
+  const reportError = spyOn(reporting, "reportError")
+  const NEW_URL = "https://blob/new.jpg"
+  const loadPhoto = mock(() => Promise.resolve(new Uint8Array([1])))
+
+  // Behaves like the row: updateMany only writes if the gallery is still the expected one.
+  function galleryDb(initial: string[], onUpdate: (state: { images: string[] }) => void = () => {}) {
+    const state = { images: initial }
+    const findFirst = mock(({ where }: { where: { id: string; userId: string } }) =>
+      Promise.resolve(where.userId === "u1" && where.id === "p1" ? { images: state.images } : null),
+    )
+    const updateMany = mock(
+      ({ where, data }: { where: { images: { equals: string[] } }; data: { images: string[] } }) => {
+        onUpdate(state)
+        if (JSON.stringify(where.images.equals) !== JSON.stringify(state.images)) return Promise.resolve({ count: 0 })
+        state.images = data.images
+        return Promise.resolve({ count: 1 })
+      },
+    )
+    return { state, updateMany, db: { property: { findFirst, updateMany } } as unknown as Db }
+  }
+
+  beforeEach(() => {
+    loadPhoto.mockClear()
+    optimizePhoto.mockReset().mockResolvedValue(Buffer.from("jpeg"))
+    storePhoto.mockReset().mockResolvedValue(NEW_URL)
+    reportError.mockReset().mockResolvedValue()
+  })
+
+  afterAll(() => {
+    for (const spy of [optimizePhoto, storePhoto, reportError]) spy.mockRestore()
+  })
+
+  test("adds the photo at the end, keeping the others and only touching the gallery", async () => {
+    const { state, updateMany, db } = galleryDb(["a", "b"])
+
+    expect(await addPropertyPhoto(freeUser, "p1", loadPhoto, {}, db)).toEqual({
+      success: true,
+      url: NEW_URL,
+      photos: 3,
+      remaining: FREE_PHOTO_LIMIT - 3,
+    })
+    expect(state.images).toEqual(["a", "b", NEW_URL])
+    expect(updateMany.mock.calls[0][0]).toEqual({
+      where: { id: "p1", userId: "u1", images: { equals: ["a", "b"] } },
+      data: { images: ["a", "b", NEW_URL] },
+    } as never)
+    expect(mockInvalidate).toHaveBeenCalledTimes(1)
+    expect(mockDel).not.toHaveBeenCalled()
+  })
+
+  test("puts it first when it's the cover", async () => {
+    const { state, db } = galleryDb(["a", "b"])
+    await addPropertyPhoto(freeUser, "p1", loadPhoto, { setAsCover: true }, db)
+    expect(state.images).toEqual([NEW_URL, "a", "b"])
+  })
+
+  test("doesn't download anything for someone else's property", async () => {
+    const { db } = galleryDb(["a"])
+    const result = await addPropertyPhoto({ ...freeUser, id: "u2" }, "p1", loadPhoto, {}, db)
+    expect(result).toEqual({ success: false, error: "Propiedad no encontrada" })
+    expect(loadPhoto).not.toHaveBeenCalled()
+    expect(storePhoto).not.toHaveBeenCalled()
+  })
+
+  test("enforces each plan's photo limit before downloading", async () => {
+    const free = await addPropertyPhoto(freeUser, "p1", loadPhoto, {}, galleryDb(photos(FREE_PHOTO_LIMIT)).db)
+    expect(free).toMatchObject({ success: false, code: "plan_limit" })
+    expect(loadPhoto).not.toHaveBeenCalled()
+
+    expect((await addPropertyPhoto(proUser, "p1", loadPhoto, {}, galleryDb(photos(FREE_PHOTO_LIMIT)).db)).success).toBe(true)
+    expect((await addPropertyPhoto(proUser, "p1", loadPhoto, {}, galleryDb(photos(PRO_PHOTO_LIMIT)).db)).success).toBe(false)
+  })
+
+  test("keeps every photo when several are added at once", async () => {
+    const { state, db } = galleryDb(["a"])
+    storePhoto.mockImplementation(() => Promise.resolve(`https://blob/${storePhoto.mock.calls.length}.jpg`))
+    const results = await Promise.all(Array.from({ length: 5 }, () => addPropertyPhoto(freeUser, "p1", loadPhoto, {}, db)))
+
+    expect(results.every((r) => r.success)).toBe(true)
+    expect(new Set(state.images).size).toBe(6)
+  })
+
+  test("a write that committed before the connection dropped isn't repeated nor undone", async () => {
+    const { state, db } = galleryDb(photos(FREE_PHOTO_LIMIT - 1), (state) => {
+      state.images = [...photos(FREE_PHOTO_LIMIT - 1), NEW_URL]
+    })
+    expect(await addPropertyPhoto(freeUser, "p1", loadPhoto, {}, db)).toMatchObject({
+      success: true,
+      photos: FREE_PHOTO_LIMIT,
+      remaining: 0,
+    })
+    expect(state.images.filter((image) => image === NEW_URL)).toHaveLength(1)
+    expect(mockDel).not.toHaveBeenCalled()
+  })
+
+  test("deletes the stored file if the gallery filled up meanwhile", async () => {
+    const { db } = galleryDb(photos(FREE_PHOTO_LIMIT - 1), (state) => {
+      state.images = photos(FREE_PHOTO_LIMIT)
+    })
+    expect(await addPropertyPhoto(freeUser, "p1", loadPhoto, {}, db)).toMatchObject({ code: "plan_limit" })
+    expect(mockDel).toHaveBeenCalledWith(NEW_URL)
+    expect(mockInvalidate).not.toHaveBeenCalled()
+  })
+
+  test("deletes the stored file if the database fails", async () => {
+    const { db } = galleryDb([], () => {
+      throw new Error("db down")
+    })
+    await expect(addPropertyPhoto(freeUser, "p1", loadPhoto, {}, db)).rejects.toThrow("db down")
+    expect(mockDel).toHaveBeenCalledWith(NEW_URL)
+  })
+
+  test("reports an orphan file it couldn't delete, without hiding the original error", async () => {
+    mockDel.mockRejectedValueOnce(new Error("blob down"))
+    const { db } = galleryDb([], () => {
+      throw new Error("db down")
+    })
+    await expect(addPropertyPhoto(freeUser, "p1", loadPhoto, {}, db)).rejects.toThrow("db down")
+    expect(reportError).toHaveBeenCalledTimes(1)
+  })
+
+  test("returns why an image can't be used, and leaves the gallery alone", async () => {
+    const { state, db } = galleryDb(["a"])
+    optimizePhoto.mockRejectedValueOnce(new propertyPhotos.PhotoError("No pudimos leer esa imagen."))
+    expect(await addPropertyPhoto(freeUser, "p1", loadPhoto, {}, db)).toEqual({
+      success: false,
+      error: "No pudimos leer esa imagen.",
+    })
+    expect(storePhoto).not.toHaveBeenCalled()
+    expect(state.images).toEqual(["a"])
+  })
+
+  test("a storage failure changes nothing", async () => {
+    const { state, updateMany, db } = galleryDb(["a"])
+    storePhoto.mockRejectedValueOnce(new Error("blob down"))
+    await expect(addPropertyPhoto(freeUser, "p1", loadPhoto, {}, db)).rejects.toThrow("blob down")
+    expect(updateMany).not.toHaveBeenCalled()
+    expect(state.images).toEqual(["a"])
   })
 })
 

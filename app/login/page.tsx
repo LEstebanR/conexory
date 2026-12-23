@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { signIn } from "@/lib/auth-client"
 import { signedOAuthQuery } from "@/lib/oauth-query"
+import { safeReturnPath, withReturnPath } from "@/lib/return-path"
 import { loginAction } from "./actions"
 
 function GoogleIcon() {
@@ -26,13 +27,10 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [state, formAction, isPending] = useActionState(loginAction, {})
-  const [redirectTo] = useState(() => {
-    if (typeof window === "undefined") return "/dashboard"
-    const r = new URLSearchParams(window.location.search).get("redirect")
-    return r?.startsWith("/") ? r : "/dashboard"
-  })
 
-  const oauthQuery = signedOAuthQuery(useSearchParams().toString())
+  const searchParams = useSearchParams()
+  const redirectTo = safeReturnPath(searchParams.get("redirect"))
+  const oauthQuery = signedOAuthQuery(searchParams.toString())
 
   const [passwordReset] = useState(() => {
     if (typeof window === "undefined") return false
@@ -193,11 +191,7 @@ export default function LoginPage() {
           ¿No tienes cuenta?{" "}
           <Link
             href={
-              oauthQuery
-                ? `/register?${oauthQuery}`
-                : redirectTo !== "/dashboard"
-                  ? `/register?redirect=${encodeURIComponent(redirectTo)}`
-                  : "/register"
+              oauthQuery ? `/register?${oauthQuery}` : withReturnPath("/register", redirectTo)
             }
             className="font-bold text-ink hover:opacity-70 transition-opacity"
           >

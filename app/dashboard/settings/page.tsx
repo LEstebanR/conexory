@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation"
 import Link from "next/link"
 import { Zap, Globe, ExternalLink } from "lucide-react"
 import { getSession } from "@/lib/auth"
+import { redirectToLogin } from "@/lib/redirect-to-login"
 import { prisma } from "@/lib/prisma"
 import { Button } from "@/components/ui/button"
 import SettingsForm from "./settings-form"
@@ -25,7 +25,7 @@ function formatDate(date: Date) {
 
 export default async function SettingsPage() {
   const session = await getSession()
-  if (!session) redirect("/login")
+  if (!session) return redirectToLogin()
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
@@ -50,7 +50,7 @@ export default async function SettingsPage() {
       profilePublished: true,
     },
   })
-  if (!user) redirect("/login")
+  if (!user) return redirectToLogin()
 
   const [englishPropertyCount, connectedApps] = await Promise.all([
     prisma.property.count({ where: { userId: session.user.id, englishAvailable: true } }),
