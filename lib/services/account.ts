@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/prisma"
 import { aiMessageLimit, hasProAccess, photoLimit, pinnedLimit, propertyLimit } from "@/lib/plans"
 import { readMetrics } from "@/lib/property-metrics"
-import { PROPERTY_TYPE_LABELS, TRANSACTION_TYPE_LABELS } from "@/lib/property-types"
+import { PROPERTY_TYPE_LABELS, TRANSACTION_TYPE_LABELS, TRANSACTION_TYPE_PHRASES } from "@/lib/property-types"
 import { daysAgo } from "@/lib/dates"
+import { formatCOPCompact } from "@/lib/format"
 import { getAppUrl } from "@/lib/urls"
 import type { Actor, Db } from "./types"
 
@@ -133,6 +134,68 @@ export async function listAccountProperties(
   if (sort === "visits") items.sort((a, b) => b.visits - a.visits)
   if (sort === "shares") items.sort((a, b) => b.shares - a.shares)
   return items
+}
+
+// The photo goes through Next's optimizer: originals are up to 1920 px wide, too
+// heavy for a row of small cards.
+function cardPhotoUrl(image: string | undefined): string | null {
+  return image ? `${getAppUrl()}/_next/image?url=${encodeURIComponent(image)}&w=640&q=75` : null
+}
+
+function cardDetails(p: {
+  type: string
+  transactionType: string | null
+  neighborhood: string | null
+  city: string
+  bedrooms: number | null
+  area: number | null
+}): string {
+  const type = PROPERTY_TYPE_LABELS[p.type] ?? p.type
+  const transaction = p.transactionType ? TRANSACTION_TYPE_PHRASES[p.transactionType] : null
+  return [
+    [type, transaction].filter(Boolean).join(" "),
+    [p.neighborhood, p.city].filter(Boolean).join(", "),
+    p.bedrooms ? `${p.bedrooms} hab.` : null,
+    p.area ? `${p.area.toLocaleString("es-CO")} m²` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ")
+}
+
+export async function getPropertyCards(userId: string, propertyIds: string[], db: Db = prisma) {
+  const properties = await db.property.findMany({
+    where: { userId, id: { in: propertyIds } },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      type: true,
+      transactionType: true,
+      price: true,
+      city: true,
+      neighborhood: true,
+      bedrooms: true,
+      area: true,
+      images: true,
+      published: true,
+    },
+  })
+  const byId = new Map(properties.map((p) => [p.id, p]))
+
+  return [...new Set(propertyIds)].flatMap((id) => {
+    const p = byId.get(id)
+    if (!p) return []
+    return {
+      id: p.id,
+      title: p.title,
+      price: formatCOPCompact(p.price.toNumber()),
+      details: cardDetails(p),
+      published: p.published,
+      photoUrl: cardPhotoUrl(p.images[0]),
+      publicUrl: publicUrl(p),
+      editUrl: `${getAppUrl()}/dashboard/properties/${p.id}/edit`,
+    }
+  })
 }
 
 export async function getAccountProperty(userId: string, propertyId: string, db: Db = prisma) {

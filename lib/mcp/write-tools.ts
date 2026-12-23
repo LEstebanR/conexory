@@ -262,7 +262,7 @@ export function registerWriteTools(server: McpServer) {
         "tiene ni cambiar si está publicada u oculta. Si no es claro a cuál propiedad va, búscala con " +
         "list_properties y confirma con el agente. Llámala una vez por cada foto. Solo recibe archivos adjuntos: no " +
         "inventes la imagen ni uses links de internet; si no hay adjunto, comparte el link de edición. Al terminar, " +
-        "confirma cuántas fotos tiene y muestra imageUrl como vista previa si el chat lo permite.",
+        "confirma cuántas fotos tiene y muestra cómo quedó con show_properties.",
       inputSchema: z.object({
         propertyId,
         image: attachedImageSchema.describe("Imagen adjuntada por el agente en el chat"),
