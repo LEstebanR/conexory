@@ -37,7 +37,7 @@ export default function TermsPage() {
     <LegalLayout
       title="Términos de Uso"
       description="Estos términos rigen el uso de la plataforma Conexory. Léelos con atención antes de crear tu cuenta."
-      lastUpdated="10 de noviembre de 2026"
+      lastUpdated="22 de diciembre de 2026"
       sections={sections}
     >
       <LegalSection id="aceptacion" number={1} title="Aceptación de los términos">
@@ -73,6 +73,7 @@ export default function TermsPage() {
             "Botón de contacto directo por WhatsApp integrado en cada ficha.",
             "Galería pública con todas las propiedades del agente.",
             "Acceso desde dispositivos móviles y de escritorio.",
+            "Conexión opcional con asistentes de IA de terceros, como Claude y ChatGPT.",
           ]}
         />
         <LegalP>
@@ -107,6 +108,23 @@ export default function TermsPage() {
           Cada persona natural puede tener una cuenta activa. Cuentas de equipos
           o agencias inmobiliarias están disponibles bajo planes especiales; escríbenos
           para conocer las opciones.
+        </LegalP>
+        <LegalSubtitle>Asistentes de IA conectados</LegalSubtitle>
+        <LegalP>
+          Si conectas un asistente de IA a tu cuenta, lo autorizas a consultar
+          tus datos y, según los permisos que apruebes, a crear, editar,
+          publicar, ocultar y borrar propiedades en tu nombre. Los asistentes
+          pueden cometer errores: eres responsable de revisar lo que hacen y el
+          contenido que publican en tu cuenta. Las propiedades borradas no se
+          pueden recuperar.
+        </LegalP>
+        <LegalP>
+          Los asistentes son servicios de terceros con sus propios términos, y
+          Conexory no controla su funcionamiento ni su disponibilidad. Puedes
+          revocar el acceso en cualquier momento desde
+          &ldquo;Configuración&rdquo;, en &ldquo;Apps conectadas&rdquo;. El uso
+          de un asistente que hayas autorizado no se considera una herramienta
+          automatizada prohibida por la sección 4.
         </LegalP>
       </LegalSection>
 
