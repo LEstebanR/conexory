@@ -2,6 +2,7 @@ import { afterAll, describe, expect, spyOn, test } from "bun:test"
 import * as analytics from "@/lib/analytics"
 import * as reporting from "@/lib/report-error"
 import * as accountData from "@/lib/services/account"
+import { MCP_SCOPES } from "@/lib/oauth"
 import { createMcpTokenVerifier } from "./auth"
 import { createConexoryMcpHandler, MCP_READ_SCOPE } from "./server"
 
@@ -38,6 +39,24 @@ test("requires a bearer token before reaching the MCP server", async () => {
   expect(res.headers.get("www-authenticate")).toContain(
     'resource_metadata="http://localhost:3000/.well-known/oauth-protected-resource"',
   )
+})
+
+test("the 401 challenge names every scope, so assistants ask for write access when connecting", async () => {
+  const handler = createConexoryMcpHandler(async () => undefined, allowAll)
+
+  const res = await handler(listTools())
+
+  expect(res.headers.get("www-authenticate")).toContain(`scope="${MCP_SCOPES.join(" ")}"`)
+  expect(await res.json()).toMatchObject({ error: "invalid_token" })
+})
+
+test("a read-only token still gets in", async () => {
+  const handler = createConexoryMcpHandler(async (_req, token) =>
+    token ? { token, clientId: "c", scopes: [MCP_READ_SCOPE], extra: { userId: "u1" } } : undefined,
+    allowAll,
+  )
+
+  expect((await handler(listTools("Bearer abc"))).status).toBe(200)
 })
 
 test("answers 403 asking for the read scope when the token lacks it", async () => {
