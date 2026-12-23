@@ -79,7 +79,9 @@ export function createConexoryMcpHandler(verifyToken: VerifyToken, rateLimit: Ra
     serverInfo: { name: "conexory", version: "1.0.0" },
     instructions:
       "Conexory es la herramienta con la que un agente inmobiliario en Colombia publica sus propiedades y las " +
-      "comparte por WhatsApp. Responde siempre en español y con los precios en pesos colombianos.",
+      "comparte por WhatsApp. Responde siempre en español y con los precios en pesos colombianos. " +
+      "Si el agente adjunta fotos para una propiedad, agrégalas con upload_property_image; si tu app no envía " +
+      "archivos adjuntos, comparte el link de edición para que las suba en Conexory.",
   })
   return withFullScopeChallenge(
     withMcpAuth(withRateLimit(handler, rateLimit), verifyToken, {

@@ -15,7 +15,7 @@ Escribe o dicta los datos como se los contarías a un colega:
 
 > Publica en Conexory un apartamento en arriendo en Laureles, Medellín: 3 habitaciones, 2 baños, 85 m², $2.800.000. Tiene balcón y parqueadero.
 
-Si falta un dato obligatorio, el asistente debe preguntártelo. Al terminar te da el link público y otro para agregar las fotos, porque desde el chat no se pueden subir. Hazlo antes de compartir la ficha: [las fotos deciden si el cliente pide visita](/blog/guia-fotografias-propiedades).
+Si falta un dato obligatorio, el asistente debe preguntártelo. Al terminar te da el link público y otro para agregar las fotos. En ChatGPT también puedes adjuntarlas en el chat y pedirle que las agregue. Hazlo antes de compartir la ficha: [las fotos deciden si el cliente pide visita](/blog/guia-fotografias-propiedades).
 
 ## 2. Saber qué propiedad se está moviendo
 

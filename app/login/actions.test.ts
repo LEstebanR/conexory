@@ -44,6 +44,11 @@ describe("loginAction", () => {
     await expect(loginAction({}, fd)).rejects.toThrow("REDIRECT:/dashboard")
   })
 
+  test("ignores a protocol-relative redirect param", async () => {
+    const fd = formData({ ...validFields, redirect: "//evil.com" })
+    await expect(loginAction({}, fd)).rejects.toThrow(/^REDIRECT:\/dashboard$/)
+  })
+
   test("forwards the signed OAuth query to better-auth", async () => {
     const fd = formData({ ...validFields, oauth_query: "client_id=abc&exp=1&sig=xyz" })
     await expect(loginAction({}, fd)).rejects.toThrow("REDIRECT:/dashboard")

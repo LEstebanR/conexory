@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation"
 import { getSession } from "@/lib/auth"
+import { redirectToLogin } from "@/lib/redirect-to-login"
 import { prisma } from "@/lib/prisma"
 import Link from "next/link"
 import { Plus, Building2, Zap, LinkIcon, Eye, Share2, CalendarClock } from "lucide-react"
@@ -33,7 +33,7 @@ export default async function DashboardPage({
     getSession(),
     searchParams,
   ])
-  if (!session) redirect("/login")
+  if (!session) return redirectToLogin()
 
   const upgrade = sp.upgrade
   // Card flow lands on ?upgrade=processing; the legacy Web Checkout appended
