@@ -98,8 +98,8 @@ export function captureBoundaryError(error: Error & { digest?: string }, boundar
   void captureClientError(error, { boundary })
 }
 
-export type LandingCta = "register" | "flyer_tool"
-export type CtaLocation = "hero" | "navbar" | "navbar_mobile" | "signup_cta" | "pricing" | "footer"
+export type LandingCta = "register" | "flyer_tool" | "connect_ai"
+export type CtaLocation = "hero" | "navbar" | "navbar_mobile" | "signup_cta" | "features" | "pricing" | "footer"
 
 type ClientEventProperties = {
   landing_cta_clicked: { cta: LandingCta; location: CtaLocation }
