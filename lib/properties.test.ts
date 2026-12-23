@@ -313,6 +313,6 @@ describe("getCityIndex", () => {
       { slug: "medellin", cities: ["Medellín", "medellin"], count: 5 },
       { slug: "bogota-dc", cities: ["Bogotá D.C."], count: 1 },
     ])
-    expect(groupBy).toHaveBeenCalledWith(expect.objectContaining({ where: { published: true } }))
+    expect(groupBy).toHaveBeenCalledWith(expect.objectContaining({ where: { published: true, user: { role: { not: "demo" } } } }))
   })
 })

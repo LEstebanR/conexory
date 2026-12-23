@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 import AgentProperties from "@/app/agente/[slug]/agent-properties"
+import { LISTED_PROPERTY } from "@/lib/demo-account"
 import { getAppUrl } from "@/lib/urls"
 import { serializeJsonLd } from "@/lib/json-ld"
 import { pageMetadata } from "@/lib/page-metadata"
@@ -50,7 +51,7 @@ export default async function CityPropertiesPage({
   if (!group) notFound()
 
   const cityLabel = pickDisplayCity(group.cities)
-  const base = { published: true, city: { in: group.cities } }
+  const base = { ...LISTED_PROPERTY, city: { in: group.cities } }
 
   const sp = await searchParams
   const { filters, sort, page } = parsePropertyQuery(sp)
