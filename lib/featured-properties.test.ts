@@ -69,7 +69,7 @@ describe("featured properties cache", () => {
     expect(first).toEqual(second)
     expect(second[0].price).toBe(350000000)
     expect(findMany.mock.calls[0]).toEqual([
-      expect.objectContaining({ where: { published: true }, take: 10 }),
+      expect.objectContaining({ where: { published: true, user: { role: { not: "demo" } } }, take: 10 }),
     ])
   })
 

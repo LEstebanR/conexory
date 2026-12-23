@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Users, Building2, Zap, TrendingUp, Layers, ListChecks, Eye, Inbox } from "lucide-react"
 import { prisma } from "@/lib/prisma"
 import { requireAdmin } from "@/lib/require-admin"
+import { DEMO_ROLE, LISTED_PROPERTY, REAL_USER } from "@/lib/demo-account"
 import { daysAgo } from "@/lib/dates"
 import { startOfColombiaMonth, colombiaMonthName } from "@/lib/colombia-month"
 import { FREE_PROPERTY_LIMIT } from "@/lib/plans"
@@ -119,20 +120,20 @@ export default async function AdminPage() {
     propertiesByType,
     topVisitedPropertyVisits,
   ] = await Promise.all([
-    prisma.user.count(),
-    prisma.user.count({ where: { createdAt: { gte: week } } }),
-    prisma.user.count({ where: { createdAt: { gte: month } } }),
+    prisma.user.count({ where: REAL_USER }),
+    prisma.user.count({ where: { ...REAL_USER, createdAt: { gte: week } } }),
+    prisma.user.count({ where: { ...REAL_USER, createdAt: { gte: month } } }),
     // Admins get functional Pro access (hasProAccess), so they're counted as
     // Pro everywhere here even if isPremium is false on their billing record.
-    prisma.user.count({ where: { isPremium: false, role: { not: "admin" } } }),
-    prisma.user.count({ where: { OR: [{ isPremium: true }, { role: "admin" }] } }),
-    prisma.user.count({ where: { properties: { some: { published: true } } } }),
-    prisma.property.count(),
-    prisma.property.count({ where: { published: true } }),
-    prisma.property.groupBy({ by: ["type"], _count: { id: true } }),
+    prisma.user.count({ where: { isPremium: false, role: { notIn: ["admin", DEMO_ROLE] } } }),
+    prisma.user.count({ where: { ...REAL_USER, OR: [{ isPremium: true }, { role: "admin" }] } }),
+    prisma.user.count({ where: { ...REAL_USER, properties: { some: { published: true } } } }),
+    prisma.property.count({ where: { user: REAL_USER } }),
+    prisma.property.count({ where: LISTED_PROPERTY }),
+    prisma.property.groupBy({ by: ["type"], where: { user: REAL_USER }, _count: { id: true } }),
     prisma.propertyVisit.groupBy({
       by: ["propertyId"],
-      where: { createdAt: { gte: calendarMonthStart } },
+      where: { createdAt: { gte: calendarMonthStart }, property: { user: REAL_USER } },
       _count: { propertyId: true },
       orderBy: { _count: { propertyId: "desc" } },
       take: 10,
@@ -153,7 +154,7 @@ export default async function AdminPage() {
   // free user base grows.
   const freeUsersAtLimitGroups = await prisma.property.groupBy({
     by: ["userId"],
-    where: { published: true, user: { isPremium: false, role: { not: "admin" } } },
+    where: { published: true, user: { isPremium: false, role: { notIn: ["admin", DEMO_ROLE] } } },
     having: { userId: { _count: { equals: FREE_PROPERTY_LIMIT } } },
   })
   const freeUsersAtLimit = freeUsersAtLimitGroups.length

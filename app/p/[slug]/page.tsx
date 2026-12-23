@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
 import { MapPin, BedDouble, Bath, Ruler, Car, LandPlot, ShieldCheck, MessageCircle } from "lucide-react"
+import { isDemoAccount } from "@/lib/demo-account"
 import { listingOffer } from "@/lib/listing-seo"
 import { getPublicProperty } from "@/lib/public-pages"
 import { getAppUrl } from "@/lib/urls"
@@ -157,7 +158,7 @@ export async function generateMetadata({
     },
   }
 
-  if (c === "0") {
+  if (c === "0" || isDemoAccount(property.user)) {
     return { ...meta, robots: { index: false, follow: false } }
   }
 
