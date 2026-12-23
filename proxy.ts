@@ -6,6 +6,7 @@ import {
   SIGNUP_SOURCE_COOKIE_OPTIONS,
   signupSourceToRemember,
 } from "@/lib/attribution"
+import { CONNECT_AI_PATH, DASHBOARD_CONNECT_AI_PATH } from "@/lib/urls"
 
 async function isPublishedListing(slug: string): Promise<boolean | null> {
   try {
@@ -51,8 +52,10 @@ export async function proxy(request: NextRequest) {
     return response
   }
 
+  if (pathname === CONNECT_AI_PATH) return signedInRedirect(request, DASHBOARD_CONNECT_AI_PATH)
+
   // /register only stores the attribution; its own page handles a signed-in visitor.
-  const response = pathname === "/register" ? NextResponse.next() : landingResponse(request)
+  const response = pathname === "/register" ? NextResponse.next() : signedInRedirect(request, "/dashboard")
   const source = signupSourceToRemember(
     request.nextUrl.searchParams,
     request.cookies.get(SIGNUP_SOURCE_COOKIE)?.value
@@ -63,13 +66,13 @@ export async function proxy(request: NextRequest) {
 
 // A stale session cookie also lands here on its way to /login, so the
 // attribution is stored on both branches.
-function landingResponse(request: NextRequest): NextResponse {
+function signedInRedirect(request: NextRequest, destination: string): NextResponse {
   if (!getSessionCookie(request)) return NextResponse.next()
-  const response = NextResponse.redirect(new URL("/dashboard", request.url))
+  const response = NextResponse.redirect(new URL(destination, request.url))
   response.cookies.set(LANDING_BOUNCE_COOKIE, "1", { maxAge: 10, httpOnly: true, path: "/" })
   return response
 }
 
 export const config = {
-  matcher: ["/", "/login", "/register", "/p/:slug"],
+  matcher: ["/", "/login", "/register", "/conecta-ia", "/p/:slug"],
 }

@@ -70,6 +70,23 @@ describe("proxy on /register", () => {
   })
 })
 
+describe("proxy on /conecta-ia", () => {
+  const guide = (headers: Record<string, string> = {}) =>
+    new NextRequest("http://localhost:3000/conecta-ia", { headers })
+
+  test("shows the public guide to a visitor without session", async () => {
+    const response = await proxy(guide())
+    expect(response.headers.get("location")).toBeNull()
+  })
+
+  test("sends a visitor with a session cookie to the guide inside the dashboard", async () => {
+    const response = await proxy(guide({ cookie: "better-auth.session_token=x" }))
+
+    expect(new URL(response.headers.get("location") ?? "").pathname).toBe("/dashboard/conecta-ia")
+    expect(response.cookies.get("landing_bounce")?.value).toBe("1")
+  })
+})
+
 describe("proxy on a public listing", () => {
   const listing = () => new NextRequest("http://localhost:3000/p/abc123")
 
