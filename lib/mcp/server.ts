@@ -4,7 +4,7 @@ import { trackEvent } from "@/lib/analytics"
 import { rateLimitedResponse, type RateLimitDecision } from "@/lib/mcp/rate-limit"
 import { registerReadTools } from "@/lib/mcp/tools"
 import { registerWriteTools } from "@/lib/mcp/write-tools"
-import type { MCP_SCOPES } from "@/lib/oauth"
+import { MCP_SCOPES } from "@/lib/oauth"
 import { reportError } from "@/lib/report-error"
 
 type VerifyToken = (req: Request, bearerToken?: string) => Promise<AuthInfo | undefined>
@@ -60,6 +60,20 @@ function withRateLimit(handler: (req: Request) => Promise<Response>, rateLimit: 
   }
 }
 
+// Claude and ChatGPT ask for exactly the scopes named in the 401 challenge, and
+// mcp-handler only names the required ones: without this they'd connect read-only
+// and never reach the write tools. Read access stays the minimum to use the server.
+function withFullScopeChallenge(handler: (req: Request) => Promise<Response>) {
+  return async (req: Request): Promise<Response> => {
+    const res = await handler(req)
+    const challenge = res.headers.get("www-authenticate")
+    if (res.status !== 401 || !challenge) return res
+    const headers = new Headers(res.headers)
+    headers.set("www-authenticate", challenge.replace(/\bscope="[^"]*"/, `scope="${MCP_SCOPES.join(" ")}"`))
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers })
+  }
+}
+
 export function createConexoryMcpHandler(verifyToken: VerifyToken, rateLimit: RateLimit) {
   const handler = createMcpHandler(registerTools, {
     serverInfo: { name: "conexory", version: "1.0.0" },
@@ -67,9 +81,11 @@ export function createConexoryMcpHandler(verifyToken: VerifyToken, rateLimit: Ra
       "Conexory es la herramienta con la que un agente inmobiliario en Colombia publica sus propiedades y las " +
       "comparte por WhatsApp. Responde siempre en español y con los precios en pesos colombianos.",
   })
-  return withMcpAuth(withRateLimit(handler, rateLimit), verifyToken, {
-    required: true,
-    requiredScopes: [MCP_READ_SCOPE],
-    resourceMetadataPath: PROTECTED_RESOURCE_METADATA_PATH,
-  })
+  return withFullScopeChallenge(
+    withMcpAuth(withRateLimit(handler, rateLimit), verifyToken, {
+      required: true,
+      requiredScopes: [MCP_READ_SCOPE],
+      resourceMetadataPath: PROTECTED_RESOURCE_METADATA_PATH,
+    }),
+  )
 }

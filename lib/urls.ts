@@ -13,3 +13,5 @@ export function getAppUrl(): string {
 export const SUPPORT_EMAIL = "hola@conexory.com"
 
 export const FLYER_TOOL_PATH = "/herramientas/generador-de-flyers"
+
+export const CONNECT_AI_PATH = "/conecta-ia"

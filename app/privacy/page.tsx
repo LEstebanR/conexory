@@ -37,7 +37,7 @@ export default function PrivacyPage() {
     <LegalLayout
       title="Política de Privacidad"
       description="Cómo recopilamos, usamos y protegemos tus datos personales, en cumplimiento de la Ley 1581 de 2012 (Habeas Data) y demás normas colombianas aplicables."
-      lastUpdated="10 de noviembre de 2026"
+      lastUpdated="22 de diciembre de 2026"
       sections={sections}
     >
       <LegalHighlight>
@@ -197,6 +197,36 @@ export default function PrivacyPage() {
           Podemos divulgar tus datos si así lo exige una orden judicial, una
           autoridad competente colombiana o una norma legal vigente.
         </LegalP>
+        <div id="asistentes-ia" className="scroll-mt-20 space-y-4">
+          <LegalSubtitle>Asistentes de IA que tú conectas</LegalSubtitle>
+          <LegalP>
+            Puedes conectar tu cuenta con asistentes de IA de terceros, como
+            Claude (Anthropic) o ChatGPT (OpenAI). Es opcional: solo compartimos
+            datos con un asistente si autorizas el acceso en la pantalla de
+            permisos de Conexory, y únicamente cuando el asistente los consulta.
+            Según los permisos que autorices, podrá:
+          </LegalP>
+          <LegalList
+            items={[
+              "Ver tu nombre, correo electrónico, plan, límites de uso y el link de tu perfil público.",
+              "Ver tus propiedades, publicadas u ocultas, con sus datos y estadísticas de visitas, compartidos y clics.",
+              "Crear, editar, publicar, ocultar y borrar tus propiedades.",
+            ]}
+          />
+          <LegalP>
+            El asistente no recibe tu contraseña ni tus datos de pago. Los datos
+            que consulta los trata su proveedor según sus propios términos y
+            política de privacidad, que te recomendamos revisar, y pueden
+            procesarse fuera de Colombia. Conexory registra qué acciones realiza
+            cada asistente para operar y proteger el servicio.
+          </LegalP>
+          <LegalP>
+            Puedes revocar el acceso en cualquier momento desde Configuración,
+            en &ldquo;Apps conectadas&rdquo;. El asistente deja de tener acceso
+            de inmediato, pero la revocación no borra los datos que su proveedor
+            ya haya recibido: para eso debes acudir a ese proveedor.
+          </LegalP>
+        </div>
       </LegalSection>
 
       <LegalSection id="seguridad" number={7} title="Seguridad de datos">

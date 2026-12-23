@@ -1,7 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Mail } from "lucide-react"
-import { FLYER_TOOL_PATH, SUPPORT_EMAIL } from "@/lib/urls"
+import { CONNECT_AI_PATH, FLYER_TOOL_PATH, SUPPORT_EMAIL } from "@/lib/urls"
 import TrackedLink from "@/components/tracked-link"
 
 function InstagramIcon({ className }: { className?: string }) {
@@ -43,6 +43,7 @@ const links = {
     { label: "Precios", href: "/precios" },
     { label: "Propiedades", href: "/propiedades" },
     { label: "Generador de flyers", href: FLYER_TOOL_PATH },
+    { label: "Conecta tu IA", href: CONNECT_AI_PATH },
     { label: "Blog", href: "/blog" },
   ],
   Legal: [

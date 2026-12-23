@@ -1,7 +1,7 @@
 import Image from "next/image"
 import { redirect } from "next/navigation"
 import { headers } from "next/headers"
-import { BarChart3, Building2, Eye, PencilLine, ShieldCheck, Trash2, Upload } from "lucide-react"
+import { BarChart3, Building2, Eye, PencilLine, ShieldCheck, Trash2, Upload, UserRound } from "lucide-react"
 import { auth, getSession } from "@/lib/auth"
 import { MCP_WRITE_SCOPE } from "@/lib/oauth"
 import { redirectTarget, signedOAuthQuery } from "@/lib/oauth-query"
@@ -16,6 +16,7 @@ export const metadata = pageMetadata({
 })
 
 const READ_ACCESS = [
+  { icon: UserRound, text: "Tu nombre y tu correo" },
   { icon: ShieldCheck, text: "Tu plan, cuántas propiedades usas y tus límites" },
   { icon: Building2, text: "Tus propiedades y sus datos" },
   { icon: BarChart3, text: "Las visitas y los compartidos de cada propiedad" },

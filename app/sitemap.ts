@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next"
 import { getAllPosts, postLastModified } from "@/lib/blog"
 import { prisma } from "@/lib/prisma"
-import { FLYER_TOOL_PATH, getAppUrl } from "@/lib/urls"
+import { CONNECT_AI_PATH, FLYER_TOOL_PATH, getAppUrl } from "@/lib/urls"
 import { getCityIndex, MIN_CITY_LISTINGS } from "@/lib/properties"
 
 const BASE_URL = getAppUrl()
 // Bump when the flyer tool page's content changes.
 const FLYER_TOOL_LAST_MODIFIED = "2026-12-14"
+// Bump when the connection guide changes.
+const CONNECT_AI_LAST_MODIFIED = "2026-12-22"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -18,6 +20,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     {
       url: `${BASE_URL}${FLYER_TOOL_PATH}`,
       lastModified: FLYER_TOOL_LAST_MODIFIED,
+      priority: 0.7,
+      changeFrequency: "monthly",
+    },
+    {
+      url: `${BASE_URL}${CONNECT_AI_PATH}`,
+      lastModified: CONNECT_AI_LAST_MODIFIED,
       priority: 0.7,
       changeFrequency: "monthly",
     },

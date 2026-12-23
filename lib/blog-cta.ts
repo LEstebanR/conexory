@@ -1,8 +1,8 @@
-import { FLYER_TOOL_PATH } from "@/lib/urls"
+import { CONNECT_AI_PATH, FLYER_TOOL_PATH } from "@/lib/urls"
 
 export const PRICING_PATH = "/precios"
 
-export type BlogCtaTarget = "flyer_tool" | "pricing"
+export type BlogCtaTarget = "flyer_tool" | "pricing" | "connect_ai"
 
 type BlogCta = {
   path: string
@@ -24,12 +24,19 @@ export const BLOG_CTAS: Record<BlogCtaTarget, BlogCta> = {
     text: "Empieza gratis y pasa a Pro cuando tu portafolio crezca. Compara lo que incluye cada plan.",
     label: "Ver planes y precios",
   },
+  connect_ai: {
+    path: CONNECT_AI_PATH,
+    title: "Conecta tu portafolio con Claude o ChatGPT",
+    text: "Sigue los pasos con capturas y empieza a manejar tus propiedades desde el chat.",
+    label: "Ver la guía",
+  },
 }
 
 export const BLOG_POST_CTA: Record<string, BlogCtaTarget> = {
   "5-errores-fichas-propiedades": "flyer_tool",
   "agente-inmobiliario-digital-colombia": "pricing",
   "arrendar-o-vender-propiedad-colombia": "flyer_tool",
+  "claude-chatgpt-asesores-inmobiliarios": "connect_ai",
   "como-compartir-propiedades-whatsapp": "flyer_tool",
   "como-conseguir-clientes-asesor-inmobiliario-colombia": "flyer_tool",
   "como-fijar-precio-propiedad-colombia": "flyer_tool",
