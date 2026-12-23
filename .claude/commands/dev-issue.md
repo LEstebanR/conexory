@@ -76,6 +76,8 @@ Format (global `CLAUDE.md` rule):
 2. [Step] → verify: [check]
 ```
 
+If the work needs screenshots or steps inside Claude's own settings (connectors, plugins), say in the plan that the user has to do that part: the Chrome extension can't open those pages. Give them the exact steps and the list of screenshots to take.
+
 Wait for the user's explicit approval before touching code. If they ask for changes, adjust and ask again.
 
 ### Step 5 — Implement
@@ -107,6 +109,8 @@ If the user asks for changes, adjust and wait for their approval again before co
 ### Step 8 — PR: commit, checks, description and creation
 
 Follow the full `/create-pr` skill: validate/create the branch, group the changes into commits following the project's conventions, run locally the same checks as CI (`bun install --frozen-lockfile`, `bunx prisma generate`, `bun typecheck`, `bun lint`), draft the PR description with the `.github/pull_request_template.md` template from the real diff.
+
+Also run the typecheck once without the gitignored `next-env.d.ts` (move it to the scratchpad, run `bun typecheck`, put it back): CI doesn't have that file, so errors it hides locally only show up there.
 
 Show the user the proposed description (title + body) **before** creating the PR and wait for their approval — it's a checkpoint, not a formality. Only push and create the PR afterward.
 
