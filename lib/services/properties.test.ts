@@ -422,6 +422,19 @@ describe("addPropertyPhoto", () => {
     expect(new Set(state.images).size).toBe(6)
   })
 
+  test("a write that committed before the connection dropped isn't repeated nor undone", async () => {
+    const { state, db } = galleryDb(photos(FREE_PHOTO_LIMIT - 1), (state) => {
+      state.images = [...photos(FREE_PHOTO_LIMIT - 1), NEW_URL]
+    })
+    expect(await addPropertyPhoto(freeUser, "p1", loadPhoto, {}, db)).toMatchObject({
+      success: true,
+      photos: FREE_PHOTO_LIMIT,
+      remaining: 0,
+    })
+    expect(state.images.filter((image) => image === NEW_URL)).toHaveLength(1)
+    expect(mockDel).not.toHaveBeenCalled()
+  })
+
   test("deletes the stored file if the gallery filled up meanwhile", async () => {
     const { db } = galleryDb(photos(FREE_PHOTO_LIMIT - 1), (state) => {
       state.images = photos(FREE_PHOTO_LIMIT)

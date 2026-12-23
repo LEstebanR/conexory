@@ -260,9 +260,18 @@ async function attachPhoto(
   { setAsCover, limit }: { setAsCover: boolean; limit: number },
   db: Db,
 ): Promise<ServiceResult<AddedPhoto>> {
+  const attached = (images: string[]): ServiceResult<AddedPhoto> => ({
+    success: true,
+    url,
+    photos: images.length,
+    remaining: limit - images.length,
+  })
+
   for (let attempt = 0; attempt < PRO_PHOTO_LIMIT; attempt++) {
     const property = await db.property.findFirst({ where: { id: propertyId, userId }, select: { images: true } })
     if (!property) return { success: false, error: "Propiedad no encontrada" }
+    // The client retries dropped connections, so an update that did commit can come back as 0 rows.
+    if (property.images.includes(url)) return attached(property.images)
     if (property.images.length >= limit) return photoLimitReached(limit)
 
     const images = setAsCover ? [url, ...property.images] : [...property.images, url]
@@ -270,7 +279,7 @@ async function attachPhoto(
       where: { id: propertyId, userId, images: { equals: property.images } },
       data: { images },
     })
-    if (count === 1) return { success: true, url, photos: images.length, remaining: limit - images.length }
+    if (count === 1) return attached(images)
   }
   return { success: false, error: "La galería cambió mientras subíamos la foto. Inténtalo de nuevo." }
 }

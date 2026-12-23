@@ -1,9 +1,13 @@
-import { afterAll, describe, expect, spyOn, test } from "bun:test"
+import { afterAll, beforeEach, describe, expect, spyOn, test } from "bun:test"
 import * as blob from "@vercel/blob"
 import sharp from "sharp"
 import { optimizePhoto, PhotoError, storePhoto } from "./property-photos"
 
-const put = spyOn(blob, "put").mockResolvedValue({ url: "https://blob.example.com/img.jpg" } as blob.PutBlobResult)
+const put = spyOn(blob, "put")
+
+beforeEach(() => {
+  put.mockReset().mockResolvedValue({ url: "https://blob.example.com/img.jpg" } as blob.PutBlobResult)
+})
 
 afterAll(() => put.mockRestore())
 
