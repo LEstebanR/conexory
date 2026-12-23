@@ -30,7 +30,12 @@ export function registerPropertyCards(server: McpServer) {
           uri: uri.href,
           mimeType: WIDGET_MIME_TYPE,
           text: PROPERTY_CARDS_HTML,
-          _meta: { ui: { prefersBorder: false, csp: { resourceDomains: [getAppUrl()], connectDomains: [] } } },
+          _meta: {
+            ui: { prefersBorder: false, csp: { resourceDomains: [getAppUrl()], connectDomains: [] } },
+            // ChatGPT's alias of ui.domain, which its directory requires. Not the standard key:
+            // Claude only accepts its own sandbox host there and shows an error instead of the cards.
+            "openai/widgetDomain": getAppUrl(),
+          },
         },
       ],
     }),
@@ -43,9 +48,8 @@ export function registerPropertyCards(server: McpServer) {
       description:
         "Muestra en el chat tarjetas con la foto, el precio y los links de una o varias propiedades del agente. " +
         "Úsala cuando el agente quiera ver sus propiedades, y después de crear, editar o agregarle fotos a una. " +
-        "Necesita los id que devuelve list_properties, en el orden en que quieras mostrarlas. No la uses para " +
-        "responder preguntas de conteos o estadísticas. Las tarjetas ya muestran los datos: no los repitas en tu " +
-        "respuesta.",
+        "Necesita los id que devuelve list_properties y las muestra en ese orden. No incluye conteos ni " +
+        "estadísticas: esos datos están en list_properties y get_property.",
       inputSchema: z.object({
         propertyIds: z
           .array(z.string().min(1).max(50))

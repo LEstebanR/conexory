@@ -117,6 +117,7 @@ describe("getAccountSummary", () => {
       pinned: { used: 1, limit: 3 },
       aiMessagesToday: { used: 0, limit: 0 },
     })
+    expect(account).not.toHaveProperty("email")
     for (const [args] of propertyCount.mock.calls) expect(args.where.userId).toBe("u1")
   })
 

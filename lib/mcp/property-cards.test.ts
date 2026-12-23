@@ -96,6 +96,12 @@ describe("the cards page", () => {
     expect(contents[0]._meta.ui.csp).toEqual({ resourceDomains: ["http://localhost:3000"], connectDomains: [] })
   })
 
+  test("gives ChatGPT its domain without the standard key, which Claude would reject", async () => {
+    const { contents } = await rpc("resources/read", { uri: PROPERTY_CARDS_URI })
+    expect(contents[0]._meta["openai/widgetDomain"]).toBe("http://localhost:3000")
+    expect(contents[0]._meta.ui.domain).toBeUndefined()
+  })
+
   test("still answers a chat app that remembers the URI of an earlier deploy", async () => {
     const uri = "ui://conexory/property-cards/older"
     const { contents } = await rpc("resources/read", { uri })

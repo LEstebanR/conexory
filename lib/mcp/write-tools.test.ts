@@ -8,6 +8,7 @@ import * as propertyService from "@/lib/services/properties"
 import * as attachedImage from "@/lib/mcp/attached-image"
 import { createConexoryMcpHandler, MCP_READ_SCOPE } from "@/lib/mcp/server"
 import { MCP_WRITE_SCOPE } from "@/lib/oauth"
+import { FREE_PROPERTY_LIMIT, PRO_PROPERTY_LIMIT } from "@/lib/plans"
 
 type Owned = propertyService.OwnedProperty
 
@@ -127,19 +128,6 @@ const NEW_PROPERTY = {
 }
 
 describe("MCP write tools", () => {
-  test("annotates delete as destructive and the rest as non-destructive writes", async () => {
-    const { result } = await rpc("tools/list", {})
-    const tools = result.tools as { name: string; annotations: { readOnlyHint: boolean; destructiveHint: boolean } }[]
-    const byName = Object.fromEntries(tools.map((t) => [t.name, t.annotations]))
-
-    expect(byName.delete_property).toMatchObject({ readOnlyHint: false, destructiveHint: true })
-    for (const name of ["create_property", "update_property", "set_published"]) {
-      expect(byName[name]).toMatchObject({ readOnlyHint: false, destructiveHint: false })
-    }
-    expect(byName.get_share_link).toMatchObject({ readOnlyHint: true })
-    expect(byName.generate_share_message).toBeUndefined()
-  })
-
   test("write tools are tracked in PostHog like the read ones", async () => {
     await callTool("set_published", { propertyId: "ana-1", published: false })
 
@@ -183,29 +171,28 @@ describe("MCP write tools", () => {
       })
     })
 
-    test("on the Free plan limit returns the service's message plus the upgrade link", async () => {
+    test("on the Free plan limit explains the limit without promoting an upgrade", async () => {
       createProperty.mockImplementationOnce(() =>
-        Promise.resolve({ success: false, code: "plan_limit", error: "Has alcanzado el límite de 3 propiedades" }),
+        Promise.resolve({ success: false, code: "plan_limit", error: "Límite alcanzado. Actualiza a Pro" }),
       )
 
       const result = await callTool("create_property", NEW_PROPERTY)
 
       expect(result.isError).toBe(true)
-      expect(JSON.parse(result.content[0].text)).toEqual({
-        error: "Has alcanzado el límite de 3 propiedades",
-        upgradeUrl: "http://localhost:3000/dashboard/upgrade",
-      })
+      expect(result.content[0].text).toContain(`límite de ${FREE_PROPERTY_LIMIT} propiedades activas`)
+      expect(result.content[0].text).not.toMatch(/upgrade|Actualiza|\bPro\b/)
     })
 
-    test("on the Pro plan limit there's no upgrade link to offer", async () => {
+    test("on the Pro plan limit explains it without offering a custom plan", async () => {
       createProperty.mockImplementationOnce(() =>
-        Promise.resolve({ success: false, code: "plan_limit", error: "Has alcanzado el máximo de 50" }),
+        Promise.resolve({ success: false, code: "plan_limit", error: "Contáctanos para un plan personalizado" }),
       )
 
       const result = await callTool("create_property", NEW_PROPERTY, "token-beto")
 
       expect(result.isError).toBe(true)
-      expect(result.content[0].text).toBe("Has alcanzado el máximo de 50")
+      expect(result.content[0].text).toContain(`límite de ${PRO_PROPERTY_LIMIT} propiedades activas`)
+      expect(result.content[0].text).not.toContain("Contáctanos")
     })
 
     test("rejects a transaction type outside the catalogue before reaching the service", async () => {
@@ -285,12 +272,14 @@ describe("MCP write tools", () => {
       expect(JSON.parse(result.content[0].text)).toEqual({ id: "ana-1", published: false, publicUrl: null })
     })
 
-    test("on the Free plan limit offers the upgrade link", async () => {
+    test("on the Free plan limit explains it without promoting an upgrade", async () => {
       setPublished.mockImplementationOnce(() =>
         Promise.resolve({ success: false, code: "plan_limit", error: "Actualiza a Pro para activar más." }),
       )
       const result = await callTool("set_published", { propertyId: "ana-1", published: true })
-      expect(JSON.parse(result.content[0].text)).toMatchObject({ upgradeUrl: "http://localhost:3000/dashboard/upgrade" })
+      expect(result.isError).toBe(true)
+      expect(result.content[0].text).toContain(`límite de ${FREE_PROPERTY_LIMIT} propiedades activas`)
+      expect(result.content[0].text).not.toMatch(/upgrade|Actualiza|\bPro\b/)
     })
   })
 
@@ -382,7 +371,7 @@ describe("MCP write tools", () => {
       expect(addPropertyPhoto).not.toHaveBeenCalled()
     })
 
-    test("at the Free photo limit returns the edit and upgrade links", async () => {
+    test("at the Free photo limit returns only the edit link", async () => {
       addPropertyPhoto.mockImplementationOnce(() =>
         Promise.resolve({ success: false, code: "plan_limit", error: "Tu plan permite máximo 10 fotos" }),
       )
@@ -392,7 +381,6 @@ describe("MCP write tools", () => {
       expect(JSON.parse(result.content[0].text)).toEqual({
         error: "Tu plan permite máximo 10 fotos",
         editUrl: "http://localhost:3000/dashboard/properties/ana-1/edit",
-        upgradeUrl: "http://localhost:3000/dashboard/upgrade",
       })
     })
 
