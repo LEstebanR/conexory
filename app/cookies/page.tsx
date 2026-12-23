@@ -28,7 +28,7 @@ export default function CookiesPage() {
     <LegalLayout
       title="Política de Cookies"
       description="Información sobre cómo Conexory utiliza cookies y tecnologías similares para operar la plataforma y mejorar tu experiencia."
-      lastUpdated="8 de diciembre de 2026"
+      lastUpdated="23 de diciembre de 2026"
       sections={sections}
     >
       <LegalHighlight>
@@ -174,7 +174,7 @@ export default function CookiesPage() {
           </p>
           <p>
             <span className="font-semibold text-ink">Ciudad:</span>{" "}
-            Bogotá D.C., Colombia
+            Medellín, Colombia
           </p>
         </div>
       </LegalSection>

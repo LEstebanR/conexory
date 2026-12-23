@@ -37,7 +37,7 @@ export default function TermsPage() {
     <LegalLayout
       title="Términos de Uso"
       description="Estos términos rigen el uso de la plataforma Conexory. Léelos con atención antes de crear tu cuenta."
-      lastUpdated="22 de diciembre de 2026"
+      lastUpdated="23 de diciembre de 2026"
       sections={sections}
     >
       <LegalSection id="aceptacion" number={1} title="Aceptación de los términos">
@@ -50,7 +50,7 @@ export default function TermsPage() {
         <LegalP>
           Estos términos constituyen un acuerdo legal entre tú (el
           &ldquo;Usuario&rdquo;) y Conexory SAS, sociedad constituida bajo las
-          leyes de la República de Colombia, con domicilio en Bogotá D.C.
+          leyes de la República de Colombia, con domicilio en Medellín.
         </LegalP>
         <LegalHighlight>
           Al hacer clic en &ldquo;Crear cuenta&rdquo; o al usar el Servicio,
@@ -273,7 +273,7 @@ export default function TermsPage() {
         <LegalP>
           Estos términos se rigen por las leyes de la República de Colombia.
           Cualquier disputa que no pueda resolverse de manera amigable será
-          sometida a los jueces y tribunales competentes de Bogotá D.C.,
+          sometida a los jueces y tribunales competentes de Medellín,
           Colombia, renunciando a cualquier otro fuero que pudiera corresponder.
         </LegalP>
         <LegalP>
@@ -318,7 +318,7 @@ export default function TermsPage() {
           </p>
           <p>
             <span className="font-semibold text-ink">Ciudad:</span>{" "}
-            Bogotá D.C., Colombia
+            Medellín, Colombia
           </p>
         </div>
       </LegalSection>

@@ -14,7 +14,7 @@ export const metadata = pageMetadata({
 const channels = [
   { icon: Mail, title: "Email general", value: SUPPORT_EMAIL, note: "Para cualquier consulta", href: `mailto:${SUPPORT_EMAIL}` },
   { icon: MessageCircle, title: "Soporte técnico", value: SUPPORT_EMAIL, note: "Problemas con la plataforma", href: `mailto:${SUPPORT_EMAIL}` },
-  { icon: MapPin, title: "Ubicación", value: "Bogotá D.C.", note: "Colombia", href: null },
+  { icon: MapPin, title: "Ubicación", value: "Medellín", note: "Colombia", href: null },
 ]
 
 const faqs = [

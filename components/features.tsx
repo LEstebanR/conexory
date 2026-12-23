@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import Image from "next/image"
+import PhotosToChat from "@/components/photos-to-chat"
 import Reveal from "@/components/reveal"
 import TrackedLink from "@/components/tracked-link"
 import { Button } from "@/components/ui/button"
@@ -209,13 +210,8 @@ export default function Features() {
   return (
     <section id="features" className="py-24 bg-white">
       <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-        {/* Header */}
-        <Reveal className="max-w-2xl mb-20">
-          <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink leading-none">
-            De las fotos en tu celular
-            <br />
-            <span className="text-body">al chat de tu cliente.</span>
-          </h2>
+        <Reveal className="mb-20 lg:mb-28">
+          <PhotosToChat />
         </Reveal>
 
         <div className="space-y-24">
