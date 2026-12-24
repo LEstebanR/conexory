@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
+import { LISTED_PROPERTY } from "@/lib/demo-account"
 import { cachePublicQuery } from "@/lib/public-cache"
 import { PROPERTY_TYPE_LABELS } from "@/lib/property-types"
 import { slugifyCity } from "@/lib/slug"
@@ -279,7 +280,7 @@ export function pickDisplayCity(cities: string[]): string {
 export const getCityIndex = cachePublicQuery(async function getCityIndex(): Promise<CityGroup[]> {
   const rows = await prisma.property.groupBy({
     by: ["city"],
-    where: { published: true },
+    where: LISTED_PROPERTY,
     _count: { _all: true },
   })
 

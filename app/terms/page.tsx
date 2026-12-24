@@ -49,8 +49,9 @@ export default function TermsPage() {
         </LegalP>
         <LegalP>
           Estos términos constituyen un acuerdo legal entre tú (el
-          &ldquo;Usuario&rdquo;) y Conexory SAS, sociedad constituida bajo las
-          leyes de la República de Colombia, con domicilio en Medellín.
+          &ldquo;Usuario&rdquo;) y Luis Esteban Ramírez, persona natural con
+          domicilio en Medellín, Colombia, que opera la plataforma con el nombre
+          Conexory.
         </LegalP>
         <LegalHighlight>
           Al hacer clic en &ldquo;Crear cuenta&rdquo; o al usar el Servicio,
@@ -182,9 +183,9 @@ export default function TermsPage() {
       <LegalSection id="propiedad-intelectual" number={6} title="Propiedad intelectual">
         <LegalP>
           La plataforma Conexory, incluyendo su diseño, código fuente, marca,
-          logotipo, interfaces y funcionalidades, es propiedad exclusiva de
-          Conexory SAS y está protegida por las leyes de propiedad intelectual
-          de Colombia y tratados internacionales.
+          logotipo, interfaces y funcionalidades, es propiedad exclusiva de sus
+          titulares y está protegida por las leyes de propiedad intelectual de
+          Colombia y tratados internacionales.
         </LegalP>
         <LegalP>
           Nada en estos términos te otorga derecho a usar la marca, el nombre
@@ -304,8 +305,8 @@ export default function TermsPage() {
         </LegalP>
         <div className="bg-canvas-softer border border-hairline-strong rounded-xl p-5 space-y-2 text-sm">
           <p>
-            <span className="font-semibold text-ink">Empresa:</span>{" "}
-            Conexory SAS
+            <span className="font-semibold text-ink">Responsable:</span>{" "}
+            Luis Esteban Ramírez
           </p>
           <p>
             <span className="font-semibold text-ink">Correo:</span>{" "}

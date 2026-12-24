@@ -4,6 +4,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { MapPin, Phone, MessageCircle, Mail, ArrowUpRight } from "lucide-react"
+import { isDemoAccount } from "@/lib/demo-account"
 import { getPublicAgent } from "@/lib/public-pages"
 import { getAppUrl } from "@/lib/urls"
 import { attributedHref } from "@/lib/attribution"
@@ -84,6 +85,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    ...(isDemoAccount(agent) && { robots: { index: false, follow: false } }),
     alternates: { canonical: `/agente/${slug}` },
     openGraph: {
       type: "profile",

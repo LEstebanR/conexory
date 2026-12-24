@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { getAllPosts, postLastModified } from "@/lib/blog"
+import { LISTED_PROPERTY, REAL_USER } from "@/lib/demo-account"
 import { prisma } from "@/lib/prisma"
 import { CONNECT_AI_PATH, FLYER_TOOL_PATH, getAppUrl } from "@/lib/urls"
 import { getCityIndex, MIN_CITY_LISTINGS } from "@/lib/properties"
@@ -39,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   const properties = await prisma.property.findMany({
-    where: { published: true },
+    where: LISTED_PROPERTY,
     select: { slug: true, updatedAt: true },
   })
 
@@ -51,7 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   const agents = await prisma.user.findMany({
-    where: { profilePublished: true, agentSlug: { not: null } },
+    where: { ...REAL_USER, profilePublished: true, agentSlug: { not: null } },
     select: { agentSlug: true, updatedAt: true },
   })
 
