@@ -79,6 +79,9 @@ function withFullScopeChallenge(handler: (req: Request) => Promise<Response>) {
 export function createConexoryMcpHandler(verifyToken: VerifyToken, rateLimit: RateLimit) {
   const handler = createMcpHandler(registerTools, {
     serverInfo: { name: "conexory", version: "1.0.0" },
+    // Tools and resources only change with a deploy. Announcing change notifications makes
+    // clients hold a stream open waiting for them, until Vercel kills it at 300 seconds.
+    capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
     instructions:
       "Conexory es la herramienta con la que un agente inmobiliario en Colombia publica sus propiedades y las " +
       "comparte por WhatsApp. Responde siempre en español y con los precios en pesos colombianos. " +

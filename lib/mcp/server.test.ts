@@ -178,3 +178,38 @@ describe("analytics", () => {
     })
   })
 })
+
+test("doesn't hold a stream open for change notifications it never sends", async () => {
+  const handler = createConexoryMcpHandler(
+    async () => ({ token: "t", clientId: "c", scopes: [MCP_READ_SCOPE], extra: { userId: "u1" } }),
+    allowAll,
+  )
+  const res = await handler(
+    new Request("http://localhost:3000/api/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        authorization: "Bearer t",
+        "mcp-protocol-version": "2026-07-28",
+        "mcp-method": "subscriptions/listen",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "subscriptions/listen",
+        params: {
+          notifications: { toolsListChanged: true, resourcesListChanged: true },
+          _meta: {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": { name: "test", version: "1" },
+            "io.modelcontextprotocol/clientCapabilities": {},
+          },
+        },
+      }),
+    }),
+  )
+
+  expect(res.status).toBe(200)
+  expect(await res.text()).toContain('"resultType":"complete"')
+})
