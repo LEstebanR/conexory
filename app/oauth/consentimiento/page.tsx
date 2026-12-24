@@ -16,7 +16,7 @@ export const metadata = pageMetadata({
 })
 
 const READ_ACCESS = [
-  { icon: UserRound, text: "Tu nombre y tu correo" },
+  { icon: UserRound, text: "Tu nombre y el link de tu perfil público" },
   { icon: ShieldCheck, text: "Tu plan, cuántas propiedades usas y tus límites" },
   { icon: Building2, text: "Tus propiedades y sus datos" },
   { icon: BarChart3, text: "Las visitas y los compartidos de cada propiedad" },

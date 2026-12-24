@@ -101,7 +101,7 @@ const examplePrompts = [
 ]
 
 const canSee = [
-  "Tu nombre, tu correo, tu plan y tus límites",
+  "Tu nombre, el link de tu perfil público, tu plan y tus límites",
   "Tus propiedades y sus datos, incluidas las ocultas",
   "Las visitas, los compartidos y los clics de contacto de cada propiedad",
 ]
@@ -114,7 +114,7 @@ const canDo = [
 ]
 
 const cannotDo = [
-  "Ver tu contraseña o tus datos de pago",
+  "Ver tu correo, tu contraseña o tus datos de pago",
   "En Claude, subir fotos: te da un link para agregarlas en Conexory",
   "Ver o cambiar las cuentas de otros agentes",
 ]
