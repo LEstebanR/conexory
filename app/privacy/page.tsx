@@ -37,7 +37,7 @@ export default function PrivacyPage() {
     <LegalLayout
       title="Política de Privacidad"
       description="Cómo recopilamos, usamos y protegemos tus datos personales, en cumplimiento de la Ley 1581 de 2012 (Habeas Data) y demás normas colombianas aplicables."
-      lastUpdated="23 de diciembre de 2026"
+      lastUpdated="24 de diciembre de 2026"
       sections={sections}
     >
       <LegalHighlight>
@@ -204,17 +204,18 @@ export default function PrivacyPage() {
           </LegalP>
           <LegalList
             items={[
-              "Ver tu nombre, correo electrónico, plan, límites de uso y el link de tu perfil público.",
+              "Ver tu nombre, plan, límites de uso y el link de tu perfil público, si lo publicaste.",
               "Ver tus propiedades, publicadas u ocultas, con sus datos y estadísticas de visitas, compartidos y clics.",
               "Crear, editar, publicar, ocultar y borrar tus propiedades.",
             ]}
           />
           <LegalP>
-            El asistente no recibe tu contraseña ni tus datos de pago. Los datos
-            que consulta los trata su proveedor según sus propios términos y
-            política de privacidad, que te recomendamos revisar, y pueden
-            procesarse fuera de Colombia. Conexory registra qué acciones realiza
-            cada asistente para operar y proteger el servicio.
+            El asistente no recibe tu correo electrónico, tu contraseña ni tus
+            datos de pago. Los datos que consulta los trata su proveedor según
+            sus propios términos y política de privacidad, que te recomendamos
+            revisar, y pueden procesarse fuera de Colombia. Conexory registra
+            qué acciones realiza cada asistente para operar y proteger el
+            servicio.
           </LegalP>
           <LegalP>
             Puedes revocar el acceso en cualquier momento desde Configuración,
