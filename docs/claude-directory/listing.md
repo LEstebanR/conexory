@@ -6,9 +6,9 @@ Lo marcado con **[Luis]** lo confirma o completa Luis en el portal. No se escrib
 
 ## Antes de enviar
 
-- [ ] #320 está en producción y el conector se eliminó y se agregó de nuevo en Claude para ver las anotaciones nuevas.
-- [ ] **[Luis]** El responsable que aparece en `/privacy` coincide con quien envía. Hoy dice «Conexory SAS» y el envío será a nombre de una persona. Los términos exigen que la información sea exacta.
-- [ ] Todas las tools están probadas en Claude (ver [paso 8](#8-test--launch)).
+- [x] #320 está en producción y el conector se eliminó y se agregó de nuevo en Claude para ver las anotaciones nuevas.
+- [ ] **[Luis]** El nombre de `/privacy` y `/terms` coincide exactamente con el de quien envía. Las dos páginas nombran a una persona, no a una empresa.
+- [ ] Todas las tools están probadas. Falta solo `upload_property_image` (ver [paso 8](#8-test--launch)).
 - [ ] La cuenta de Claude es de pago. Los planes gratuitos no pueden enviar.
 
 ## 1. Connection
@@ -147,18 +147,18 @@ Se prueba en Claude, con el conector personalizado y la cuenta de demostración 
 
 | Tool | Mensaje | Resultado esperado | Probada |
 |---|---|---|---|
-| `get_account` | ¿Qué plan tengo en Conexory y cuántas propiedades más puedo publicar? | Plan, propiedades activas y límite | [ ] |
-| `list_properties` | ¿Cuál de mis propiedades tiene más visitas? | Responde con la propiedad correcta | [ ] |
-| `get_property` | Dame todos los detalles de esa propiedad. | Características, descripción y estadísticas | [ ] |
-| `show_properties` | Muéstrame mis propiedades. | Tarjetas con fotos; «Ver ficha» abre sin aviso una vez declarado el dominio | [ ] |
-| `create_property` | Publica un apartamento de prueba en arriendo en Laureles, Medellín, por $2.000.000. | Propiedad creada y link que abre | [ ] |
-| `update_property` | Cambia el precio de la propiedad de prueba a $1.900.000. | Solo cambia el precio | [ ] |
-| `get_share_link` | Dame el link de la propiedad de prueba y un mensaje de WhatsApp. | Link y mensaje que dice «arriendo» | [ ] |
-| `set_published` | Oculta la propiedad de prueba. | El link público deja de abrir | [ ] |
-| `delete_property` | Borra la propiedad de prueba. | Claude confirma antes y la propiedad desaparece | [ ] |
+| `get_account` | ¿Qué plan tengo en Conexory y cuántas propiedades más puedo publicar? | Plan, propiedades activas y límite | [x] |
+| `list_properties` | ¿Cuál de mis propiedades tiene más visitas? | Responde con la propiedad correcta | [x] |
+| `get_property` | Dame todos los detalles de esa propiedad. | Características, descripción y estadísticas | [x] |
+| `show_properties` | Muéstrame mis propiedades. | Tarjetas con fotos; «Ver ficha» abre sin aviso una vez declarado el dominio | [x] |
+| `create_property` | Publica un apartamento de prueba en arriendo en Laureles, Medellín, por $2.000.000. | Propiedad creada y link que abre | [x] |
+| `update_property` | Cambia el precio de la propiedad de prueba a $1.900.000. | Solo cambia el precio | [x] |
+| `get_share_link` | Dame el link de la propiedad de prueba y un mensaje de WhatsApp. | Link y mensaje que dice «arriendo» | [x] |
+| `set_published` | Oculta la propiedad de prueba. | El link público deja de abrir | [x] |
+| `delete_property` | Borra la propiedad de prueba. | Claude confirma antes y la propiedad desaparece | [x] |
 | `upload_property_image` | Agrega esta foto a la propiedad de prueba. | Ver la nota | [ ] |
 
-**Fotos en Claude:** Claude no transfiere archivos a conectores personalizados, así que `upload_property_image` no se puede completar allí antes de publicar (#324). El portal pide confirmar que se probó cada tool, y también acepta MCP Inspector. Se prueba con Inspector.
+**Fotos:** Claude no transfiere archivos a conectores personalizados, así que `upload_property_image` no se puede completar allí antes de publicar (#324). Tampoco sirve MCP Inspector, porque la tool solo descarga archivos del servidor de ChatGPT. Se prueba en ChatGPT con la cuenta de demostración, antes de confirmar en el portal que todas las tools funcionan.
 
 ## 9. Compliance
 
