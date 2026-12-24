@@ -101,7 +101,7 @@ const examplePrompts = [
 ]
 
 const canSee = [
-  "Tu nombre, el link de tu perfil público, tu plan y tus límites",
+  "Tu nombre, tu plan, tus límites y el link de tu perfil público, si lo publicaste",
   "Tus propiedades y sus datos, incluidas las ocultas",
   "Las visitas, los compartidos y los clics de contacto de cada propiedad",
 ]
