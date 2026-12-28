@@ -213,7 +213,8 @@ The system is **monochrome white/black/grays**, inspired by Uber (see `DESIGN.md
 
 - Uploaded to **Vercel Blob** via `POST /api/upload`
 - `lib/property-photos.ts` validates, compresses and stores every photo (web upload and MCP). Don't duplicate that pipeline
-- ChatGPT attachments arrive through the MCP tool `upload_property_image`: ChatGPT fills in the file input listed in `_meta["openai/fileParams"]` with a temporary `download_url`. `lib/mcp/attached-image.ts` only downloads from ChatGPT's file host (SSRF guard). Claude doesn't send attachments to connectors outside its directory
+- ChatGPT attachments arrive through the MCP tool `upload_property_image`: ChatGPT fills in the file input listed in `_meta["openai/fileParams"]` with a temporary `download_url`. `lib/mcp/attached-image.ts` only downloads from ChatGPT's file host (SSRF guard).
+- Claude attachments arrive through `attach_property_photo` (`lib/mcp/photo-tool.ts`), with MCP's experimental `io.modelcontextprotocol/files` extension: the first call answers a signed upload URL, Claude sends the file to `app/api/mcp/uploads/[token]`, and the second call adds it. Only the user ids in `MCP_FILE_UPLOAD_TEST_USERS` see it, because Claude only sends files to connectors published in its directory. Max 4.5 MB per photo (Vercel's request body limit)
 - Stored as an array of URLs in `Property.images`; the first one is the cover. Add to it with `addPropertyPhoto()`, which is safe when several photos arrive at once
 - Photo limit **per plan**: 10 (Free) / 20 (Pro). Lives in `lib/plans.ts` and is enforced server-side in the actions; the uploader (`components/image-upload.tsx`) receives `maxImages` as a prop.
 
@@ -256,6 +257,7 @@ See `.env.example` for the full list. The critical ones:
 | `BETTER_AUTH_URL` | Auth base and OAuth issuer (`lib/oauth.ts` → `authBaseURL()`). **Required locally** (`http://localhost:3000`): the OAuth provider plugin fails at init without a static URL. On Vercel it's optional: production derives it from `VERCEL_PROJECT_PRODUCTION_URL` (stable issuer), previews from `VERCEL_URL` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob (the SDK reads it on its own) |
+| `MCP_FILE_UPLOAD_TEST_USERS` | Comma-separated user ids that see `attach_property_photo` before launch; empty means nobody |
 | `GOOGLE_AI_API_KEY` | Google AI Studio (Gemini Flash, free tier) to improve the WhatsApp message with AI; if missing, the action returns a friendly error |
 
 > The app's public URL is **not** configured via env var: it's derived at runtime with `getAppUrl()` from the variables Vercel injects (`VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`). `APP_URL` is only used as an override for a custom domain.

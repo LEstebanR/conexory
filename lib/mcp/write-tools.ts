@@ -1,4 +1,10 @@
-import type { CallToolResult, McpServer, ServerContext } from "@modelcontextprotocol/server"
+import {
+  type CallToolResult,
+  type InputRequiredResult,
+  type McpServer,
+  ProtocolError,
+  type ServerContext,
+} from "@modelcontextprotocol/server"
 import { z } from "zod"
 import { attachedImageSchema, downloadAttachedImage } from "@/lib/mcp/attached-image"
 import { userIdFromContext } from "@/lib/mcp/tools"
@@ -20,11 +26,11 @@ import type { PropertyInput } from "@/lib/validations/property"
 // ChatGPT and Claude decide from these whether to ask before running a tool:
 // - destructiveHint: overwrites, removes or takes away access to something, even if it can be undone.
 // - openWorldHint: the change can be seen by anyone on the property's public page.
-const ADDS_PUBLIC_CONTENT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }
+export const ADDS_PUBLIC_CONTENT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }
 const CHANGES_PUBLIC_CONTENT = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true }
 const DELETES = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
 
-const NOT_FOUND = "No encontramos esa propiedad en tu cuenta. Usa list_properties para ver los ids."
+export const NOT_FOUND = "No encontramos esa propiedad en tu cuenta. Usa list_properties para ver los ids."
 // Clients registered before properties:write existed keep their old allowed scopes,
 // so reconnecting the same client isn't enough: the connector must be re-added.
 const MISSING_WRITE_SCOPE =
@@ -38,7 +44,7 @@ function json(data: unknown): CallToolResult {
   return { content: [{ type: "text", text: JSON.stringify(data) }] }
 }
 
-function failure(message: string, extra: Record<string, unknown> = {}): CallToolResult {
+export function failure(message: string, extra: Record<string, unknown> = {}): CallToolResult {
   const text = Object.keys(extra).length > 0 ? JSON.stringify({ error: message, ...extra }) : message
   return { content: [{ type: "text", text }], isError: true }
 }
@@ -47,7 +53,7 @@ function publicUrl(property: { slug: string; published: boolean }): string | nul
   return property.published ? `${getAppUrl()}/p/${property.slug}` : null
 }
 
-function editUrl(propertyId: string): string {
+export function editUrl(propertyId: string): string {
   return `${getAppUrl()}/dashboard/properties/${propertyId}/edit`
 }
 
@@ -68,17 +74,18 @@ function publishFailure(actor: Actor, result: { error: string; code?: string }):
 
 // Write tools need the write scope and a real account; anything unexpected is
 // reported and turned into a generic message instead of leaking internals.
-function writeHandler<Args>(
+export function writeHandler<Args, Result extends CallToolResult | InputRequiredResult = CallToolResult>(
   name: string,
-  run: (actor: Actor, args: Args) => Promise<CallToolResult>,
-): (args: Args, ctx: ServerContext) => Promise<CallToolResult> {
+  run: (actor: Actor, args: Args, ctx: ServerContext) => Promise<Result>,
+): (args: Args, ctx: ServerContext) => Promise<Result | CallToolResult> {
   return async (args, ctx) => {
     if (!hasWriteScope(ctx)) return failure(MISSING_WRITE_SCOPE)
     try {
       const actor = await accountData.getActor(userIdFromContext(ctx))
       if (!actor) return failure("No encontramos la cuenta.")
-      return await run(actor, args)
+      return await run(actor, args, ctx)
     } catch (error) {
+      if (error instanceof ProtocolError) throw error
       await reportError(`MCP tool ${name} failed`, error)
       return failure("No pudimos completar la acción en Conexory. Inténtalo de nuevo en un momento.")
     }
@@ -184,7 +191,44 @@ function withoutUndefined<T extends object>(patch: T): Partial<T> {
   return Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)) as Partial<T>
 }
 
-const propertyId = z.string().min(1).describe("id de la propiedad, tomado de list_properties")
+export const propertyId = z.string().min(1).describe("id de la propiedad, tomado de list_properties")
+
+export const setAsCover = z
+  .boolean()
+  .optional()
+  .describe("true: ponerla de portada (primera foto); por defecto va al final de la galería")
+
+export const addedPhotoSchema = z.object({
+  uploaded: z.literal(true),
+  propertyId: z.string(),
+  imageUrl: z.string(),
+  isCover: z.boolean(),
+  photos: z.number().describe("Total de fotos de la propiedad"),
+  remainingPhotos: z.number().describe("Cuántas fotos más permite el plan en esta propiedad"),
+  publicUrl: z.string().nullable().describe("null si la propiedad está oculta"),
+  editUrl: z.string(),
+})
+
+export async function addPhoto(
+  actor: Actor,
+  property: propertyService.OwnedProperty,
+  loadPhoto: () => Promise<Uint8Array>,
+  setAsCover: boolean,
+): Promise<CallToolResult> {
+  const result = await propertyService.addPropertyPhoto(actor, property.id, loadPhoto, { setAsCover })
+  if (!result.success) return failure(result.error, { editUrl: editUrl(property.id) })
+  const output: z.infer<typeof addedPhotoSchema> = {
+    uploaded: true,
+    propertyId: property.id,
+    imageUrl: result.url,
+    isCover: setAsCover || result.photos === 1,
+    photos: result.photos,
+    remainingPhotos: result.remaining,
+    publicUrl: publicUrl(property),
+    editUrl: editUrl(property.id),
+  }
+  return { ...json(output), structuredContent: output }
+}
 
 export function registerWriteTools(server: McpServer) {
   server.registerTool(
@@ -271,42 +315,16 @@ export function registerWriteTools(server: McpServer) {
       inputSchema: z.object({
         propertyId,
         image: attachedImageSchema.describe("Imagen adjuntada por el agente en el chat"),
-        setAsCover: z
-          .boolean()
-          .optional()
-          .describe("true: ponerla de portada (primera foto); por defecto va al final de la galería"),
+        setAsCover,
       }),
-      outputSchema: z.object({
-        uploaded: z.literal(true),
-        propertyId: z.string(),
-        imageUrl: z.string(),
-        isCover: z.boolean(),
-        photos: z.number().describe("Total de fotos de la propiedad"),
-        remainingPhotos: z.number().describe("Cuántas fotos más permite el plan en esta propiedad"),
-        publicUrl: z.string().nullable().describe("null si la propiedad está oculta"),
-        editUrl: z.string(),
-      }),
+      outputSchema: addedPhotoSchema,
       annotations: ADDS_PUBLIC_CONTENT,
       _meta: { "openai/fileParams": ["image"] },
     },
     writeHandler("upload_property_image", async (actor, { propertyId, image, setAsCover = false }) => {
       const current = await propertyService.findOwnedProperty(actor.id, propertyId)
       if (!current) return failure(NOT_FOUND)
-      const result = await propertyService.addPropertyPhoto(actor, propertyId, () => downloadAttachedImage(image), {
-        setAsCover,
-      })
-      if (!result.success) return failure(result.error, { editUrl: editUrl(propertyId) })
-      const output = {
-        uploaded: true as const,
-        propertyId,
-        imageUrl: result.url,
-        isCover: setAsCover || result.photos === 1,
-        photos: result.photos,
-        remainingPhotos: result.remaining,
-        publicUrl: publicUrl(current),
-        editUrl: editUrl(propertyId),
-      }
-      return { ...json(output), structuredContent: output }
+      return addPhoto(actor, current, () => downloadAttachedImage(image), setAsCover)
     }),
   )
 

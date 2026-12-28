@@ -284,7 +284,7 @@ async function attachPhoto(
   return { success: false, error: "La galería cambió mientras subíamos la foto. Inténtalo de nuevo." }
 }
 
-function photoLimitReached(limit: number): { success: false; error: string; code: "plan_limit" } {
+export function photoLimitReached(limit: number): { success: false; error: string; code: "plan_limit" } {
   return {
     success: false,
     code: "plan_limit",

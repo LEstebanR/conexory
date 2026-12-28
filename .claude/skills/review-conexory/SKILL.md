@@ -47,6 +47,7 @@ Flags:
 ## Phase 1 — Scope and context
 
 1. **Resolve the diff** per the table above. Get `git diff --stat` and the list of touched files.
+   For a PR target, first check its state and last commit (`gh pr view <n> --json state,headRefOid,mergeCommit`) and compare it with `git rev-parse HEAD`: the PR may already be merged, or the worktree may have moved to another branch. If they don't match, review the PR's own commit (`mergeCommit` if it was merged), don't switch branches, and say in the report which commit was reviewed and where the local checks ran.
 2. **Intent.** Find what the change is supposed to do:
    - PR body (`Closes #N` → `gh issue view N --json title,body,comments`; Linear `LES-n` → `mcp__linear-server__get_issue` if available).
    - Branch name (`LES-\d+` → Linear; otherwise search with `gh issue list --search`).
