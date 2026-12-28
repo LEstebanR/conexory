@@ -32,7 +32,16 @@ export const FILES_EXTENSION = "io.modelcontextprotocol/files"
 const FILES_REVISION = "2026-07-28"
 const CLIENT_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"
 const UPLOAD_CAPABILITY = { extensions: { [FILES_EXTENSION]: { upload: {} } } }
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/tiff", "image/avif"]
+const PHOTO_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "image/gif",
+  "image/tiff",
+  "image/avif",
+]
 // What Claude declares when it can't tell the type; the bytes are checked on arrival.
 const UNKNOWN_TYPE = "application/octet-stream"
 

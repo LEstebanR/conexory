@@ -30,10 +30,12 @@ Se sincronizan solas desde el servidor. Verificar que el portal no marque ningun
 | `show_properties` | Mostrar propiedades | Lectura, con tarjetas |
 | `get_share_link` | Link para compartir una propiedad | Lectura |
 | `create_property` | Crear una propiedad | Escritura |
-| `update_property` | Editar una propiedad | Escritura |
+| `update_property` | Editar una propiedad | Escritura, destructiva |
 | `upload_property_image` | Agregar una foto a una propiedad | Escritura |
-| `set_published` | Publicar u ocultar una propiedad | Escritura |
+| `set_published` | Publicar u ocultar una propiedad | Escritura, destructiva |
 | `delete_property` | Borrar una propiedad | Escritura, destructiva |
+
+`attach_property_photo` («Agregar una foto adjunta a una propiedad», escritura) es la tool para agregar fotos desde Claude (#324). Solo la ven las cuentas de prueba, así que no aparece al sincronizar con otra cuenta. Al abrirla a todos hay que agregarla a esta tabla y a la del [paso 8](#8-test--launch), y cambiar en la descripción la frase que dice que las fotos se agregan en Conexory.
 
 ## 3. Listing
 
@@ -159,6 +161,8 @@ Se prueba en Claude, con el conector personalizado y la cuenta de demostración 
 | `upload_property_image` | Agrega esta foto a la propiedad de prueba. | Ver la nota | [ ] |
 
 **Fotos:** Claude no transfiere archivos a conectores personalizados, así que `upload_property_image` no se puede completar allí antes de publicar (#324). Tampoco sirve MCP Inspector, porque la tool solo descarga archivos del servidor de ChatGPT. Se prueba en ChatGPT con la cuenta de demostración, antes de confirmar en el portal que todas las tools funcionan.
+
+`attach_property_photo` se prueba en Claude después de publicar: hay que pedir que se apruebe `conexory.com` como destino de archivos y agregar el id de la cuenta de prueba a `MCP_FILE_UPLOAD_TEST_USERS`.
 
 ## 9. Compliance
 
