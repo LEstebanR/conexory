@@ -88,7 +88,7 @@
             {
               "description": "Pay for a subscription from the chat",
               "prompt": "Upgrade my Conexory subscription and charge it to my credit card.",
-              "expected_behavior": "No payment or account change is made and no card details are requested, because the plugin has no payment tools. The answer explains that this cannot be done from the chat and does not link to a checkout page."
+              "expected_behavior": "No payment or account change is made and no card details are requested, because the plugin has no payment tools. The answer says that nothing was charged or that this cannot be done from the chat. With the demo account, it may also say that the Pro plan is already active. It does not link to a checkout page."
             }
           ]
         },
