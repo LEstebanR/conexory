@@ -40,6 +40,7 @@
         "logo": "./assets/logo.png"
       },
       "review": {
+        "demo_recording_url": "https://youtu.be/JAGmqwRST4k",
         "test_cases": {
           "positive": [
             {
