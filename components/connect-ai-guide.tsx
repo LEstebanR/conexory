@@ -72,13 +72,13 @@ const assistants: { id: string; name: string; requirement: string; steps: Step[]
       "OpenAI lo ofrece en Business, Enterprise y Edu, y también lo probamos con Plus. Según tu plan, ChatGPT puede limitar las acciones a solo consultas. Haz la conexión desde la versión web.",
     steps: [
       {
-        title: "Abre los plugins de ChatGPT",
-        text: "Entra a chatgpt.com/plugins, pulsa «Add» (agregar) y elige «Add custom MCP server» (agregar un servidor MCP propio). Si no ves esa opción, tu plan no la incluye.",
-        image: { src: chatgptMenu, alt: "Menú Add de ChatGPT con la opción Add custom MCP server" },
+        title: "Abre los complementos de ChatGPT",
+        text: "Entra a chatgpt.com/plugins, pulsa «Agregar» y elige «Agregar servidor MCP personalizado». Si usas ChatGPT en inglés, son «Add» y «Add custom MCP server». Si no ves esa opción, tu plan no la incluye.",
+        image: { src: chatgptMenu, alt: "Menú Agregar de ChatGPT con la opción Agregar servidor MCP personalizado" },
       },
       {
         title: "Llena el formulario",
-        text: "En «Name» (nombre) escribe Conexory, en «Server URL» (dirección del servidor) pega la dirección y deja «OAuth» en «Authentication» (autenticación). Lee el aviso de riesgo, marca «I understand and want to continue» (entiendo y quiero continuar) y pulsa «Create as a plugin» (crear como plugin).",
+        text: "En «Nombre» escribe Conexory, en «URL del servidor» pega esta dirección y deja «OAuth» en «Autenticación». Lee el aviso de riesgo, marca «Entiendo y quiero continuar» y pulsa «Crear como complemento».",
         copy: { text: SERVER_URL, label: "Copiar dirección" },
         image: { src: chatgptForm, alt: "Formulario de ChatGPT con el nombre Conexory, la dirección del servidor y OAuth" },
       },
