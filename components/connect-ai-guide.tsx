@@ -1,16 +1,14 @@
 import Image, { type StaticImageData } from "next/image"
 import Link from "next/link"
+import { ExternalLink } from "lucide-react"
 import CopyButton from "@/components/copy-button"
 import { Button } from "@/components/ui/button"
 import { MCP_RESOURCE_PATH } from "@/lib/oauth"
-import { CONNECT_AI_PATH, getAppUrl, SUPPORT_EMAIL } from "@/lib/urls"
+import { CLAUDE_DIRECTORY_URL, CONNECT_AI_PATH, getAppUrl, SUPPORT_EMAIL } from "@/lib/urls"
 import { cn } from "@/lib/utils"
 import chatgptChat from "@/public/marketing/connect-ai/chatgpt-chat.png"
 import chatgptForm from "@/public/marketing/connect-ai/chatgpt-form.png"
 import chatgptMenu from "@/public/marketing/connect-ai/chatgpt-menu.png"
-import claudeAdd from "@/public/marketing/connect-ai/claude-add.png"
-import claudeMenu from "@/public/marketing/connect-ai/claude-menu.png"
-import claudeUrl from "@/public/marketing/connect-ai/claude-url.png"
 import consentChatgpt from "@/public/marketing/connect-ai/consent-chatgpt.png"
 import consentClaude from "@/public/marketing/connect-ai/consent-claude.png"
 
@@ -22,11 +20,19 @@ ${SERVER_URL}
 
 Si puedes agregar servidores MCP por tu cuenta, agrégalo con el nombre "Conexory" y dime cómo autorizar el acceso.
 
-Si no puedes, guíame para agregarlo como conector personalizado en la configuración de esta app. Dame un solo paso a la vez, en español sencillo, y espera a que te confirme antes de seguir. La guía oficial está en ${getAppUrl()}${CONNECT_AI_PATH}
+Si eres Claude y no puedes agregarlo, guíame para instalarlo desde tu directorio: ${CLAUDE_DIRECTORY_URL}
+
+Si eres otro asistente y no puedes, guíame para agregarlo como conector personalizado en la configuración de esta app. Dame un solo paso a la vez, en español sencillo, y espera a que te confirme antes de seguir. La guía oficial está en ${getAppUrl()}${CONNECT_AI_PATH}
 
 No me pidas mi contraseña: solo la escribo en la página de Conexory. Cuando quede conectado, dime cuántas propiedades activas tengo.`
 
-type Step = { title: string; text: string; image?: { src: StaticImageData; alt: string } }
+type Step = {
+  title: string
+  text: string
+  link?: { href: string; label: string }
+  copy?: { text: string; label: string }
+  image?: { src: StaticImageData; alt: string }
+}
 
 const consentStep = (assistant: string, src: StaticImageData): Step => ({
   title: "Permite el acceso",
@@ -39,22 +45,16 @@ const assistants: { id: string; name: string; requirement: string; steps: Step[]
     id: "claude",
     name: "Claude",
     requirement:
-      "Funciona en todos los planes. El gratuito permite un solo conector personalizado. Haz la conexión desde un computador.",
+      "Funciona en todos los planes. Haz la conexión desde un computador. Si usas Claude con el plan de una empresa, un administrador debe agregar Conexory primero.",
     steps: [
       {
-        title: "Abre los plugins de Claude",
-        text: "Entra a claude.ai/plugins, pulsa «Add» y elige «Add custom connector».",
-        image: { src: claudeMenu, alt: "Menú Add de Claude con la opción Add custom connector resaltada" },
+        title: "Abre Conexory en el directorio de Claude",
+        text: "Este botón te lleva a la página de Conexory en Claude. Inicia sesión en Claude si te lo pide.",
+        link: { href: CLAUDE_DIRECTORY_URL, label: "Abrir en Claude" },
       },
       {
-        title: "Pega la dirección de Conexory",
-        text: "Pégala en «Server URL» y pulsa «Continue». Claude muestra un aviso en todos los conectores que no están en su directorio.",
-        image: { src: claudeUrl, alt: "Formulario de Claude con la dirección de Conexory en el campo Server URL" },
-      },
-      {
-        title: "Agrega el conector",
-        text: "Ponle el nombre «Conexory», deja las demás opciones como aparecen y pulsa «Add».",
-        image: { src: claudeAdd, alt: "Formulario de Claude con el nombre del conector y OAuth detectado automáticamente" },
+        title: "Conéctalo",
+        text: "Pulsa «Connect to Claude» o «Add», según lo que te aparezca. No tienes que copiar ninguna dirección.",
       },
       consentStep("Claude", consentClaude),
       {
@@ -77,6 +77,7 @@ const assistants: { id: string; name: string; requirement: string; steps: Step[]
       {
         title: "Llena el formulario",
         text: "En «Name» escribe Conexory, en «Server URL» pega la dirección y deja «OAuth» en Authentication. Lee el aviso de riesgo, marca «I understand and want to continue» y pulsa «Create as a plugin».",
+        copy: { text: SERVER_URL, label: "Copiar dirección" },
         image: { src: chatgptForm, alt: "Formulario de ChatGPT con el nombre Conexory, la dirección del servidor y OAuth" },
       },
       consentStep("ChatGPT", consentChatgpt),
@@ -133,6 +134,10 @@ export const connectAiFaqs = [
     a: "Elimina el conector de Conexory en tu asistente y agrégalo de nuevo con los pasos de esta guía. En la pantalla de permisos debe aparecer «Podrá hacer por ti». Si aparece y aun así no puede hacer cambios, es un límite de tu plan en el asistente.",
   },
   {
+    q: "Ya había agregado Conexory a Claude con la dirección. ¿Tengo que cambiarlo?",
+    a: "No, tu conexión sigue funcionando. Si prefieres usar la del directorio, elimina primero la anterior en Claude para no tener Conexory dos veces.",
+  },
+  {
     q: "¿Puede borrar una propiedad por error?",
     a: "Le pedimos al asistente que confirme contigo antes de borrar, pero puede equivocarse y el borrado no se puede deshacer. Lee lo que va a hacer antes de aprobarlo. Si solo quieres que una propiedad deje de verse, pídele que la oculte.",
   },
@@ -171,12 +176,8 @@ export default function ConnectAiGuide({ heroClassName }: { heroClassName: strin
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-body">
           Pídele a tu asistente de IA que publique una propiedad, cambie un precio o te diga cuál tiene más visitas.
-          Solo necesitas tu cuenta de Conexory y esta dirección:
+          Solo necesitas tu cuenta de Conexory.
         </p>
-        <div className="mt-6 flex max-w-xl flex-col gap-3 rounded-2xl bg-canvas-soft p-4 sm:flex-row sm:items-center">
-          <code className="flex-1 break-all px-1 text-sm font-semibold text-ink">{SERVER_URL}</code>
-          <CopyButton text={SERVER_URL} label="Copiar dirección" />
-        </div>
         <div className="mt-6 flex flex-wrap gap-3">
           {assistants.map(({ id, name }) => (
             <Button key={id} variant="outline" asChild>
@@ -199,6 +200,21 @@ export default function ConnectAiGuide({ heroClassName }: { heroClassName: strin
                       {i + 1}. {step.title}
                     </h3>
                     <p className="mt-2 leading-relaxed text-body">{step.text}</p>
+                    {step.link && (
+                      <Button asChild className="mt-4">
+                        <a href={step.link.href} target="_blank" rel="noopener noreferrer">
+                          {step.link.label}
+                          <ExternalLink aria-hidden className="size-4" />
+                          <span className="sr-only">(se abre en otra pestaña)</span>
+                        </a>
+                      </Button>
+                    )}
+                    {step.copy && (
+                      <div className="mt-4 flex flex-col items-start gap-3 rounded-2xl bg-canvas-soft p-4">
+                        <code className="break-all text-sm font-semibold text-ink">{step.copy.text}</code>
+                        <CopyButton text={step.copy.text} label={step.copy.label} />
+                      </div>
+                    )}
                   </div>
                   {step.image && (
                     <Image
