@@ -22,7 +22,9 @@ Si puedes agregar servidores MCP por tu cuenta, agrégalo con el nombre "Conexor
 
 Si eres Claude y no puedes agregarlo, guíame para instalarlo desde tu directorio: ${CLAUDE_DIRECTORY_URL}
 
-Si eres otro asistente y no puedes, guíame para agregarlo como conector personalizado en la configuración de esta app. Dame un solo paso a la vez, en español sencillo, y espera a que te confirme antes de seguir. La guía oficial está en ${getAppUrl()}${CONNECT_AI_PATH}
+Si eres otro asistente y no puedes, guíame para agregarlo como conector personalizado en la configuración de esta app.
+
+Dame un solo paso a la vez, en español sencillo, y espera a que te confirme antes de seguir. La guía oficial está en ${getAppUrl()}${CONNECT_AI_PATH}
 
 No me pidas mi contraseña: solo la escribo en la página de Conexory. Cuando quede conectado, dime cuántas propiedades activas tengo.`
 
@@ -54,12 +56,12 @@ const assistants: { id: string; name: string; requirement: string; steps: Step[]
       },
       {
         title: "Conéctalo",
-        text: "Pulsa «Connect to Claude» o «Add», según lo que te aparezca. No tienes que copiar ninguna dirección.",
+        text: "Pulsa «Add» (agregar). No tienes que copiar ninguna dirección.",
       },
       consentStep("Claude", consentClaude),
       {
         title: "Haz tu primera pregunta",
-        text: "En un chat nuevo escribe: «¿Cuántas propiedades activas tengo en Conexory?». Si no responde con tus datos, pulsa «+», entra a «Connectors» y activa Conexory.",
+        text: "En un chat nuevo escribe: «¿Cuántas propiedades activas tengo en Conexory?». Si no responde con tus datos, pulsa «+», entra a «Connectors» (conectores) y activa Conexory.",
       },
     ],
   },
@@ -71,12 +73,12 @@ const assistants: { id: string; name: string; requirement: string; steps: Step[]
     steps: [
       {
         title: "Abre los plugins de ChatGPT",
-        text: "Entra a chatgpt.com/plugins, pulsa «Add» y elige «Add custom MCP server». Si no ves esa opción, tu plan no la incluye.",
+        text: "Entra a chatgpt.com/plugins, pulsa «Add» (agregar) y elige «Add custom MCP server» (agregar un servidor MCP propio). Si no ves esa opción, tu plan no la incluye.",
         image: { src: chatgptMenu, alt: "Menú Add de ChatGPT con la opción Add custom MCP server" },
       },
       {
         title: "Llena el formulario",
-        text: "En «Name» escribe Conexory, en «Server URL» pega la dirección y deja «OAuth» en Authentication. Lee el aviso de riesgo, marca «I understand and want to continue» y pulsa «Create as a plugin».",
+        text: "En «Name» (nombre) escribe Conexory, en «Server URL» (dirección del servidor) pega la dirección y deja «OAuth» en «Authentication» (autenticación). Lee el aviso de riesgo, marca «I understand and want to continue» (entiendo y quiero continuar) y pulsa «Create as a plugin» (crear como plugin).",
         copy: { text: SERVER_URL, label: "Copiar dirección" },
         image: { src: chatgptForm, alt: "Formulario de ChatGPT con el nombre Conexory, la dirección del servidor y OAuth" },
       },
