@@ -212,7 +212,7 @@ The system is **monochrome white/black/grays**, inspired by Uber (see `DESIGN.md
 ### Property images
 
 - Uploaded to **Vercel Blob** via `POST /api/upload`
-- `lib/property-photos.ts` validates, compresses and stores every photo (web upload and MCP). Don't duplicate that pipeline
+- `lib/property-photos.ts` validates, compresses and stores every photo (web upload and MCP). Don't duplicate that pipeline. sharp can't decode HEIC, so `lib/heic.ts` converts iPhone photos first
 - ChatGPT attachments arrive through the MCP tool `upload_property_image`: ChatGPT fills in the file input listed in `_meta["openai/fileParams"]` with a temporary `download_url`. `lib/mcp/attached-image.ts` only downloads from ChatGPT's file host (SSRF guard).
 - Claude attachments arrive through `attach_property_photo` (`lib/mcp/photo-tool.ts`), with MCP's experimental `io.modelcontextprotocol/files` extension: the first call answers a signed upload URL, Claude sends the file to `app/api/mcp/uploads/[token]`, and the second call adds it. Only the user ids in `MCP_FILE_UPLOAD_TEST_USERS` see it, because Claude only sends files to connectors published in its directory. Max 4.5 MB per photo (Vercel's request body limit)
 - Stored as an array of URLs in `Property.images`; the first one is the cover. Add to it with `addPropertyPhoto()`, which is safe when several photos arrive at once

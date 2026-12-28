@@ -14,6 +14,8 @@ afterAll(() => put.mockRestore())
 const image = (width: number, height: number) =>
   sharp({ create: { width, height, channels: 3, background: "#888" } })
 
+const heicPhoto = () => Bun.file(new URL("./__fixtures__/display-p3-portrait.heic", import.meta.url)).bytes()
+
 describe("optimizePhoto", () => {
   test("turns a big PNG into a JPEG that fits in 1920 px", async () => {
     const meta = await sharp(await optimizePhoto(await image(3000, 1500).png().toBuffer())).metadata()
@@ -23,6 +25,20 @@ describe("optimizePhoto", () => {
   test("doesn't enlarge a small photo", async () => {
     const meta = await sharp(await optimizePhoto(await image(400, 300).webp().toBuffer())).metadata()
     expect(meta).toMatchObject({ format: "jpeg", width: 400, height: 300 })
+  })
+
+  test("converts an iPhone HEIC upright and with its colors", async () => {
+    const jpeg = await optimizePhoto(await heicPhoto())
+    const data = await sharp(jpeg).raw().toBuffer()
+    expect(await sharp(jpeg).metadata()).toMatchObject({ format: "jpeg", width: 96, height: 128 })
+    // Display P3 (200, 60, 60) is a stronger red in sRGB; ignoring the profile would leave it at 200.
+    expect(data[0]).toBeGreaterThan(210)
+    expect(data[data.length - 1]).toBeGreaterThan(190)
+  })
+
+  test("rejects a damaged HEIC", async () => {
+    const heic = await heicPhoto()
+    await expect(optimizePhoto(heic.subarray(0, heic.length - 200))).rejects.toBeInstanceOf(PhotoError)
   })
 
   test.each([
