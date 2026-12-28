@@ -1,9 +1,10 @@
 import crypto from "node:crypto"
 import { createRequestStateCodec, type ServerContext } from "@modelcontextprotocol/server"
-import { put } from "@vercel/blob"
+import { del, get, put } from "@vercel/blob"
 import { jwtVerify, SignJWT } from "jose"
 import { z } from "zod"
-import { assertPhotoFormat } from "@/lib/property-photos"
+import { assertPhotoFormat, PhotoError } from "@/lib/property-photos"
+import { reportError } from "@/lib/report-error"
 import { getAppUrl } from "@/lib/urls"
 
 // Claude uploads straight to our own function, and Vercel rejects bodies over
@@ -88,5 +89,21 @@ export async function stagePhoto(ticket: UploadTicket, bytes: Buffer): Promise<v
     access: "public",
     contentType: "application/octet-stream",
     allowOverwrite: true,
+    // Photos that are uploaded but never added to a property delete themselves.
+    ttlDays: 1,
   })
+}
+
+// Removed as soon as it's read, so repeating the call can't add the photo twice.
+export async function takeStagedPhoto(ticket: UploadTicket): Promise<Buffer> {
+  const path = stagedPhotoPath(ticket)
+  const staged = await get(path, { access: "public", useCache: false })
+  if (staged?.statusCode !== 200 || staged.blob.size !== ticket.size) {
+    throw new PhotoError(
+      "La foto no llegó a Conexory o ya se había agregado. Revisa las fotos de la propiedad antes de enviarla de nuevo.",
+    )
+  }
+  const bytes = Buffer.from(await new Response(staged.stream).arrayBuffer())
+  await del(path).catch((error) => reportError("Staged MCP photo not deleted", error, { userId: ticket.userId }))
+  return bytes
 }

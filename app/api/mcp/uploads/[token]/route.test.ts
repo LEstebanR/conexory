@@ -39,7 +39,7 @@ test("stages the photo untouched under the upload's own path", async () => {
   const [path, bytes, options] = put.mock.calls[0]
   expect(path).toBe(stagedPhotoPath({ userId: "u1", uploadId }))
   expect(Buffer.compare(bytes as Buffer, photo)).toBe(0)
-  expect(options).toMatchObject({ allowOverwrite: true, contentType: "application/octet-stream" })
+  expect(options).toMatchObject({ allowOverwrite: true, ttlDays: 1, contentType: "application/octet-stream" })
 })
 
 test("rejects an invalid URL before storing anything", async () => {
