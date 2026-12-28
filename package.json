@@ -12,6 +12,7 @@
     "coverage": "bun test --coverage --path-ignore-patterns='e2e/**'",
     "test:e2e": "playwright test",
     "dev:e2e": "bun e2e/dev-server.ts",
+    "plugin:chatgpt": "bun scripts/build-chatgpt-plugin.ts",
     "postinstall": "prisma generate",
     "prepare": "git config core.hooksPath .githooks"
   },
