@@ -3,16 +3,16 @@ import Image from "next/image"
 import { Check, Contact, Eye, MessageCircle, TrendingUp, Users, type LucideIcon } from "lucide-react"
 import AgentProfileMock from "@/components/agent-profile-mock"
 import { EXAMPLE_LISTING, EXAMPLE_PHOTOS } from "@/components/example-listing"
-import PhotosToChat from "@/components/photos-to-chat"
+import ListingMock from "@/components/listing-mock"
 import Reveal from "@/components/reveal"
 import Scene from "@/components/scene"
 import TrackedLink from "@/components/tracked-link"
 import TypingDots from "@/components/typing-dots"
 import { Button } from "@/components/ui/button"
-import { CONNECT_AI_PATH } from "@/lib/urls"
+import { CONNECT_AI_PATH, EXAMPLE_PROPERTY_PATH } from "@/lib/urls"
 import { cn } from "@/lib/utils"
 
-const mockCard = "rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 p-6"
+const mockCard = "rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 p-5"
 
 function FormMock() {
   return (
@@ -122,67 +122,111 @@ function ChatMock() {
   )
 }
 
-const blocks: { title: string; description: string; mock: ReactNode; cta?: ReactNode }[] = [
-  {
-    title: "Publica en menos de 60 segundos.",
-    description: "Fotos, precio y los datos básicos. Todo desde tu celular, y lo editas cuando quieras.",
-    mock: <FormMock />,
-  },
-  {
-    title: "Tu portafolio en una página.",
-    description: "Un solo link con tu nombre, tu foto y todas tus propiedades activas. Ideal para tu perfil de Instagram.",
-    mock: <AgentProfileMock />,
-  },
-  {
-    title: "Descubre qué propiedad interesa más.",
-    description: "Mira las visitas de cada propiedad y, con Pro, los clics en WhatsApp, redes y contacto.",
-    mock: <AnalyticsMock />,
-  },
-  {
-    title: "Maneja tus propiedades desde ChatGPT o Claude.",
-    description: "Pide con tus palabras que publique una propiedad, cambie un precio o te diga cuál tuvo más visitas.",
-    mock: <ChatMock />,
-    cta: (
-      <Button size="lg" variant="secondary" className="mt-8" asChild>
-        <TrackedLink href={CONNECT_AI_PATH} cta="connect_ai" location="features">
-          Conecta tu IA
-        </TrackedLink>
-      </Button>
-    ),
-  },
-]
+type BentoCardProps = {
+  title: string
+  description: string
+  children: ReactNode
+  cta?: ReactNode
+  dark?: boolean
+  wide?: boolean
+  className?: string
+}
+
+function BentoCard({ title, description, children, cta, dark = false, wide = false, className }: BentoCardProps) {
+  return (
+    <Reveal className={cn(wide && "lg:col-span-2", className)}>
+      <div
+        className={cn(
+          "flex h-full flex-col gap-8 overflow-clip rounded-3xl p-6 sm:p-8",
+          wide && "lg:grid lg:grid-cols-[0.8fr_1fr] lg:items-center lg:gap-10",
+          dark ? "bg-ink" : "bg-canvas-softer"
+        )}
+      >
+        <div className={cn(wide && "lg:pl-2")}>
+          <h3 className={cn("text-2xl font-bold leading-tight text-balance sm:text-3xl", dark ? "text-white" : "text-ink")}>
+            {title}
+          </h3>
+          <p className={cn("mt-3 max-w-md leading-relaxed", dark ? "text-white/80" : "text-body")}>{description}</p>
+          {cta}
+        </div>
+        {children}
+      </div>
+    </Reveal>
+  )
+}
 
 export default function Features() {
   return (
-    <section id="features" className="py-24 bg-white">
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-        <Reveal className="mb-20 lg:mb-28">
-          <PhotosToChat />
+    <section id="features" className="bg-white py-20 lg:py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <Reveal className="mb-12">
+          <h2 className="text-4xl font-bold leading-none text-ink sm:text-5xl">
+            Más profesional para tu cliente.
+            <span className="mt-1 block text-body">Más fácil para ti.</span>
+          </h2>
         </Reveal>
 
-        <div className="space-y-24">
-          {blocks.map((block, i) => {
-            const reversed = i % 2 === 1
-            return (
-              <Reveal key={block.title}>
-                <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-                  {/* Copy */}
-                  <div className={reversed ? "lg:order-2" : ""}>
-                    <h3 className="font-display text-3xl sm:text-4xl font-bold text-ink leading-tight mb-4">
-                      {block.title}
-                    </h3>
-                    <p className="text-lg text-body leading-relaxed max-w-md">
-                      {block.description}
-                    </p>
-                    {block.cta}
-                  </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <BentoCard
+            wide
+            dark
+            title="Así la ve tu cliente."
+            description="Fotos, precio, ubicación y tu contacto en un solo lugar. La abre sin registrarse."
+            cta={
+              <Button size="lg" variant="secondary" className="mt-8 border-0" asChild>
+                <TrackedLink href={EXAMPLE_PROPERTY_PATH} cta="example_property" location="features">
+                  Abrir el ejemplo
+                </TrackedLink>
+              </Button>
+            }
+          >
+            <div className="-mb-6 h-[30rem] overflow-clip sm:-mb-8 lg:h-[34rem] lg:self-end lg:pt-4">
+              <div className="mx-auto max-w-sm">
+                <ListingMock />
+              </div>
+            </div>
+          </BentoCard>
 
-                  {/* Mock */}
-                  <div className={reversed ? "lg:order-1" : ""}>{block.mock}</div>
-                </div>
-              </Reveal>
-            )
-          })}
+          <BentoCard title="Fotos, precio y listo." description="Publicas desde tu celular y editas cuando quieras.">
+            <div className="mt-auto">
+              <FormMock />
+            </div>
+          </BentoCard>
+
+          <BentoCard
+            className="lg:row-span-2"
+            title="Tu portafolio en una página."
+            description="Un solo link con tus propiedades activas. Ideal para tu perfil de Instagram."
+          >
+            <div className="relative -mb-6 h-[30rem] sm:-mb-8 lg:h-auto lg:flex-1">
+              <div className="absolute inset-0">
+                <AgentProfileMock />
+              </div>
+            </div>
+          </BentoCard>
+
+          <BentoCard
+            wide
+            title="Descubre qué propiedad interesa más."
+            description="Mira las visitas de cada propiedad y, con Pro, los clics en WhatsApp, redes y contacto."
+          >
+            <AnalyticsMock />
+          </BentoCard>
+
+          <BentoCard
+            wide
+            title="Maneja tus propiedades desde ChatGPT o Claude."
+            description="Pide con tus palabras que publique una propiedad, cambie un precio o te diga cuál tuvo más visitas."
+            cta={
+              <Button size="lg" variant="secondary" className="mt-6" asChild>
+                <TrackedLink href={CONNECT_AI_PATH} cta="connect_ai" location="features">
+                  Conecta tu IA
+                </TrackedLink>
+              </Button>
+            }
+          >
+            <ChatMock />
+          </BentoCard>
         </div>
       </div>
     </section>

@@ -65,7 +65,7 @@ export default function Footer() {
               <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center">
                 <Image
                   src="/mark-black.png"
-                  alt="Conexory"
+                  alt=""
                   width={20}
                   height={20}
                   className="w-5 h-5"
@@ -104,9 +104,9 @@ export default function Footer() {
 
           {Object.entries(links).map(([category, items]) => (
             <div key={category}>
-              <h4 className="text-sm font-semibold text-white mb-4">
+              <p className="text-sm font-semibold text-white mb-4">
                 {category}
-              </h4>
+              </p>
               <ul className="space-y-2.5">
                 {items.map((item) => (
                   <li key={item.label}>

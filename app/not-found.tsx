@@ -1,7 +1,5 @@
 import type { Metadata } from "next"
-import { headers } from "next/headers"
-import { ListingUnavailable, PageNotFound } from "@/components/not-found-shell"
-import { MISSING_LISTING_HEADER } from "@/lib/listing-seo"
+import { PageNotFound } from "@/components/not-found-shell"
 
 export const metadata: Metadata = {
   title: "Página no encontrada",
@@ -20,7 +18,8 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function NotFound() {
-  const missingListing = (await headers()).get(MISSING_LISTING_HEADER) === "1"
-  return missingListing ? <ListingUnavailable /> : <PageNotFound />
+// Next renders this inside every route: reading headers() or cookies() here
+// would make the whole site dynamic, the landing included.
+export default function NotFound() {
+  return <PageNotFound />
 }

@@ -32,7 +32,7 @@ Rules that only apply to this repo. `AGENTS.md` is the source of truth: if it di
 
 Public surfaces: `/p/[slug]` (+ `og.jpg`), `/agente/**`, `/propiedades/**`, landing, blog, sitemap, OG and flyer routes, `/api/properties/[id]/event`.
 - Never expose `userId`, the agent's email (unless the agent opted in via `showContact`), `isPremium`, `role`, subscription data, or unpublished properties. Use explicit `select` with only what the render needs; passing a full Prisma `user`/`property` object to a Client Component serializes every field into the HTML (🔴).
-- Unpublished listings must 404 (`proxy.ts` rewrites to `/__missing`; the page itself must also check `published`).
+- Unpublished listings must 404 (`proxy.ts` rewrites to `/missing-listing`; the page itself must also check `published`).
 - JSON-LD via `dangerouslySetInnerHTML={{ __html: JSON.stringify(x) }}`: if `x` contains user-controlled text (titles, descriptions, names), a `</script>` inside it breaks out. It must be escaped (e.g. replace `<` with `<`) — 🔴 on public pages.
 - Markdown rendered with `marked` is only for repo-owned blog content. Rendering user input through `marked`/`dangerouslySetInnerHTML` is XSS (🔴).
 - Public event tracking (`/api/properties/[id]/event`) is unauthenticated: check it can't be abused to inflate other users' metrics beyond what's intended or to write arbitrary data.
