@@ -567,11 +567,17 @@ export default function NewPropertyForm({ isPremium, askWhatsapp }: { isPremium:
                 autoComplete="tel-national"
                 placeholder="Ej. 3001234567"
                 value={whatsapp}
-                onChange={(e) => { setWhatsapp(sanitizePhoneInput(e.target.value)); clearError("whatsapp") }}
+                onChange={(e) => {
+                  const next = sanitizePhoneInput(e.target.value)
+                  // Typing a number signals they want to be reached; they can still untick it below.
+                  if (next && !whatsapp) setShowContact(true)
+                  setWhatsapp(next)
+                  clearError("whatsapp")
+                }}
                 className="h-11"
               />
               <p className="text-xs text-body">
-                Lo guardamos como tu WhatsApp: las fichas que muestran tus datos de contacto tendrán el botón de WhatsApp. Solo el número local, sin +57. Lo puedes cambiar en Ajustes.
+                Lo guardamos como tu WhatsApp y activamos «Mostrar mis datos de contacto» para que esta ficha tenga el botón de WhatsApp. Solo el número local, sin +57. Lo puedes cambiar en Ajustes.
               </p>
               <FieldError message={fieldErrors.whatsapp} />
             </div>

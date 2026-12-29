@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { getSession } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
@@ -26,6 +27,13 @@ export async function completeDashboardTour(): Promise<void> {
   const session = await getSession()
   if (!session) return
   await setOnboardingFlag(session.user.id, "dashboardTourCompleted")
+}
+
+export async function dismissWhatsappStep(): Promise<void> {
+  const session = await getSession()
+  if (!session) return
+  await setOnboardingFlag(session.user.id, "whatsappDismissed")
+  revalidatePath("/dashboard", "layout")
 }
 
 const feedbackSchema = z.object({

@@ -5,6 +5,9 @@ export type OnboardingState = {
   // from current data) so deleting properties never re-shows the stepper.
   firstPropertyCreated: boolean
   firstPropertyShared: boolean
+  // "No uso WhatsApp": closes the WhatsApp step and the property notice for
+  // agents whose number can't take WhatsApp.
+  whatsappDismissed: boolean
 }
 
 export type OnboardingFlag = keyof OnboardingState
@@ -14,6 +17,7 @@ export const DEFAULT_ONBOARDING: OnboardingState = {
   dashboardTourCompleted: false,
   firstPropertyCreated: false,
   firstPropertyShared: false,
+  whatsappDismissed: false,
 }
 
 // Unknown keys (e.g. flags from removed features) are ignored.
@@ -41,6 +45,11 @@ export type OnboardingProgress = {
   // Derived with the same condition as the public WhatsApp button, not
   // persisted: removing the number or turning WhatsApp off brings the step back.
   hasWhatsapp: boolean
+  whatsappDismissed: boolean
+}
+
+export function isWhatsappStepDone(progress: Pick<OnboardingProgress, "hasWhatsapp" | "whatsappDismissed">): boolean {
+  return progress.hasWhatsapp || progress.whatsappDismissed
 }
 
 export function onboardingSteps(progress: OnboardingProgress, firstPropertyId: string | null): OnboardingStep[] {
@@ -61,11 +70,11 @@ export function onboardingSteps(progress: OnboardingProgress, firstPropertyId: s
       n: 3,
       label: "Agrega tu WhatsApp",
       href: "/dashboard/settings#phone",
-      done: progress.hasWhatsapp,
+      done: isWhatsappStepDone(progress),
     },
   ]
 }
 
 export function isOnboardingComplete(progress: OnboardingProgress): boolean {
-  return progress.firstPropertyCreated && progress.firstPropertyShared && progress.hasWhatsapp
+  return progress.firstPropertyCreated && progress.firstPropertyShared && isWhatsappStepDone(progress)
 }

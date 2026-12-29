@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Phone } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import DismissWhatsappButton from "../../dismiss-whatsapp-button"
 
 export default function MissingPhoneNotice({ hasPhone }: { hasPhone: boolean }) {
   return (
@@ -18,9 +19,12 @@ export default function MissingPhoneNotice({ hasPhone }: { hasPhone: boolean }) 
           </p>
         </div>
       </div>
-      <Button size="sm" className="flex-shrink-0" asChild>
-        <Link href="/dashboard/settings#phone">{hasPhone ? "Ir a Ajustes" : "Agregar mi WhatsApp"}</Link>
-      </Button>
+      <div className="flex flex-shrink-0 items-center gap-2">
+        <DismissWhatsappButton />
+        <Button size="sm" asChild>
+          <Link href="/dashboard/settings#phone">{hasPhone ? "Ir a Ajustes" : "Agregar mi WhatsApp"}</Link>
+        </Button>
+      </div>
     </div>
   )
 }

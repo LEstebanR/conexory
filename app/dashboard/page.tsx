@@ -99,6 +99,7 @@ export default async function DashboardPage({
     firstPropertyCreated: onboarding.firstPropertyCreated,
     firstPropertyShared: onboarding.firstPropertyShared,
     hasWhatsapp: !!agentProfile && hasWhatsappContact(agentProfile),
+    whatsappDismissed: onboarding.whatsappDismissed,
   }
   const onboardingComplete = isOnboardingComplete(onboardingProgress)
   const firstPropertyId = hasProperty

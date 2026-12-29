@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Check } from "lucide-react"
-import { onboardingSteps, type OnboardingProgress } from "@/lib/onboarding"
+import { isWhatsappStepDone, onboardingSteps, type OnboardingProgress } from "@/lib/onboarding"
+import DismissWhatsappButton from "./dismiss-whatsapp-button"
 import { cn } from "@/lib/utils"
 
 export default function OnboardingStepper({
@@ -82,6 +83,9 @@ export default function OnboardingStepper({
         )
       })}
       </ol>
+      {!isWhatsappStepDone(progress) && (
+        <DismissWhatsappButton className="mt-3 flex justify-center" />
+      )}
     </div>
   )
 }

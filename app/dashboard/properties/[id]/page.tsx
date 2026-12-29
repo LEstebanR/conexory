@@ -16,6 +16,7 @@ import SharePanel from "./share-panel"
 import ShareReadyBanner from "./share-ready-banner"
 import MissingPhoneNotice from "./missing-phone-notice"
 import { hasWhatsappContact } from "@/lib/phone"
+import { parseOnboarding } from "@/lib/onboarding"
 import PropertyCarousel from "@/components/property-carousel"
 import PropertyVideo from "@/components/property-video"
 import PropertyActions from "./property-actions"
@@ -43,7 +44,7 @@ export default async function PropertyDetailPage({
     prisma.propertyVisit.count({ where: { propertyId: id, createdAt: { gte: twoWeeksAgo, lt: weekAgo } } }),
     prisma.property.count({ where: { userId: session.user.id, published: true, id: { not: id } } }),
     prisma.property.count({ where: { userId: session.user.id, pinnedAt: { not: null }, id: { not: id } } }),
-    prisma.user.findUnique({ where: { id: session.user.id }, select: { brandColor: true, phone: true, phoneIsWhatsapp: true } }),
+    prisma.user.findUnique({ where: { id: session.user.id }, select: { brandColor: true, phone: true, phoneIsWhatsapp: true, onboarding: true } }),
   ])
 
   if (!property) notFound()
@@ -122,7 +123,8 @@ export default async function PropertyDetailPage({
       </div>
 
       {/* Hidden contact is the agent's choice: the page shows no button at all then. */}
-      {property.published && property.showContact && agent && !hasWhatsappContact(agent) && (
+      {property.published && property.showContact && agent && !hasWhatsappContact(agent) &&
+        !parseOnboarding(agent.onboarding).whatsappDismissed && (
         <MissingPhoneNotice hasPhone={!!agent.phone} />
       )}
 

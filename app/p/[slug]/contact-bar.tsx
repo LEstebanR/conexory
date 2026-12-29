@@ -4,6 +4,7 @@ import Image from "next/image"
 import { Phone, Mail } from "lucide-react"
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon"
 import { trackPropertyEvent } from "@/lib/track-property-event"
+import { hasWhatsappContact } from "@/lib/phone"
 import { whatsappHref } from "./contact-buttons"
 
 type Props = {
@@ -24,7 +25,7 @@ export default function ContactBar({
   propertyId, name, image, initials, phone, phoneIsWhatsapp, email, whatsappMessage, english,
 }: Props) {
   const action =
-    phone && phoneIsWhatsapp
+    phone && hasWhatsappContact({ phone, phoneIsWhatsapp })
       ? {
           href: whatsappHref(phone, whatsappMessage),
           event: "whatsapp_click",

@@ -24,6 +24,10 @@ describe("parseOnboarding", () => {
     })
   })
 
+  test("reads the WhatsApp dismissal", () => {
+    expect(parseOnboarding({ whatsappDismissed: true }).whatsappDismissed).toBe(true)
+  })
+
   test("ignores unknown keys", () => {
     expect(parseOnboarding({ notARealFlag: true })).toEqual(DEFAULT_ONBOARDING)
   })
@@ -40,7 +44,7 @@ describe("parseOnboarding", () => {
   })
 })
 
-const noProgress = { firstPropertyCreated: false, firstPropertyShared: false, hasWhatsapp: false }
+const noProgress = { firstPropertyCreated: false, firstPropertyShared: false, hasWhatsapp: false, whatsappDismissed: false }
 
 describe("onboardingSteps", () => {
   test("adds a WhatsApp step that links to the phone field in settings", () => {
@@ -58,6 +62,10 @@ describe("onboardingSteps", () => {
     expect(onboardingSteps({ ...noProgress, hasWhatsapp: true }, null)[2].done).toBe(true)
   })
 
+  test("closes the WhatsApp step when the agent dismisses it", () => {
+    expect(onboardingSteps({ ...noProgress, whatsappDismissed: true }, null)[2].done).toBe(true)
+  })
+
   test("links the share step to the first property once it exists", () => {
     expect(onboardingSteps(noProgress, null)[1].href).toBeNull()
     expect(onboardingSteps(noProgress, "p1")[1].href).toBe("/dashboard/properties/p1")
@@ -66,8 +74,13 @@ describe("onboardingSteps", () => {
 
 describe("isOnboardingComplete", () => {
   test("requires WhatsApp besides creating and sharing a property", () => {
-    const sharedWithoutWhatsapp = { firstPropertyCreated: true, firstPropertyShared: true, hasWhatsapp: false }
+    const sharedWithoutWhatsapp = { ...noProgress, firstPropertyCreated: true, firstPropertyShared: true }
     expect(isOnboardingComplete(sharedWithoutWhatsapp)).toBe(false)
     expect(isOnboardingComplete({ ...sharedWithoutWhatsapp, hasWhatsapp: true })).toBe(true)
+  })
+
+  test("completes for an agent who said they don't use WhatsApp", () => {
+    const shared = { ...noProgress, firstPropertyCreated: true, firstPropertyShared: true }
+    expect(isOnboardingComplete({ ...shared, whatsappDismissed: true })).toBe(true)
   })
 })
