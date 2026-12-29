@@ -1,10 +1,12 @@
 import { prisma } from "@/lib/prisma"
 import { claimLifecycleEmail, type LifecycleEmailKind } from "@/lib/lifecycle"
+import { refreshDemoVisits } from "@/lib/demo-visits"
 import { sendReengagement, sendWinback } from "@/lib/email"
 import { reportError } from "@/lib/report-error"
 
 // Daily proactive emails (scheduled in vercel.json). The limit-reached email
 // is sent from the property actions instead, at the moment it happens.
+// It also keeps the demo account's sample visits recent.
 export const dynamic = "force-dynamic"
 
 const REENGAGEMENT_AFTER_DAYS = 3
@@ -37,8 +39,11 @@ export async function GET(req: Request) {
   const now = new Date()
   const reengaged = await sendOnce("reengagement", await reengagementCandidates(now), sendReengagement)
   const wonBack = await sendOnce("winback", await winbackCandidates(now), sendWinback)
+  const demoVisits = await refreshDemoVisits(now).catch((err) =>
+    reportError("Demo visits refresh failed", err).then(() => 0),
+  )
 
-  return Response.json({ ok: true, reengaged, wonBack })
+  return Response.json({ ok: true, reengaged, wonBack, demoVisits })
 }
 
 function reengagementCandidates(now: Date): Promise<Recipient[]> {
