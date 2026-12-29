@@ -21,7 +21,7 @@ const plans = [
       `${FREE_PROPERTY_LIMIT} propiedades activas`,
       `${FREE_PHOTO_LIMIT} fotos por propiedad`,
       "Link único por propiedad",
-      "Preview profesional al compartir",
+      "Foto y precio visibles al compartir",
     ],
     cta: "Crear cuenta gratis",
     href: "/register",
@@ -34,8 +34,8 @@ const plans = [
     features: [
       `${PRO_PROPERTY_LIMIT} propiedades activas`,
       `${PRO_PHOTO_LIMIT} fotos por propiedad`,
-      "Todo lo del plan gratuito",
-      "Sin permanencia — cancela cuando quieras",
+      "Clics en WhatsApp, redes y contacto",
+      "Cancela cuando quieras",
     ],
     cta: "Comenzar con Pro",
     href: "/login?redirect=/dashboard/upgrade",
@@ -50,7 +50,7 @@ export default function PricingTeaser() {
           <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink leading-none">
             {FREE_PROPERTY_LIMIT} propiedades gratis.
             <br />
-            <span className="text-body">{PRO_PROPERTY_LIMIT} cuando tu cartera crezca.</span>
+            <span className="text-body">{PRO_PROPERTY_LIMIT} cuando necesites más.</span>
           </h2>
         </Reveal>
 
@@ -114,7 +114,7 @@ export default function PricingTeaser() {
               href="/precios"
               className="text-sm font-semibold text-body underline underline-offset-4 hover:text-ink transition-colors"
             >
-              Ver todos los planes y comparar
+              Comparar planes
             </Link>
           </div>
         </Reveal>

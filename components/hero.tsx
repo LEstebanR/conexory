@@ -1,6 +1,7 @@
 import HeroListing from "@/components/hero-listing";
 import { Button } from "@/components/ui/button";
 import TrackedLink from "@/components/tracked-link";
+import { FREE_PROPERTY_LIMIT } from "@/lib/plans";
 import { FLYER_TOOL_PATH } from "@/lib/urls";
 
 function ListingMock() {
@@ -41,7 +42,7 @@ export default function Hero() {
               segundos
               <svg
                 aria-hidden="true"
-                className="absolute -bottom-2 sm:-bottom-3 left-0 w-full text-ink"
+                className="absolute -bottom-2 sm:-bottom-3 left-0 w-full animate-type text-ink [animation-delay:600ms] [animation-timing-function:ease-out]"
                 height="14"
                 viewBox="0 0 200 14"
                 fill="none"
@@ -61,9 +62,7 @@ export default function Hero() {
             className="text-lg sm:text-xl text-body leading-relaxed max-w-xl mt-8 animate-fade-up"
             style={{ animationDelay: "160ms" }}
           >
-            Sube las fotos, escribe el precio y obtén un link único por propiedad.
-            Compártelo donde quieras con una preview profesional. Sin portales, sin
-            complicaciones.
+            Sube las fotos, escribe el precio y comparte un link profesional por WhatsApp.
           </p>
 
           <div
@@ -85,7 +84,7 @@ export default function Hero() {
             className="text-sm text-body mt-5 animate-fade-up"
             style={{ animationDelay: "300ms" }}
           >
-            Gratis para siempre · Sin tarjeta de crédito · 100% desde el celular
+            {FREE_PROPERTY_LIMIT} propiedades gratis para siempre · Sin tarjeta de crédito
           </p>
         </div>
 
