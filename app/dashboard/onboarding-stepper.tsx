@@ -1,39 +1,19 @@
 import Link from "next/link"
 import { Check } from "lucide-react"
+import { isWhatsappStepDone, onboardingSteps, type OnboardingProgress } from "@/lib/onboarding"
+import DismissWhatsappButton from "./dismiss-whatsapp-button"
 import { cn } from "@/lib/utils"
 
-type Step = {
-  n: number
-  label: string
-  href: string | null
-  done: boolean
-}
-
 export default function OnboardingStepper({
-  firstPropertyCreated,
-  firstPropertyShared,
+  progress,
   firstPropertyId,
   className,
 }: {
   className?: string
-  firstPropertyCreated: boolean
-  firstPropertyShared: boolean
+  progress: OnboardingProgress
   firstPropertyId: string | null
 }) {
-  const steps: Step[] = [
-    {
-      n: 1,
-      label: "Crear mi primera propiedad",
-      href: "/dashboard/properties/new",
-      done: firstPropertyCreated,
-    },
-    {
-      n: 2,
-      label: "Compartir mi primera propiedad",
-      href: firstPropertyId ? `/dashboard/properties/${firstPropertyId}` : null,
-      done: firstPropertyShared,
-    },
-  ]
+  const steps = onboardingSteps(progress, firstPropertyId)
 
   // The current step is the first incomplete one; earlier-but-undone steps after
   // it (or steps without a destination yet) are locked.
@@ -103,6 +83,9 @@ export default function OnboardingStepper({
         )
       })}
       </ol>
+      {progress.firstPropertyCreated && progress.firstPropertyShared && !isWhatsappStepDone(progress) && (
+        <DismissWhatsappButton className="mt-3 flex justify-center" />
+      )}
     </div>
   )
 }

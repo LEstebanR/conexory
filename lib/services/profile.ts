@@ -81,6 +81,27 @@ export async function updateProfile(
   return { success: true }
 }
 
+const LOCAL_PHONE_LENGTH = 10
+
+export const OptionalWhatsappSchema = z
+  .string()
+  .max(20, "Revisa tu WhatsApp: escribe solo los 10 dígitos.")
+  .transform(sanitizePhoneInput)
+  .refine((digits) => digits === "" || digits.length === LOCAL_PHONE_LENGTH, {
+    message: "Revisa tu WhatsApp: escribe los 10 dígitos, sin +57. Ej: 3001234567",
+  })
+
+// Only fills an empty phone: the property form asks for it when the agent has
+// none, and must never overwrite a number saved meanwhile from settings.
+export async function saveWhatsappIfMissing(userId: string, phone: string, db: Db = prisma): Promise<boolean> {
+  const { count } = await db.user.updateMany({
+    where: { id: userId, OR: [{ phone: null }, { phone: "" }] },
+    data: { phone, phoneIsWhatsapp: true },
+  })
+  if (count > 0) invalidatePublicListings()
+  return count > 0
+}
+
 export async function updateBrandColor(
   userId: string,
   color: string,

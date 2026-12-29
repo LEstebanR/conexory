@@ -9,7 +9,7 @@ import PropertiesList, { type PropertyItem } from "./properties-list"
 import UpgradeSuccessToast from "./upgrade-success-toast"
 import OnboardingStepper from "./onboarding-stepper"
 import DashboardOnboarding from "./dashboard-onboarding"
-import { parseOnboarding } from "@/lib/onboarding"
+import { isOnboardingComplete, parseOnboarding, type OnboardingProgress } from "@/lib/onboarding"
 import { PROPERTY_TYPE_LABELS } from "@/lib/property-types"
 import { readMetrics } from "@/lib/property-metrics"
 import PortfolioPanel from "./portfolio-panel"
@@ -17,6 +17,7 @@ import { getAppUrl } from "@/lib/urls"
 import { daysAgo, formatColombiaDate, colombiaHour } from "@/lib/dates"
 import { formatCOPCompact } from "@/lib/format"
 import { getTrial, isTrialEndingSoon, type Trial } from "@/lib/subscription"
+import { hasWhatsappContact } from "@/lib/phone"
 
 function greeting(name: string): string {
   const hour = colombiaHour()
@@ -43,7 +44,7 @@ export default async function DashboardPage({
 
   const agentProfile = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { agentSlug: true, profilePublished: true, onboarding: true },
+    select: { agentSlug: true, profilePublished: true, onboarding: true, phone: true, phoneIsWhatsapp: true },
   })
   const onboarding = parseOnboarding(agentProfile?.onboarding)
 
@@ -94,7 +95,13 @@ export default async function DashboardPage({
   // Onboarding "Primeros pasos" progress is persisted on the create/share events
   // (onboarding.firstProperty*), so deleting every property never re-shows it.
   const hasProperty = count > 0
-  const onboardingComplete = onboarding.firstPropertyCreated && onboarding.firstPropertyShared
+  const onboardingProgress: OnboardingProgress = {
+    firstPropertyCreated: onboarding.firstPropertyCreated,
+    firstPropertyShared: onboarding.firstPropertyShared,
+    hasWhatsapp: !!agentProfile && hasWhatsappContact(agentProfile),
+    whatsappDismissed: onboarding.whatsappDismissed,
+  }
+  const onboardingComplete = isOnboardingComplete(onboardingProgress)
   const firstPropertyId = hasProperty
     ? properties.reduce((earliest: P, p: P) => (p.createdAt < earliest.createdAt ? p : earliest)).id
     : null
@@ -183,8 +190,7 @@ export default async function DashboardPage({
       {!onboardingComplete && hasProperty && (
         <OnboardingStepper
           className="mb-8"
-          firstPropertyCreated={onboarding.firstPropertyCreated}
-          firstPropertyShared={onboarding.firstPropertyShared}
+          progress={onboardingProgress}
           firstPropertyId={firstPropertyId}
         />
       )}
@@ -345,8 +351,7 @@ export default async function DashboardPage({
           {!onboardingComplete && (
             <OnboardingStepper
               className="mt-10 w-full max-w-md"
-              firstPropertyCreated={onboarding.firstPropertyCreated}
-              firstPropertyShared={onboarding.firstPropertyShared}
+              progress={onboardingProgress}
               firstPropertyId={firstPropertyId}
             />
           )}

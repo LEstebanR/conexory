@@ -19,3 +19,10 @@ export function sanitizePhoneInput(raw: string): string {
   }
   return digits.slice(0, 10)
 }
+
+// The public page offers a WhatsApp button only with both: a saved number and
+// the agent's explicit "este número también es WhatsApp" choice. The public
+// contact components and the onboarding step must all decide with this.
+export function hasWhatsappContact(user: { phone: string | null; phoneIsWhatsapp: boolean }): boolean {
+  return !!user.phone && user.phoneIsWhatsapp
+}

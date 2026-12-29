@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, mock, spyOn, test } from "bun:t
 import * as blob from "@vercel/blob"
 import * as publicCache from "@/lib/public-cache"
 import * as agentSlug from "@/lib/agent-slug"
-import { toggleProfilePublished, updateBrandColor, updateProfile } from "./profile"
+import { OptionalWhatsappSchema, saveWhatsappIfMissing, toggleProfilePublished, updateBrandColor, updateProfile } from "./profile"
 import type { Db } from "./types"
 
 const mockInvalidate = spyOn(publicCache, "invalidatePublicListings").mockImplementation(() => {})
@@ -22,6 +22,10 @@ const db = {
     update: mock((...args: unknown[]) => {
       void args
       return Promise.resolve({})
+    }),
+    updateMany: mock((...args: unknown[]) => {
+      void args
+      return Promise.resolve({ count: 1 })
     }),
   },
 }
@@ -53,6 +57,8 @@ function lastUpdate() {
 beforeEach(() => {
   db.user.findUnique.mockClear()
   db.user.update.mockClear()
+  db.user.updateMany.mockClear()
+  db.user.updateMany.mockImplementation(() => Promise.resolve({ count: 1 }))
   db.user.findUnique.mockImplementation(() => Promise.resolve(null))
   for (const spy of [mockInvalidate, mockDel, mockEnsureAgentSlug]) spy.mockClear()
 })
@@ -133,5 +139,38 @@ describe("toggleProfilePublished", () => {
     db.user.findUnique.mockImplementation(() => Promise.resolve({ profilePublished: true }))
     const result = await toggleProfilePublished({ id: "u1", name: "Luis" }, fakeDb)
     expect(result).toEqual({ success: true, published: false })
+  })
+})
+
+describe("OptionalWhatsappSchema", () => {
+  test("accepts an empty value", () => {
+    expect(OptionalWhatsappSchema.parse("")).toBe("")
+  })
+
+  test("sanitizes a pasted international number to the 10 local digits", () => {
+    expect(OptionalWhatsappSchema.parse("+57 300 123 4567")).toBe("3001234567")
+  })
+
+  test("rejects a number that is not 10 digits", () => {
+    const result = OptionalWhatsappSchema.safeParse("300123")
+    expect(result.success).toBe(false)
+    if (!result.success) expect(result.error.issues[0].message).toMatch(/10 dígitos/)
+  })
+})
+
+describe("saveWhatsappIfMissing", () => {
+  test("fills an empty phone as WhatsApp and invalidates the public cache", async () => {
+    expect(await saveWhatsappIfMissing("u1", "3001234567", fakeDb)).toBe(true)
+    expect(db.user.updateMany).toHaveBeenCalledWith({
+      where: { id: "u1", OR: [{ phone: null }, { phone: "" }] },
+      data: { phone: "3001234567", phoneIsWhatsapp: true },
+    })
+    expect(mockInvalidate).toHaveBeenCalledTimes(1)
+  })
+
+  test("leaves an existing phone untouched", async () => {
+    db.user.updateMany.mockImplementation(() => Promise.resolve({ count: 0 }))
+    expect(await saveWhatsappIfMissing("u1", "3001234567", fakeDb)).toBe(false)
+    expect(mockInvalidate).not.toHaveBeenCalled()
   })
 })

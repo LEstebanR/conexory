@@ -3,7 +3,7 @@
 import { Phone, Mail } from "lucide-react"
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon"
 import { trackPropertyEvent } from "@/lib/track-property-event"
-import { toWhatsAppNumber } from "@/lib/phone"
+import { hasWhatsappContact, toWhatsAppNumber } from "@/lib/phone"
 
 type Props = {
   propertyId: string
@@ -22,11 +22,11 @@ const secondaryButton =
   "flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-hairline-strong bg-white text-sm font-medium text-ink hover:border-ink transition-colors"
 
 export default function ContactButtons({ propertyId, phone, phoneIsWhatsapp, email, whatsappMessage, english }: Props) {
-  const hasWhatsapp = !!phone && phoneIsWhatsapp
+  const hasWhatsapp = hasWhatsappContact({ phone, phoneIsWhatsapp })
 
   return (
     <div className="space-y-2">
-      {hasWhatsapp && (
+      {hasWhatsapp && phone && (
         <a
           href={whatsappHref(phone, whatsappMessage)}
           target="_blank"

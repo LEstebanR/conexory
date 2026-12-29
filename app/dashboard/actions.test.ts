@@ -38,7 +38,7 @@ afterAll(() => mockSetOnboardingFlagSpy.mockRestore())
 
 // next/headers is mocked globally in test-setup.ts.
 
-const { getIsPremium, markWelcomeModalSeen, completeDashboardTour, submitFeedback } =
+const { getIsPremium, markWelcomeModalSeen, completeDashboardTour, dismissWhatsappStep, submitFeedback } =
   await import("./actions")
 
 function feedbackForm(fields: Record<string, string>): FormData {
@@ -134,5 +134,18 @@ describe("submitFeedback", () => {
     mockFeedbackCreate.mockImplementation(() => Promise.reject(new Error("DB down")))
     const result = await submitFeedback(null, feedbackForm({ message: "Algo salió mal" }))
     expect(result).toEqual({ error: "No pudimos guardar tu feedback. Intenta de nuevo." })
+  })
+})
+
+describe("dismissWhatsappStep", () => {
+  test("does nothing when unauthenticated", async () => {
+    mockGetSession.mockImplementation(() => Promise.resolve(null))
+    await dismissWhatsappStep()
+    expect(mockSetOnboardingFlag).not.toHaveBeenCalled()
+  })
+
+  test("persists the dismissal for the session user", async () => {
+    await dismissWhatsappStep()
+    expect(mockSetOnboardingFlag).toHaveBeenCalledWith("u1", "whatsappDismissed")
   })
 })

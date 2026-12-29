@@ -15,6 +15,7 @@ import { formatCOP } from "@/lib/format"
 import PropertyView, { priceSuffix } from "./property-view"
 import TrackVisit from "./track-visit"
 import { serializeJsonLd } from "@/lib/json-ld"
+import { hasWhatsappContact } from "@/lib/phone"
 
 // ── Metadata ───────────────────────────────────────────────────────────────
 
@@ -57,7 +58,7 @@ export async function generateMetadata({
 
   const price = `${formatCOP(property.price)}${priceSuffix(property.transactionType, english)}`
   const reachableOnWhatsapp =
-    c !== "0" && property.showContact && !!property.user.phone && property.user.phoneIsWhatsapp
+    c !== "0" && property.showContact && hasWhatsappContact(property.user)
   const descParts = [
     `${type}${location ? english ? ` in ${location}` : ` en ${location}` : ""}`,
     price,

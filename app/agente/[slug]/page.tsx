@@ -8,7 +8,7 @@ import { isDemoAccount } from "@/lib/demo-account"
 import { getPublicAgent } from "@/lib/public-pages"
 import { getAppUrl } from "@/lib/urls"
 import { attributedHref } from "@/lib/attribution"
-import { toWhatsAppNumber } from "@/lib/phone"
+import { hasWhatsappContact, toWhatsAppNumber } from "@/lib/phone"
 import {
   getProperties, getPropertyFacets, getPropertiesForMap,
   parsePropertyQuery, withPropertyPage, PROPERTIES_PAGE_SIZE,
@@ -256,7 +256,7 @@ export default async function AgentProfilePage({
       {/* ── Contact ──────────────────────────────────────────────────────── */}
       {hasContact && (
         <section className="max-w-lg mx-auto w-full px-5 py-7 space-y-2.5">
-          {agent.phone && agent.phoneIsWhatsapp && (
+          {agent.phone && hasWhatsappContact(agent) && (
             <a
               href={`https://wa.me/${toWhatsAppNumber(agent.phone)}`}
               target="_blank"
