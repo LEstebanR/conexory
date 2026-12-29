@@ -14,6 +14,8 @@ export const SUPPORT_EMAIL = "hola@conexory.com"
 
 export const FLYER_TOOL_PATH = "/herramientas/generador-de-flyers"
 
+export const EXAMPLE_PROPERTY_PATH = "/ejemplo"
+
 export const CONNECT_AI_PATH = "/conecta-ia"
 export const DASHBOARD_CONNECT_AI_PATH = `/dashboard${CONNECT_AI_PATH}`
 export const CLAUDE_DIRECTORY_URL = "https://claude.ai/directory/conexory"
