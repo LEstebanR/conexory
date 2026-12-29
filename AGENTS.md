@@ -258,6 +258,7 @@ See `.env.example` for the full list. The critical ones:
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob (the SDK reads it on its own) |
 | `MCP_FILE_UPLOAD_TEST_USERS` | Comma-separated user ids that see `attach_property_photo` before launch; empty means nobody |
+| `POSTHOG_QUERY_KEY` / `POSTHOG_PROJECT_ID` | Read-only PostHog access (scope `query:read`) for the traffic and errors in `/admin`; if missing, those sections show no data |
 | `GOOGLE_AI_API_KEY` | Google AI Studio (Gemini Flash, free tier) to improve the WhatsApp message with AI; if missing, the action returns a friendly error |
 
 > The app's public URL is **not** configured via env var: it's derived at runtime with `getAppUrl()` from the variables Vercel injects (`VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`). `APP_URL` is only used as an override for a custom domain.

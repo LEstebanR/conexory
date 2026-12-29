@@ -72,7 +72,7 @@ async function handlePaymentNotification(paymentId: string, type: string, body: 
   // notification. Keying only on type+id would make every notification
   // after the first look like a duplicate of it and get silently dropped.
   const externalId = `${type}-${paymentId}-${payment.status ?? "unknown"}`
-  const isNew = await recordEvent(externalId, type, payment.status ?? "unknown", body)
+  const isNew = await recordEvent(externalId, type, payment.status ?? "unknown", body, payment.amountCents)
   if (!isNew) return
 
   const userId = referenceToUserId(payment.externalReference ?? "")
@@ -169,9 +169,10 @@ async function recordEvent(
   type: string,
   status: string,
   payload: object,
+  amountCents?: number,
 ): Promise<boolean> {
   try {
-    await prisma.paymentEvent.create({ data: { externalId, type, status, payload } })
+    await prisma.paymentEvent.create({ data: { externalId, type, status, payload, amountCents } })
     return true
   } catch (e: unknown) {
     if (isUniqueConstraintError(e)) return false

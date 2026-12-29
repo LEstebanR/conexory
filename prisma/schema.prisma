@@ -40,6 +40,7 @@ model User {
   referredById    String?
   signupSource    String?
   lifecycleEmailsOptOut Boolean @default(false)
+  lastSeenAt      DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -427,4 +428,34 @@ model McpRateLimit {
 
   @@id([userId, clientId])
   @@map("mcp_rate_limits")
+}
+
+model Expense {
+  id         String   @id @default(cuid())
+  name       String
+  amountCop  Int
+  amountUsd  Decimal? @db.Decimal(10, 2)
+  recurring  Boolean  @default(true)
+  startMonth String   // YYYY-MM, Colombia time
+  endMonth   String?  // last month it is charged; null while it keeps going
+  createdAt  DateTime @default(now())
+
+  @@map("expenses")
+}
+
+// One row per month, refreshed daily by the lifecycle cron. It keeps what the
+// other tables can't answer later: activity, MRR and data of deleted accounts.
+model MonthlyMetric {
+  month         String   @id // YYYY-MM, Colombia time
+  signups       Int
+  activeAgents  Int
+  visits        Int
+  payingAgents  Int
+  mrrCop        Int
+  revenueCop    Int
+  landingVisits Int?
+  signupClicks  Int?
+  updatedAt     DateTime @updatedAt
+
+  @@map("monthly_metrics")
 }

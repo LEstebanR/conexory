@@ -1,24 +1,18 @@
 import { describe, test, expect } from "bun:test"
-import { startOfColombiaMonth, colombiaMonthName } from "./colombia-month"
+import { monthKey, monthLabel, monthStart, recentMonths, shiftMonth } from "./colombia-month"
 
-describe("startOfColombiaMonth", () => {
-  test("returns midnight of the 1st in Colombia time, as a UTC instant", () => {
-    expect(startOfColombiaMonth(new Date("2026-11-04T15:00:00Z")).toISOString()).toBe("2026-11-01T05:00:00.000Z")
+describe("month keys", () => {
+  test("follow Colombia time", () => {
+    expect(monthKey(new Date("2026-11-01T02:00:00Z"))).toBe("2026-10")
+    expect(monthStart("2026-11").toISOString()).toBe("2026-11-01T05:00:00.000Z")
   })
 
-  test("still belongs to the previous month on the evening of the last day in Colombia", () => {
-    // 2026-11-01T02:00Z is 9 p. m. on Oct 31 in Colombia.
-    expect(startOfColombiaMonth(new Date("2026-11-01T02:00:00Z")).toISOString()).toBe("2026-10-01T05:00:00.000Z")
+  test("cross the year in both directions", () => {
+    expect(shiftMonth("2026-12", 1)).toBe("2027-01")
+    expect(recentMonths(3, new Date("2027-01-15T12:00:00Z"))).toEqual(["2027-01", "2026-12", "2026-11"])
   })
 
-  test("handles January", () => {
-    expect(startOfColombiaMonth(new Date("2027-01-15T12:00:00Z")).toISOString()).toBe("2027-01-01T05:00:00.000Z")
-  })
-})
-
-describe("colombiaMonthName", () => {
-  test("names the month in Spanish, in Colombia time", () => {
-    expect(colombiaMonthName(new Date("2026-11-04T15:00:00Z"))).toBe("noviembre")
-    expect(colombiaMonthName(new Date("2026-11-01T02:00:00Z"))).toBe("octubre")
+  test("have a short label", () => {
+    expect(monthLabel("2026-12")).toBe("dic 2026")
   })
 })

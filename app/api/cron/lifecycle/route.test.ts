@@ -1,5 +1,6 @@
 import { describe, test, expect, mock, beforeEach, afterAll, spyOn } from "bun:test"
 import { Prisma } from "@prisma/client"
+import * as metrics from "@/lib/admin/metrics"
 import * as demoVisits from "@/lib/demo-visits"
 import * as email from "@/lib/email"
 import * as errors from "@/lib/report-error"
@@ -31,9 +32,11 @@ mock.module("@/lib/prisma", () => ({
 
 const mockSendReengagement = spyOn(email, "sendReengagement").mockImplementation(() => Promise.resolve())
 const mockSendWinback = spyOn(email, "sendWinback").mockImplementation(() => Promise.resolve())
+const mockSaveMonthlyMetrics = spyOn(metrics, "saveMonthlyMetrics").mockImplementation(() => Promise.resolve())
 const mockRefreshDemoVisits = spyOn(demoVisits, "refreshDemoVisits").mockImplementation(() => Promise.resolve(44))
 afterAll(() => {
   mockRefreshDemoVisits.mockRestore()
+  mockSaveMonthlyMetrics.mockRestore()
   mockSendReengagement.mockRestore()
   mockSendWinback.mockRestore()
 })
@@ -159,6 +162,21 @@ describe("demo visits", () => {
       expect(res.status).toBe(200)
       expect(await res.json()).toMatchObject({ ok: true, demoVisits: 0 })
       expect(mockReportError).toHaveBeenCalledWith("Demo visits refresh failed", expect.any(Error))
+    } finally {
+      mockReportError.mockRestore()
+    }
+  })
+})
+
+describe("monthly metrics", () => {
+  test("are saved on every run, and a failure is only reported", async () => {
+    const mockReportError = spyOn(errors, "reportError").mockImplementation(() => Promise.resolve())
+    try {
+      mockSaveMonthlyMetrics.mockClear()
+      mockSaveMonthlyMetrics.mockImplementationOnce(() => Promise.reject(new Error("db down")))
+      expect((await GET(authedRequest())).status).toBe(200)
+      expect(mockSaveMonthlyMetrics).toHaveBeenCalledTimes(1)
+      expect(mockReportError).toHaveBeenCalledWith("Monthly metrics snapshot failed", expect.any(Error))
     } finally {
       mockReportError.mockRestore()
     }

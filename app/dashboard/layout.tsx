@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { getSession } from "@/lib/auth"
 import { redirectToLogin } from "@/lib/redirect-to-login"
+import { touchLastSeen } from "@/lib/last-seen"
 import Sidebar from "@/components/dashboard/sidebar"
 import VerifyEmailGate from "./verify-email-gate"
 
@@ -17,6 +18,8 @@ export default async function DashboardLayout({
   const session = await getSession()
 
   if (!session) return redirectToLogin()
+
+  await touchLastSeen(session.user.id)
 
   if (!session.user.emailVerified) {
     return <VerifyEmailGate email={session.user.email} />
