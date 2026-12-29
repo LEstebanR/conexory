@@ -15,8 +15,8 @@ const properties = [
 
 export default function AgentProfileMock() {
   return (
-    <Scene className="h-[38rem] overflow-hidden rounded-2xl bg-canvas-soft px-4 pt-10 sm:pt-12">
-      <PhoneFrame className="mx-auto h-[44rem] w-full max-w-[19rem] shadow-black/25">
+    <Scene className="h-full">
+      <PhoneFrame className="mx-auto h-[48rem] w-full max-w-[19rem] shadow-black/25">
         <div className="animate-peek [animation-delay:600ms]">
           <div className="flex flex-col items-center px-5 pt-7 text-center">
             <Image
@@ -27,7 +27,7 @@ export default function AgentProfileMock() {
               className="h-20 w-20 rounded-full object-cover shadow-md"
             />
             <p className="mt-3 font-display text-xl font-bold text-ink">Ana Restrepo</p>
-            <p className="text-xs font-medium text-body">Asesor inmobiliario</p>
+            <p className="text-xs font-medium text-body">Asesora inmobiliaria</p>
             <p className="mt-1.5 flex items-center gap-1 text-xs text-body">
               <MapPin className="h-3 w-3" strokeWidth={2} />
               Medellín, Antioquia
