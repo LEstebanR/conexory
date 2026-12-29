@@ -108,7 +108,7 @@ export default function NewPropertyForm({ isPremium, askWhatsapp }: { isPremium:
   const [videoUrl, setVideoUrl] = useState("")
   const [latitude, setLatitude] = useState<number | null>(null)
   const [longitude, setLongitude] = useState<number | null>(null)
-  const [showContact, setShowContact] = useState(false)
+  const [showContact, setShowContact] = useState(true)
   const [whatsapp, setWhatsapp] = useState("")
   const [imageUrls, setImageUrls] = useState<string[]>([])
   const [isUploading, setIsUploading] = useState(false)
@@ -568,10 +568,7 @@ export default function NewPropertyForm({ isPremium, askWhatsapp }: { isPremium:
                 placeholder="Ej. 3001234567"
                 value={whatsapp}
                 onChange={(e) => {
-                  const next = sanitizePhoneInput(e.target.value)
-                  // Typing a number signals they want to be reached; they can still untick it below.
-                  if (next && !whatsapp) setShowContact(true)
-                  setWhatsapp(next)
+                  setWhatsapp(sanitizePhoneInput(e.target.value))
                   clearError("whatsapp")
                 }}
                 className="h-11"
@@ -603,7 +600,7 @@ export default function NewPropertyForm({ isPremium, askWhatsapp }: { isPremium:
             <div>
               <p className="text-sm font-semibold text-ink">Mostrar mis datos de contacto</p>
               <p className="text-xs text-body leading-relaxed mt-0.5">
-                Tu nombre, teléfono y correo aparecerán al final del link público. Útil para compartir en redes como Instagram.
+                Tu nombre, teléfono y correo aparecerán en el link público. También tendrás otro link sin ellos.
               </p>
             </div>
           </label>
