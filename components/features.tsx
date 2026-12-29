@@ -161,8 +161,8 @@ export default function Features() {
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <Reveal className="mb-12">
           <h2 className="text-4xl font-bold leading-none text-ink sm:text-5xl">
-            Más profesional para tu cliente.
-            <span className="mt-1 block text-body">Más fácil para ti.</span>
+            Quedas bien con tu cliente.
+            <span className="mt-1 block text-body">Y ahorras tiempo.</span>
           </h2>
         </Reveal>
 
@@ -171,7 +171,7 @@ export default function Features() {
             wide
             dark
             title="Así la ve tu cliente."
-            description="Fotos, precio, ubicación y tu contacto en un solo lugar. La abre sin registrarse."
+            description="Solo tu propiedad y tu contacto, sin las de otros asesores al lado. La abre sin registrarse."
             cta={
               <Button size="lg" variant="secondary" className="mt-8 border-0" asChild>
                 <TrackedLink href={EXAMPLE_PROPERTY_PATH} cta="example_property" location="features">
@@ -187,7 +187,7 @@ export default function Features() {
             </div>
           </BentoCard>
 
-          <BentoCard title="Fotos, precio y listo." description="Publicas desde tu celular y editas cuando quieras.">
+          <BentoCard title="Fotos, precio y listo." description="La publicas desde el celular, entre visita y visita. Si cambia el precio, lo editas y el link sigue siendo el mismo.">
             <div className="mt-auto">
               <FormMock />
             </div>
@@ -196,7 +196,7 @@ export default function Features() {
           <BentoCard
             className="lg:row-span-2"
             title="Tu portafolio en una página."
-            description="Un solo link con tus propiedades activas. Ideal para tu perfil de Instagram."
+            description="Pon el link en tu Instagram y muestra todas tus propiedades activas."
           >
             <div className="relative -mb-6 h-[30rem] sm:-mb-8 lg:h-auto lg:flex-1">
               <div className="absolute inset-0">
@@ -215,12 +215,12 @@ export default function Features() {
 
           <BentoCard
             wide
-            title="Maneja tus propiedades desde ChatGPT o Claude."
-            description="Pide con tus palabras que publique una propiedad, cambie un precio o te diga cuál tuvo más visitas."
+            title="¿Usas ChatGPT? Pídeselo por ahí."
+            description="Dile que publique una propiedad, cambie un precio o te cuente cuál tuvo más visitas. También funciona con Claude."
             cta={
               <Button size="lg" variant="secondary" className="mt-6" asChild>
                 <TrackedLink href={CONNECT_AI_PATH} cta="connect_ai" location="features">
-                  Conecta tu IA
+                  Ver cómo conectarlo
                 </TrackedLink>
               </Button>
             }
