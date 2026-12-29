@@ -35,7 +35,10 @@ export async function runHogQL(name: string, query: string): Promise<unknown[][]
     body: JSON.stringify({ query: { kind: "HogQLQuery", query }, name }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   })
-  if (!response.ok) throw new Error(`PostHog query ${name} failed: ${response.status}`)
+  if (!response.ok) {
+    const detail = (await response.text()).slice(0, 300)
+    throw new Error(`PostHog query ${name} failed: ${response.status} ${detail}`)
+  }
   return ResponseSchema.parse(await response.json()).results
 }
 
