@@ -49,17 +49,17 @@ export default function Navbar() {
   return (
     <header
       className={cn(
-        "pointer-events-none fixed inset-x-0 top-0 z-50 transition-[padding] duration-300 ease-out",
-        floating ? "px-3 pt-3" : "px-0 pt-2"
+        "pointer-events-none fixed inset-x-0 top-0 z-50 mx-auto max-w-6xl px-5 transition-[padding] duration-300 ease-out sm:px-6 lg:px-8",
+        floating ? "pt-3" : "pt-2"
       )}
     >
       <nav
         aria-label="Principal"
         className={cn(
-          "pointer-events-auto mx-auto rounded-[1.75rem] border transition-[max-width,padding,background-color,border-color,box-shadow] duration-300 ease-out",
+          "pointer-events-auto rounded-[1.75rem] border transition-[padding,background-color,border-color,box-shadow] duration-300 ease-out",
           floating
-            ? "max-w-3xl border-hairline pr-2 pl-4 shadow-lg shadow-black/5"
-            : "max-w-6xl border-transparent px-5 max-md:pr-2 sm:px-6 lg:px-8",
+            ? "border-hairline pr-2 pl-4 shadow-lg shadow-black/5"
+            : "border-transparent max-md:-mr-3",
           isOpen ? "bg-white" : scrolled && "bg-white/90 backdrop-blur-md"
         )}
       >
@@ -68,7 +68,7 @@ export default function Navbar() {
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink">
               <Image src="/mark-white.png" alt="" width={20} height={20} className="h-5 w-5" />
             </span>
-            <span className="text-lg font-bold text-ink max-[359px]:hidden">Conexory</span>
+            <span className="text-lg font-bold text-ink max-[374px]:hidden">Conexory</span>
           </Link>
 
           <div className="flex items-center gap-1">
