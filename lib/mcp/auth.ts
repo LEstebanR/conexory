@@ -4,6 +4,7 @@ import { verifyJwsAccessToken } from "better-auth/oauth2"
 import { decodeProtectedHeader, errors, type JSONWebKeySet } from "jose"
 import { auth } from "@/lib/auth"
 import { authBaseURL, MCP_RESOURCE_PATH } from "@/lib/oauth"
+import { touchLastSeen } from "@/lib/last-seen"
 import { reportError } from "@/lib/report-error"
 import { isGrantActive } from "@/lib/services/connected-apps"
 
@@ -83,7 +84,13 @@ export function createAccessTokenVerifier(fetchJwks: () => Promise<JSONWebKeySet
   }
 }
 
-export const verifyMcpToken = createMcpTokenVerifier(
+const verifyToken = createMcpTokenVerifier(
   createAccessTokenVerifier(() => auth.api.getJwks()),
   isGrantActive,
 )
+
+export async function verifyMcpToken(req: Request, bearerToken?: string): Promise<AuthInfo | undefined> {
+  const authInfo = await verifyToken(req, bearerToken)
+  if (authInfo) await touchLastSeen(authInfo.extra!.userId as string)
+  return authInfo
+}

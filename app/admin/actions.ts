@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { getSession } from "@/lib/auth"
+import { ExpenseSchema } from "@/lib/admin/expenses"
+import { monthKey } from "@/lib/colombia-month"
 import { prisma } from "@/lib/prisma"
 
 const ActivateSchema = z.object({
@@ -139,5 +141,51 @@ export async function updateSubscriptionPeriodEnd(
   })
 
   revalidatePath("/admin/usuarios")
+  return { success: true }
+}
+
+export type ExpenseFormState = { success?: boolean; error?: string }
+
+export async function createExpense(_prev: ExpenseFormState, formData: FormData): Promise<ExpenseFormState> {
+  const session = await getSession()
+  if (!session || session.user.role !== "admin") return { error: "No autorizado" }
+
+  const parsed = ExpenseSchema.safeParse(Object.fromEntries(formData))
+  if (!parsed.success) return { error: parsed.error.issues[0].message }
+
+  await prisma.expense.create({ data: parsed.data })
+  revalidatePath("/admin", "layout")
+  return { success: true }
+}
+
+const ExpenseIdSchema = z.string().min(1)
+
+// The current month is still charged; the expense disappears from the next one.
+export async function stopExpense(id: string): Promise<{ success: true } | { success: false; error: string }> {
+  const session = await getSession()
+  if (!session || session.user.role !== "admin") return { success: false, error: "No autorizado" }
+
+  const parsed = ExpenseIdSchema.safeParse(id)
+  if (!parsed.success) return { success: false, error: "Solicitud inválida" }
+
+  const { count } = await prisma.expense.updateMany({
+    where: { id: parsed.data, recurring: true, endMonth: null },
+    data: { endMonth: monthKey() },
+  })
+  if (count === 0) return { success: false, error: "Este gasto ya no existe" }
+  revalidatePath("/admin", "layout")
+  return { success: true }
+}
+
+export async function deleteExpense(id: string): Promise<{ success: true } | { success: false; error: string }> {
+  const session = await getSession()
+  if (!session || session.user.role !== "admin") return { success: false, error: "No autorizado" }
+
+  const parsed = ExpenseIdSchema.safeParse(id)
+  if (!parsed.success) return { success: false, error: "Solicitud inválida" }
+
+  const { count } = await prisma.expense.deleteMany({ where: { id: parsed.data } })
+  if (count === 0) return { success: false, error: "Este gasto ya no existe" }
+  revalidatePath("/admin", "layout")
   return { success: true }
 }

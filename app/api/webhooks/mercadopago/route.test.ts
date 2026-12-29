@@ -15,6 +15,7 @@ type PaymentDetails = {
   status?: string
   externalReference?: string
   preapprovalId?: string
+  amountCents?: number
 }
 type PreapprovalDetails = {
   ok: boolean
@@ -602,6 +603,15 @@ describe("POST /api/webhooks/mercadopago", () => {
     const res = await POST(preapprovalWebhook())
     expect(res.status).toBe(200)
     expect(mockSendPaymentFailed).toHaveBeenCalledTimes(1)
+  })
+
+  test("stores how much was charged, for the admin revenue numbers", async () => {
+    mockGetPayment.mockImplementationOnce(() =>
+      Promise.resolve({ ok: true, status: "approved", externalReference: reference, amountCents: 4_990_000 }),
+    )
+    mockPaymentEventCreate.mockClear()
+    await POST(paymentWebhook("payment-amount"))
+    expect(mockPaymentEventCreate.mock.calls[0][0].data.amountCents).toBe(4_990_000)
   })
 
   test("keys idempotency by status, not just id — a later status for the same preapproval isn't a duplicate of an earlier one", async () => {

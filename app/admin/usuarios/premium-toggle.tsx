@@ -16,7 +16,7 @@ function tomorrowISO(): string {
 }
 
 function formatDate(iso: string): string {
-  return formatColombiaDate(iso, { day: "numeric", month: "long", year: "numeric" })
+  return formatColombiaDate(iso, { day: "numeric", month: "short", year: "numeric" })
 }
 
 export default function PremiumToggle({

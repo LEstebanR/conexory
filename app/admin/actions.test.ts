@@ -26,8 +26,21 @@ const mockFeedbackUpdateMany = mock((...args: [unknown]) => {
   void args
   return Promise.resolve({ count: 1 })
 })
+const mockExpenseCreate = mock((...args: [unknown]) => {
+  void args
+  return Promise.resolve({})
+})
+const mockExpenseUpdateMany = mock((...args: [unknown]) => {
+  void args
+  return Promise.resolve({ count: 1 })
+})
+const mockExpenseDeleteMany = mock((...args: [unknown]) => {
+  void args
+  return Promise.resolve({ count: 1 })
+})
 mock.module("@/lib/prisma", () => ({
   prisma: {
+    expense: { create: mockExpenseCreate, updateMany: mockExpenseUpdateMany, deleteMany: mockExpenseDeleteMany },
     user: { update: mockUserUpdate },
     feedback: { updateMany: mockFeedbackUpdateMany },
     subscription: { findUnique: mockSubscriptionFindUnique, update: mockSubscriptionUpdate },
@@ -46,6 +59,9 @@ const {
   updatePremiumUntil,
   updateSubscriptionPeriodEnd,
   setFeedbackResolved,
+  createExpense,
+  stopExpense,
+  deleteExpense,
 } = await import("./actions")
 
 const futureDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
@@ -58,6 +74,9 @@ beforeEach(() => {
   mockSubscriptionFindUnique.mockImplementation(() => Promise.resolve({ userId: "u1" }))
   mockSubscriptionUpdate.mockClear()
   mockFeedbackUpdateMany.mockClear()
+  mockExpenseCreate.mockClear()
+  mockExpenseUpdateMany.mockClear()
+  mockExpenseDeleteMany.mockClear()
   mockRevalidatePath.mockClear()
   mockFeedbackUpdateMany.mockImplementation(() => Promise.resolve({ count: 1 }))
 })
@@ -202,5 +221,54 @@ describe("setFeedbackResolved", () => {
     const result = await setFeedbackResolved("missing", true)
     expect(result).toEqual({ success: false, error: "Este feedback ya no existe" })
     expect(mockRevalidatePath).not.toHaveBeenCalled()
+  })
+})
+
+describe("expenses", () => {
+  function expenseForm(overrides: Record<string, string> = {}) {
+    const data = new FormData()
+    const values = { name: "Dominio", amount: "60000", currency: "COP", recurring: "false", month: "2026-12", ...overrides }
+    for (const [key, value] of Object.entries(values)) data.set(key, value)
+    return data
+  }
+
+  test("reject a non-admin session", async () => {
+    mockGetSession.mockImplementation(() => Promise.resolve({ user: { role: "user" } }))
+    expect(await createExpense({}, expenseForm())).toEqual({ error: "No autorizado" })
+    expect(await stopExpense("e1")).toEqual({ success: false, error: "No autorizado" })
+    expect(await deleteExpense("e1")).toEqual({ success: false, error: "No autorizado" })
+    expect(mockExpenseCreate).not.toHaveBeenCalled()
+    expect(mockExpenseUpdateMany).not.toHaveBeenCalled()
+    expect(mockExpenseDeleteMany).not.toHaveBeenCalled()
+  })
+
+  test("saves a valid expense and refreshes every admin tab", async () => {
+    expect(await createExpense({}, expenseForm())).toEqual({ success: true })
+    expect(mockExpenseCreate).toHaveBeenCalledWith({
+      data: { name: "Dominio", amountCop: 60_000, amountUsd: null, recurring: false, startMonth: "2026-12" },
+    })
+    expect(mockRevalidatePath).toHaveBeenCalled()
+  })
+
+  test("explains what is wrong with an invalid one", async () => {
+    expect(await createExpense({}, expenseForm({ amount: "" }))).toEqual({ error: "Escribe el valor." })
+    expect(mockExpenseCreate).not.toHaveBeenCalled()
+  })
+
+  test("only stops a monthly expense that is still running", async () => {
+    expect(await stopExpense("e1")).toEqual({ success: true })
+    expect(mockExpenseUpdateMany).toHaveBeenCalledWith({
+      where: { id: "e1", recurring: true, endMonth: null },
+      data: { endMonth: expect.stringMatching(/^\d{4}-\d{2}$/) },
+    })
+    mockExpenseUpdateMany.mockImplementationOnce(() => Promise.resolve({ count: 0 }))
+    expect(await stopExpense("e1")).toEqual({ success: false, error: "Este gasto ya no existe" })
+  })
+
+  test("deletes an expense", async () => {
+    expect(await deleteExpense("e1")).toEqual({ success: true })
+    expect(await deleteExpense("")).toEqual({ success: false, error: "Solicitud inválida" })
+    mockExpenseDeleteMany.mockImplementationOnce(() => Promise.resolve({ count: 0 }))
+    expect(await deleteExpense("e1")).toEqual({ success: false, error: "Este gasto ya no existe" })
   })
 })
