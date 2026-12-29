@@ -1,21 +1,27 @@
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import Image from "next/image"
+import { Check, Contact, Eye, MessageCircle, TrendingUp, Users, type LucideIcon } from "lucide-react"
 import AgentProfileMock from "@/components/agent-profile-mock"
 import { EXAMPLE_LISTING, EXAMPLE_PHOTOS } from "@/components/example-listing"
 import PhotosToChat from "@/components/photos-to-chat"
 import Reveal from "@/components/reveal"
+import Scene from "@/components/scene"
 import TrackedLink from "@/components/tracked-link"
+import TypingDots from "@/components/typing-dots"
 import { Button } from "@/components/ui/button"
 import { CONNECT_AI_PATH } from "@/lib/urls"
+import { cn } from "@/lib/utils"
+
+const mockCard = "rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 p-6"
 
 function FormMock() {
   return (
-    <div className="rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 p-6 space-y-4">
+    <Scene className={cn(mockCard, "space-y-4")}>
       <div className="grid grid-cols-3 gap-2">
-        <div className="relative aspect-square rounded-xl overflow-hidden">
+        <div className="relative aspect-square animate-pop rounded-xl overflow-hidden [animation-delay:200ms]">
           <Image src={EXAMPLE_PHOTOS.livingRoom.src} alt="Foto de la sala" fill sizes="160px" className="object-cover" />
         </div>
-        <div className="relative aspect-square rounded-xl overflow-hidden">
+        <div className="relative aspect-square animate-pop rounded-xl overflow-hidden [animation-delay:500ms]">
           <Image src={EXAMPLE_PHOTOS.kitchen.src} alt="Foto de la cocina" fill sizes="160px" className="object-cover" />
         </div>
         <div className="aspect-square rounded-xl border-2 border-dashed border-hairline-strong flex items-center justify-center text-2xl font-light text-body">
@@ -25,54 +31,84 @@ function FormMock() {
       <div className="space-y-1.5">
         <div className="h-2.5 w-16 rounded-full bg-canvas-soft" />
         <div className="h-11 rounded-lg border border-hairline-strong flex items-center px-3 text-sm font-bold text-ink">
-          {EXAMPLE_LISTING.price}
+          <span className="animate-type [animation-delay:1100ms]">{EXAMPLE_LISTING.price}</span>
         </div>
       </div>
       <div className="space-y-1.5">
         <div className="h-2.5 w-20 rounded-full bg-canvas-soft" />
         <div className="h-16 rounded-lg border border-hairline-strong p-3 space-y-1.5">
-          <div className="h-2 w-full rounded-full bg-canvas-soft" />
-          <div className="h-2 w-4/5 rounded-full bg-canvas-soft" />
+          <div className="h-2 w-full animate-type rounded-full bg-surface-pressed [animation-delay:2100ms]" />
+          <div className="h-2 w-4/5 animate-type rounded-full bg-surface-pressed [animation-delay:2700ms]" />
         </div>
       </div>
-      <div className="h-11 rounded-full bg-ink flex items-center justify-center text-sm font-semibold text-white">
-        Publicar propiedad
+      <div className="relative h-11 animate-press rounded-full bg-ink text-sm font-semibold text-white [animation-delay:3800ms]">
+        <span aria-hidden className="absolute inset-0 flex animate-fade-out items-center justify-center [animation-delay:3900ms]">
+          Publicar propiedad
+        </span>
+        <span className="absolute inset-0 flex animate-fade-in items-center justify-center gap-2 [animation-delay:4100ms]">
+          <Check className="h-4 w-4" strokeWidth={2.5} />
+          Propiedad publicada
+        </span>
       </div>
-    </div>
+    </Scene>
   )
 }
 
+const STATS: { icon: LucideIcon; label: string; value: number; delta?: number }[] = [
+  { icon: Eye, label: "Visitas totales", value: 41 },
+  { icon: Eye, label: "Esta semana", value: 29, delta: 17 },
+  { icon: MessageCircle, label: "Clics WhatsApp", value: 14 },
+  { icon: Users, label: "Redes", value: 13 },
+  { icon: Contact, label: "Contacto", value: 10 },
+]
+
 function AnalyticsMock() {
   return (
-    <div className="rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 overflow-hidden">
-      <Image
-        src="/marketing/analytics-panel.png"
-        alt="Panel de estadísticas de una propiedad en Conexory: visitas, clics de WhatsApp, redes y contacto"
-        width={1408}
-        height={284}
-        sizes="(max-width: 1024px) 100vw, 500px"
-        className="w-full h-auto"
-      />
-    </div>
+    <Scene className={mockCard}>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3">
+        {STATS.map(({ icon: Icon, label, value, delta }, i) => (
+          <div key={label} className="space-y-1">
+            <dt className="flex items-center gap-1.5 text-xs font-medium text-body">
+              <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />
+              {label}
+            </dt>
+            <dd className="flex items-end gap-1.5">
+              <span className="sr-only">{value}</span>
+              <span
+                aria-hidden
+                className="count-up animate-count text-4xl font-bold text-ink tabular-nums"
+                style={{ "--count": value, animationDelay: `${200 + i * 150}ms` } as CSSProperties}
+              />
+              {delta && (
+                <span className="mb-1 flex animate-pop items-center gap-0.5 text-xs font-bold text-ink [animation-delay:1700ms]">
+                  <TrendingUp className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />+{delta}
+                </span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Scene>
   )
 }
 
 function ChatMock() {
   return (
-    <div className="rounded-2xl border border-hairline bg-white shadow-xl shadow-black/5 p-6 space-y-5">
+    <Scene className={cn(mockCard, "space-y-5")}>
       <div className="ml-auto w-fit max-w-[85%] space-y-2">
-        <div className="relative ml-auto h-24 w-32 rounded-2xl overflow-hidden">
+        <div className="relative ml-auto h-24 w-32 animate-pop rounded-2xl overflow-hidden [animation-delay:200ms]">
           <Image src={EXAMPLE_PHOTOS.kitchen.src} alt="Foto adjunta en el chat" fill sizes="128px" className="object-cover" />
         </div>
-        <p className="rounded-2xl bg-canvas-soft px-4 py-3 text-sm text-ink">
+        <p className="animate-fade-up rounded-2xl bg-canvas-soft px-4 py-3 text-sm text-ink [animation-delay:600ms]">
           Agrega esta foto a mi apartamento de El Poblado y baja el precio a {EXAMPLE_LISTING.price}
         </p>
       </div>
-      <div className="space-y-3">
-        <p className="text-sm text-ink leading-relaxed">
+      <div className="relative space-y-3">
+        <TypingDots className="absolute top-0 left-0 [animation-delay:1500ms]" />
+        <p className="animate-fade-up text-sm text-ink leading-relaxed [animation-delay:2600ms]">
           Listo. El apartamento de El Poblado ya tiene 4 fotos y el nuevo precio es {EXAMPLE_LISTING.price}.
         </p>
-        <div className="flex items-center gap-3 rounded-xl border border-hairline p-3">
+        <div className="flex animate-fade-up items-center gap-3 rounded-xl border border-hairline p-3 [animation-delay:3100ms]">
           <div className="relative h-14 w-14 flex-shrink-0 rounded-lg overflow-hidden">
             <Image src={EXAMPLE_PHOTOS.balcony.src} alt={EXAMPLE_LISTING.name} fill sizes="56px" className="object-cover" />
           </div>
@@ -82,7 +118,7 @@ function ChatMock() {
           </div>
         </div>
       </div>
-    </div>
+    </Scene>
   )
 }
 

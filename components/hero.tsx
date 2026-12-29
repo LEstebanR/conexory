@@ -41,7 +41,7 @@ export default function Hero() {
               segundos
               <svg
                 aria-hidden="true"
-                className="absolute -bottom-2 sm:-bottom-3 left-0 w-full text-ink"
+                className="absolute -bottom-2 sm:-bottom-3 left-0 w-full animate-type text-ink [animation-delay:600ms] [animation-timing-function:ease-out]"
                 height="14"
                 viewBox="0 0 200 14"
                 fill="none"

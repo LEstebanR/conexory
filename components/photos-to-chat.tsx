@@ -2,6 +2,8 @@ import Image from "next/image"
 import { Check } from "lucide-react"
 import { EXAMPLE_LISTING, EXAMPLE_PHOTOS } from "@/components/example-listing"
 import PhoneFrame from "@/components/phone-frame"
+import Scene from "@/components/scene"
+import TypingDots from "@/components/typing-dots"
 import { cn } from "@/lib/utils"
 
 const { balcony, livingRoom, diningRoom, kitchen } = EXAMPLE_PHOTOS
@@ -22,6 +24,9 @@ const CAMERA_ROLL: { photo: { src: string }; focus: string; zoom: number; pick?:
   { photo: livingRoom, focus: "60% 75%", zoom: 2.4 },
   { photo: balcony, focus: "50% 20%", zoom: 1.6 },
   { photo: kitchen, focus: "60% 90%", zoom: 1.7 },
+  { photo: diningRoom, focus: "50% 30%", zoom: 1.5 },
+  { photo: livingRoom, focus: "30% 30%", zoom: 1.6 },
+  { photo: kitchen, focus: "10% 20%", zoom: 1.5 },
 ]
 
 function CameraRoll() {
@@ -40,7 +45,10 @@ function CameraRoll() {
               style={{ objectPosition: focus, transformOrigin: focus, transform: `scale(${zoom})` }}
             />
             {pick && (
-              <span className="absolute right-1.5 bottom-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-ink text-[10px] font-bold text-white">
+              <span
+                className="absolute right-1.5 bottom-1.5 flex h-5 w-5 animate-pop items-center justify-center rounded-full border border-white bg-ink text-[10px] font-bold text-white"
+                style={{ animationDelay: `${500 + pick * 350}ms` }}
+              >
                 {pick}
               </span>
             )}
@@ -61,10 +69,10 @@ function ClientChat() {
         <p className="text-sm font-bold text-ink">Camila, clienta</p>
       </div>
       <div className="space-y-2.5 p-3 text-[13px] leading-snug">
-        <p className="w-fit max-w-[85%] rounded-2xl rounded-bl-md bg-canvas-soft px-3 py-2 text-ink">
+        <p className="w-fit max-w-[85%] animate-fade-up rounded-2xl rounded-bl-md bg-canvas-soft px-3 py-2 text-ink [animation-delay:200ms]">
           Hola, ¿tienes algo en El Poblado?
         </p>
-        <div className="ml-auto w-[88%] overflow-hidden rounded-2xl rounded-br-md bg-ink text-white">
+        <div className="ml-auto w-[88%] animate-fade-up overflow-hidden rounded-2xl rounded-br-md bg-ink text-white [animation-delay:2100ms]">
           <div className="relative aspect-[16/10]">
             <Image src={balcony.src} alt="" fill sizes="256px" className="object-cover" />
           </div>
@@ -77,10 +85,13 @@ function ClientChat() {
             </p>
           </div>
         </div>
-        <p className="w-fit max-w-[85%] rounded-2xl rounded-bl-md bg-canvas-soft px-3 py-2 text-ink">
-          ¡Me encantó! ¿Lo vemos mañana?
-        </p>
-        <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-ink px-3 py-2 text-white">
+        <div className="relative">
+          <TypingDots className="absolute top-0 left-0 [animation-delay:2900ms]" />
+          <p className="w-fit max-w-[85%] animate-fade-up rounded-2xl rounded-bl-md bg-canvas-soft px-3 py-2 text-ink [animation-delay:3900ms]">
+            ¡Me encantó! ¿Lo vemos mañana?
+          </p>
+        </div>
+        <p className="ml-auto w-fit max-w-[85%] animate-fade-up rounded-2xl rounded-br-md bg-ink px-3 py-2 text-white [animation-delay:4700ms]">
           Claro, a las 10 te espero.
         </p>
       </div>
@@ -103,14 +114,16 @@ export default function PhotosToChat() {
       <div
         role="img"
         aria-label="Tres fotos elegidas en el celular del agente se convierten en un link con foto y precio en el chat de su clienta"
-        className="relative mx-auto h-[29rem] w-full max-w-[21rem] sm:h-[31rem] sm:max-w-[31rem] lg:h-[34rem]"
+        className="mx-auto w-full max-w-[21rem] sm:max-w-[31rem]"
       >
-        <PhoneFrame className="absolute top-24 left-0 h-[34rem] w-52 sm:top-28 sm:left-4 sm:w-60 lg:top-32">
-          <CameraRoll />
-        </PhoneFrame>
-        <PhoneFrame className="absolute top-10 right-0 h-[34rem] w-56 sm:right-4 sm:w-64 lg:top-14">
-          <ClientChat />
-        </PhoneFrame>
+        <Scene className="relative h-[32rem] lg:h-[34rem]">
+          <PhoneFrame className="absolute top-24 left-0 h-[34rem] w-52 sm:top-28 sm:left-4 sm:w-60 lg:top-32">
+            <CameraRoll />
+          </PhoneFrame>
+          <PhoneFrame className="absolute top-10 right-0 h-[34rem] w-56 sm:right-4 sm:w-64 lg:top-14">
+            <ClientChat />
+          </PhoneFrame>
+        </Scene>
       </div>
     </div>
   )
