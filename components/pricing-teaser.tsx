@@ -44,7 +44,7 @@ const plans = [
 
 export default function PricingTeaser() {
   return (
-    <section id="pricing" className="py-24 bg-canvas-softer">
+    <section id="pricing" className="py-24 bg-white">
       <div className="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal className="text-center mb-12">
           <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink leading-none">

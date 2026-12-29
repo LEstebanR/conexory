@@ -82,8 +82,8 @@ export default async function Home() {
       <Hero />
       <Features />
       <FeaturedProperties properties={featuredProperties} />
-      <FAQ />
       <PricingTeaser />
+      <FAQ />
       <SignupCTA />
       <Footer />
       <AccountDeletedToast />

@@ -3,7 +3,10 @@ import { Check } from "lucide-react"
 import { EXAMPLE_LISTING, EXAMPLE_PHOTOS } from "@/components/example-listing"
 import PhoneFrame from "@/components/phone-frame"
 import Scene from "@/components/scene"
+import TrackedLink from "@/components/tracked-link"
 import TypingDots from "@/components/typing-dots"
+import { Button } from "@/components/ui/button"
+import { EXAMPLE_PROPERTY_PATH } from "@/lib/urls"
 import { cn } from "@/lib/utils"
 
 const { balcony, livingRoom, diningRoom, kitchen } = EXAMPLE_PHOTOS
@@ -101,7 +104,7 @@ function ClientChat() {
 
 export default function PhotosToChat() {
   return (
-    <div className="grid overflow-hidden rounded-3xl bg-ink lg:grid-cols-[1fr_1.1fr]">
+    <div className="grid overflow-clip rounded-3xl bg-ink lg:grid-cols-[1fr_1.1fr]">
       <div className="px-6 pt-12 sm:px-12 lg:self-center lg:py-16 lg:pr-4 lg:pl-14">
         <h2 className="text-4xl font-bold leading-none text-white sm:text-5xl lg:text-6xl">
           De las fotos en tu celular <span className="block text-mute">al chat de tu cliente.</span>
@@ -109,6 +112,11 @@ export default function PhotosToChat() {
         <p className="mt-6 max-w-sm text-lg leading-relaxed text-white/80">
           Tu cliente recibe la foto, el precio y tu contacto en un solo link. Lo abre sin registrarse.
         </p>
+        <Button size="lg" variant="secondary" className="mt-8 border-0" asChild>
+          <TrackedLink href={EXAMPLE_PROPERTY_PATH} cta="example_property" location="features">
+            Mira cómo la ve tu cliente
+          </TrackedLink>
+        </Button>
       </div>
 
       <div
