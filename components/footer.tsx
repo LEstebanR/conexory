@@ -77,7 +77,7 @@ export default function Footer() {
             </Link>
             <p className="text-mute text-sm leading-relaxed max-w-xs">
               La forma más rápida de crear y compartir propiedades en Colombia.
-              Hecho para asesores inmobiliarios en Colombia.
+              Hecho para asesores inmobiliarios.
             </p>
             <div className="flex items-center gap-2">
               <a
