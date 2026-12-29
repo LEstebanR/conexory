@@ -2,12 +2,16 @@ import { FREE_PROPERTY_LIMIT, PRO_PRICE_LABEL, PRO_PROPERTY_LIMIT } from "@/lib/
 
 export const faqs = [
   {
+    q: "¿Conexory reemplaza a los portales inmobiliarios?",
+    a: "No, se complementan. En un portal te encuentran clientes nuevos; con tu link, el cliente ve solo tu propiedad y te escribe directo a ti.",
+  },
+  {
     q: "¿Mis clientes necesitan registrarse para ver la propiedad?",
     a: "No. Tu cliente abre el link y ve la propiedad al instante, sin crear cuenta ni descargar nada.",
   },
   {
     q: "¿Puedo compartir una propiedad sin que se vean mis datos de contacto?",
-    a: "Sí. Cada propiedad tiene dos links: uno con tu nombre y contacto, y otro sin ellos.",
+    a: "Sí. Cada propiedad tiene dos links: uno con tu nombre y contacto, y otro sin ellos, útil cuando se la pasas a un colega.",
   },
   {
     q: "¿Puedo usar Conexory si tengo muchas propiedades?",
@@ -16,9 +20,5 @@ export const faqs = [
   {
     q: "¿Puedo cancelar cuando quiera?",
     a: "Sí. El plan Pro no tiene permanencia: cancelas desde tu cuenta y no se te cobra el siguiente mes.",
-  },
-  {
-    q: "¿Puedo manejar mis propiedades desde ChatGPT o Claude?",
-    a: "Sí. Conectas tu cuenta una sola vez y desde el chat publicas, editas u ocultas propiedades. Conexory no cobra por la conexión, aunque ChatGPT puede limitarla según tu plan.",
   },
 ]

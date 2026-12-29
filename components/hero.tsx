@@ -9,10 +9,11 @@ export default function Hero() {
     <section className="pt-28 pb-10 lg:pt-28 lg:pb-12 bg-white">
       <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 grid lg:grid-cols-[1.1fr_1fr] gap-14 lg:gap-12 items-center">
         <div>
-          <h1 className="font-display text-5xl sm:text-6xl xl:text-7xl font-bold leading-none text-ink text-balance">
-            No mandes 15 fotos. Manda{" "}
+          <p className="mb-5 text-sm font-semibold text-body sm:text-base">Para asesores inmobiliarios en Colombia</p>
+          <h1 className="font-display text-5xl max-[374px]:text-4xl sm:text-6xl xl:text-7xl font-bold leading-none text-ink text-balance">
+            Cada propiedad, en{" "}
             <span className="relative whitespace-nowrap">
-              un link.
+              un solo link.
               <svg
                 aria-hidden="true"
                 className="absolute -bottom-2 sm:-bottom-3 left-0 w-full animate-type text-ink [animation-delay:600ms] [animation-timing-function:ease-out]"
@@ -32,7 +33,7 @@ export default function Hero() {
           </h1>
 
           <p className="text-lg sm:text-xl text-body leading-relaxed max-w-xl mt-8">
-            Publica tu propiedad en menos de 60 segundos y compártela por WhatsApp con fotos, precio y tu contacto.
+            Tu cliente ve fotos, precio y ubicación sin preguntarte dato por dato. La publicas en menos de 60 segundos y la mandas por WhatsApp.
           </p>
 
           <div
