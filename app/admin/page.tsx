@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Users, Building2, Zap, TrendingUp, Layers, ListChecks, Eye, Inbox } from "lucide-react"
+import { Users, Building2, Zap, TrendingUp, Layers, ListChecks, Eye, Inbox, Phone } from "lucide-react"
 import { prisma } from "@/lib/prisma"
 import { requireAdmin } from "@/lib/require-admin"
 import { DEMO_ROLE, LISTED_PROPERTY, REAL_USER } from "@/lib/demo-account"
@@ -119,6 +119,8 @@ export default async function AdminPage() {
     publishedProperties,
     propertiesByType,
     topVisitedPropertyVisits,
+    usersWithPhone,
+    newUsersWithPhone30d,
   ] = await Promise.all([
     prisma.user.count({ where: REAL_USER }),
     prisma.user.count({ where: { ...REAL_USER, createdAt: { gte: week } } }),
@@ -137,6 +139,10 @@ export default async function AdminPage() {
       _count: { propertyId: true },
       orderBy: { _count: { propertyId: "desc" } },
       take: 10,
+    }),
+    prisma.user.count({ where: { ...REAL_USER, AND: [{ phone: { not: null } }, { phone: { not: "" } }] } }),
+    prisma.user.count({
+      where: { ...REAL_USER, createdAt: { gte: month }, AND: [{ phone: { not: null } }, { phone: { not: "" } }] },
     }),
   ])
 
@@ -191,6 +197,10 @@ export default async function AdminPage() {
             <MiniStat label="Nuevos (7 días)" value={newUsers7d} />
             <MiniStat label="Con propiedad publicada" value={usersWithPublishedProperty} />
           </div>
+          <Card title="Con teléfono (WhatsApp)" icon={Phone}>
+            <DistributionRow label="Todos" count={usersWithPhone} total={totalUsers} />
+            <DistributionRow label="Nuevos (30 días)" count={newUsersWithPhone30d} total={newUsers30d} emphasize />
+          </Card>
         </div>
       </div>
 

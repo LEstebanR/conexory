@@ -25,6 +25,7 @@ import { FieldError, validatePropertyInput } from "../property-form"
 import ImageUpload from "@/components/image-upload"
 import LocationSelect from "@/components/location-select"
 import { photoLimit } from "@/lib/plans"
+import { sanitizePhoneInput } from "@/lib/phone"
 import { PROPERTY_TYPES, TRANSACTION_TYPES, DEFAULT_TRANSACTION_TYPE } from "@/lib/property-types"
 
 const MapPicker = dynamic(() => import("@/components/map-picker"), { ssr: false })
@@ -85,7 +86,7 @@ function FieldLabel({
   )
 }
 
-export default function NewPropertyForm({ isPremium }: { isPremium: boolean }) {
+export default function NewPropertyForm({ isPremium, askWhatsapp }: { isPremium: boolean; askWhatsapp: boolean }) {
   const [type, setType] = useState("")
   const [transactionType, setTransactionType] = useState(DEFAULT_TRANSACTION_TYPE)
   const [title, setTitle] = useState("")
@@ -108,6 +109,7 @@ export default function NewPropertyForm({ isPremium }: { isPremium: boolean }) {
   const [latitude, setLatitude] = useState<number | null>(null)
   const [longitude, setLongitude] = useState<number | null>(null)
   const [showContact, setShowContact] = useState(false)
+  const [whatsapp, setWhatsapp] = useState("")
   const [imageUrls, setImageUrls] = useState<string[]>([])
   const [isUploading, setIsUploading] = useState(false)
   const [error, setError] = useState("")
@@ -168,6 +170,13 @@ export default function NewPropertyForm({ isPremium }: { isPremium: boolean }) {
       return
     }
 
+    if (whatsapp && whatsapp.length !== 10) {
+      setFieldErrors({ whatsapp: "Escribe los 10 dígitos, sin +57. Ej: 3001234567" })
+      setError("Revisa los campos marcados en rojo.")
+      document.getElementById("property-whatsapp")?.scrollIntoView({ behavior: "smooth", block: "center" })
+      return
+    }
+
     setFieldErrors({})
 
     startTransition(async () => {
@@ -176,7 +185,7 @@ export default function NewPropertyForm({ isPremium }: { isPremium: boolean }) {
       // keeps its state, so the user can press Publish again.
       let result: Awaited<ReturnType<typeof createProperty>>
       try {
-        result = await createProperty(data)
+        result = await createProperty(data, whatsapp)
       } catch (err) {
         if (unstable_isUnrecognizedActionError(err)) {
           setError("La página quedó desactualizada. Recárgala para publicar (perderás lo escrito).")
@@ -545,6 +554,28 @@ export default function NewPropertyForm({ isPremium }: { isPremium: boolean }) {
 
         {/* Contact info */}
         <SectionCard title="Datos de contacto">
+          {askWhatsapp && (
+            <div className="space-y-1.5 mb-5">
+              <label htmlFor="property-whatsapp" className="block text-sm font-semibold text-ink">
+                Tu WhatsApp
+                <span className="ml-1.5 text-xs font-normal text-body">Opcional</span>
+              </label>
+              <Input
+                id="property-whatsapp"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                placeholder="Ej. 3001234567"
+                value={whatsapp}
+                onChange={(e) => { setWhatsapp(sanitizePhoneInput(e.target.value)); clearError("whatsapp") }}
+                className="h-11"
+              />
+              <p className="text-xs text-body">
+                Con tu número, la ficha muestra un botón de WhatsApp en vez del correo. Solo el número local, sin +57. Lo puedes cambiar en Ajustes.
+              </p>
+              <FieldError message={fieldErrors.whatsapp} />
+            </div>
+          )}
           <label className="flex items-start gap-3 cursor-pointer group select-none">
             <div className="relative flex-shrink-0 mt-0.5">
               <input

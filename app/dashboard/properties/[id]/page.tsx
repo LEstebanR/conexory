@@ -14,6 +14,7 @@ import { hasProAccess, propertyLimit, pinnedLimit } from "@/lib/plans"
 import { DEFAULT_ACCENT_COLOR } from "@/lib/flyer-options"
 import SharePanel from "./share-panel"
 import ShareReadyBanner from "./share-ready-banner"
+import MissingPhoneNotice from "./missing-phone-notice"
 import PropertyCarousel from "@/components/property-carousel"
 import PropertyVideo from "@/components/property-video"
 import PropertyActions from "./property-actions"
@@ -41,7 +42,7 @@ export default async function PropertyDetailPage({
     prisma.propertyVisit.count({ where: { propertyId: id, createdAt: { gte: twoWeeksAgo, lt: weekAgo } } }),
     prisma.property.count({ where: { userId: session.user.id, published: true, id: { not: id } } }),
     prisma.property.count({ where: { userId: session.user.id, pinnedAt: { not: null }, id: { not: id } } }),
-    prisma.user.findUnique({ where: { id: session.user.id }, select: { brandColor: true } }),
+    prisma.user.findUnique({ where: { id: session.user.id }, select: { brandColor: true, phone: true } }),
   ])
 
   if (!property) notFound()
@@ -118,6 +119,8 @@ export default async function PropertyDetailPage({
           />
         </div>
       </div>
+
+      {property.published && !agent?.phone && <MissingPhoneNotice />}
 
       {nueva === "1" && property.published && (
         <ShareReadyBanner

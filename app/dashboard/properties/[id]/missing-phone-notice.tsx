@@ -1,0 +1,24 @@
+import Link from "next/link"
+import { Phone } from "lucide-react"
+import { Button } from "@/components/ui/button"
+
+export default function MissingPhoneNotice() {
+  return (
+    <div className="mb-4 flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-warning-200 bg-warning-50 px-5 py-4">
+      <div className="flex flex-1 min-w-0 items-start gap-3">
+        <span className="inline-flex w-10 h-10 flex-shrink-0 items-center justify-center rounded-xl bg-warning-100">
+          <Phone className="w-5 h-5 text-warning-500" strokeWidth={1.75} />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-warning-900">Tu ficha no tiene botón de WhatsApp</p>
+          <p className="text-xs text-warning-700 mt-0.5">
+            Sin teléfono, tus clientes solo pueden escribirte por correo. Agrega tu WhatsApp en Ajustes para que te contacten con un toque.
+          </p>
+        </div>
+      </div>
+      <Button size="sm" className="flex-shrink-0" asChild>
+        <Link href="/dashboard/settings#phone">Agregar mi WhatsApp</Link>
+      </Button>
+    </div>
+  )
+}

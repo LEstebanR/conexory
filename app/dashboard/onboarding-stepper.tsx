@@ -1,39 +1,18 @@
 import Link from "next/link"
 import { Check } from "lucide-react"
+import { onboardingSteps, type OnboardingProgress } from "@/lib/onboarding"
 import { cn } from "@/lib/utils"
 
-type Step = {
-  n: number
-  label: string
-  href: string | null
-  done: boolean
-}
-
 export default function OnboardingStepper({
-  firstPropertyCreated,
-  firstPropertyShared,
+  progress,
   firstPropertyId,
   className,
 }: {
   className?: string
-  firstPropertyCreated: boolean
-  firstPropertyShared: boolean
+  progress: OnboardingProgress
   firstPropertyId: string | null
 }) {
-  const steps: Step[] = [
-    {
-      n: 1,
-      label: "Crear mi primera propiedad",
-      href: "/dashboard/properties/new",
-      done: firstPropertyCreated,
-    },
-    {
-      n: 2,
-      label: "Compartir mi primera propiedad",
-      href: firstPropertyId ? `/dashboard/properties/${firstPropertyId}` : null,
-      done: firstPropertyShared,
-    },
-  ]
+  const steps = onboardingSteps(progress, firstPropertyId)
 
   // The current step is the first incomplete one; earlier-but-undone steps after
   // it (or steps without a destination yet) are locked.

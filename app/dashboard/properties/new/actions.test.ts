@@ -24,6 +24,10 @@ const mockPropertyCreate = mock((...args: [{ data: { userId: string } }]) => {
   return Promise.resolve({ id: "prop-1" })
 })
 const mockUserFindUnique = mock(() => Promise.resolve<{ bioEn: string | null } | null>(null))
+const mockUserUpdateMany = mock((...args: unknown[]) => {
+  void args
+  return Promise.resolve({ count: 1 })
+})
 
 mock.module("@/lib/prisma", () => ({
   prisma: {
@@ -32,7 +36,7 @@ mock.module("@/lib/prisma", () => ({
       findUnique: mockPropertyFindUnique,
       create: mockPropertyCreate,
     },
-    user: { findUnique: mockUserFindUnique },
+    user: { findUnique: mockUserFindUnique, updateMany: mockUserUpdateMany },
   },
 }))
 
@@ -170,6 +174,39 @@ describe("createProperty", () => {
     expect(result.success).toBe(false)
     expect(mockConsoleError).toHaveBeenCalledTimes(1)
     mockPropertyCreate.mockImplementation(() => Promise.resolve({ id: "prop-1" }))
+  })
+
+  test("rejects a mistyped WhatsApp before creating the property", async () => {
+    mockPropertyCreate.mockClear()
+    mockUserUpdateMany.mockClear()
+    const result = await createProperty(validInput, "30012")
+    expect(result.success).toBe(false)
+    if (!result.success) expect(result.error).toMatch(/WhatsApp/)
+    expect(mockPropertyCreate).not.toHaveBeenCalled()
+    expect(mockUserUpdateMany).not.toHaveBeenCalled()
+  })
+
+  test("saves the WhatsApp only when the agent has no phone yet", async () => {
+    mockUserUpdateMany.mockClear()
+    const result = await createProperty(validInput, "+57 300 123 4567")
+    expect(result.success).toBe(true)
+    expect(mockUserUpdateMany).toHaveBeenCalledWith({
+      where: { id: "u1", OR: [{ phone: null }, { phone: "" }] },
+      data: { phone: "3001234567", phoneIsWhatsapp: true },
+    })
+  })
+
+  test("does not touch the phone when no WhatsApp is given", async () => {
+    mockUserUpdateMany.mockClear()
+    await createProperty(validInput)
+    expect(mockUserUpdateMany).not.toHaveBeenCalled()
+  })
+
+  test("still succeeds when saving the WhatsApp fails", async () => {
+    mockConsoleError.mockClear()
+    mockUserUpdateMany.mockImplementationOnce(() => Promise.reject(new Error("db blip")))
+    const result = await createProperty(validInput, "3001234567")
+    expect(result.success).toBe(true)
   })
 
   test("pro user can exceed free photo limit up to pro limit", async () => {

@@ -27,3 +27,45 @@ export function parseOnboarding(value: unknown): OnboardingState {
   }
   return result
 }
+
+export type OnboardingStep = {
+  n: number
+  label: string
+  href: string | null
+  done: boolean
+}
+
+export type OnboardingProgress = {
+  firstPropertyCreated: boolean
+  firstPropertyShared: boolean
+  // Derived from the saved phone, not persisted: removing the number brings the
+  // step back, since the public page loses its WhatsApp button too.
+  hasPhone: boolean
+}
+
+export function onboardingSteps(progress: OnboardingProgress, firstPropertyId: string | null): OnboardingStep[] {
+  return [
+    {
+      n: 1,
+      label: "Crear mi primera propiedad",
+      href: "/dashboard/properties/new",
+      done: progress.firstPropertyCreated,
+    },
+    {
+      n: 2,
+      label: "Compartir mi primera propiedad",
+      href: firstPropertyId ? `/dashboard/properties/${firstPropertyId}` : null,
+      done: progress.firstPropertyShared,
+    },
+    {
+      n: 3,
+      label: "Agrega tu WhatsApp",
+      href: "/dashboard/settings#phone",
+      done: progress.hasPhone,
+    },
+  ]
+}
+
+export function isOnboardingComplete(progress: OnboardingProgress): boolean {
+  return progress.firstPropertyCreated && progress.firstPropertyShared && progress.hasPhone
+}
