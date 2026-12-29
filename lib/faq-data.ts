@@ -15,7 +15,7 @@ export const faqs = [
   },
   {
     q: "¿Puedo cancelar cuando quiera?",
-    a: "Sí. El plan Pro no tiene permanencia: cancelas desde tu perfil y no se te cobra el siguiente mes.",
+    a: "Sí. El plan Pro no tiene permanencia: cancelas desde tu cuenta y no se te cobra el siguiente mes.",
   },
   {
     q: "¿Puedo manejar mis propiedades desde ChatGPT o Claude?",

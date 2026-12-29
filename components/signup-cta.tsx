@@ -12,7 +12,7 @@ export default function SignupCTA() {
         </h2>
 
         <p className="text-xl text-white/80 mb-12 max-w-xl mx-auto leading-relaxed">
-          Crea tu primera propiedad y compártela en menos de 60 segundos.
+          Publica tu primera propiedad gratis y compártela en menos de 60 segundos.
         </p>
 
         <Button

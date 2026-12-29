@@ -1,6 +1,7 @@
 import HeroListing from "@/components/hero-listing";
 import { Button } from "@/components/ui/button";
 import TrackedLink from "@/components/tracked-link";
+import { FREE_PROPERTY_LIMIT } from "@/lib/plans";
 import { FLYER_TOOL_PATH } from "@/lib/urls";
 
 function ListingMock() {
@@ -83,7 +84,7 @@ export default function Hero() {
             className="text-sm text-body mt-5 animate-fade-up"
             style={{ animationDelay: "300ms" }}
           >
-            Gratis para siempre · Sin tarjeta de crédito
+            {FREE_PROPERTY_LIMIT} propiedades gratis para siempre · Sin tarjeta de crédito
           </p>
         </div>
 

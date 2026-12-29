@@ -124,23 +124,23 @@ function ChatMock() {
 
 const blocks: { title: string; description: string; mock: ReactNode; cta?: ReactNode }[] = [
   {
-    title: "Un formulario, nada más.",
-    description: "Fotos, precio y una breve descripción. Publicas desde tu celular y editas cuando quieras.",
+    title: "Publica en menos de 60 segundos.",
+    description: "Fotos, precio y los datos básicos. Todo desde tu celular, y lo editas cuando quieras.",
     mock: <FormMock />,
   },
   {
     title: "Tu portafolio en una página.",
-    description: "Todas tus propiedades activas en un solo link, con tu nombre y tu foto.",
+    description: "Un solo link con tu nombre, tu foto y todas tus propiedades activas. Ideal para tu perfil de Instagram.",
     mock: <AgentProfileMock />,
   },
   {
-    title: "Sabes qué propiedad interesa.",
+    title: "Descubre qué propiedad interesa más.",
     description: "Mira las visitas de cada propiedad y, con Pro, los clics en WhatsApp, redes y contacto.",
     mock: <AnalyticsMock />,
   },
   {
-    title: "Pídelo desde ChatGPT o Claude.",
-    description: "Publica una propiedad, cambia un precio o pregunta cuál tuvo más visitas, con tus palabras.",
+    title: "Maneja tus propiedades desde ChatGPT o Claude.",
+    description: "Pide con tus palabras que publique una propiedad, cambie un precio o te diga cuál tuvo más visitas.",
     mock: <ChatMock />,
     cta: (
       <Button size="lg" variant="secondary" className="mt-8" asChild>
