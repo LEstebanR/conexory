@@ -8,6 +8,7 @@ import { AlertCircle, ArrowRight, Check, Download, ImagePlus, Loader2, Sparkles,
 import { Button } from "@/components/ui/button"
 import { ColorInput } from "@/components/ui/color-input"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import { attributedHref } from "@/lib/attribution"
 import {
   DEFAULT_ACCENT_COLOR,
@@ -69,9 +70,6 @@ function Field({ label, htmlFor, hint, children }: { label: string; htmlFor: str
     </div>
   )
 }
-
-const selectClass =
-  "flex h-11 w-full rounded-lg border border-hairline-strong bg-white px-4 py-2 text-sm text-ink outline-none focus:ring-2 focus:ring-ink focus:border-ink"
 
 export default function FlyerGenerator() {
   const [template, setTemplate] = useState<PublicFlyerTemplate>(PUBLIC_FLYER_TEMPLATE_IDS[0])
@@ -250,22 +248,22 @@ export default function FlyerGenerator() {
           </Field>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Tipo de propiedad" htmlFor="type">
-              <select id="type" name="type" required defaultValue="apartment" className={selectClass}>
+              <Select id="type" name="type" required defaultValue="apartment">
                 {PROPERTY_TYPES.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="Operación" htmlFor="transactionType">
-              <select id="transactionType" name="transactionType" required defaultValue="sale" className={selectClass}>
+              <Select id="transactionType" name="transactionType" required defaultValue="sale">
                 {TRANSACTION_TYPES.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           </div>
           <Field label="Precio (COP)" htmlFor="price" hint={price ? formatCOP(Number(price)) : "Solo números, sin puntos."}>
