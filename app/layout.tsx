@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: { absolute: HOME_TITLE },
     description:
-      "Crea la ficha de tu propiedad en 60 segundos y compártela por WhatsApp. Diseñado para agentes colombianos.",
+      "Crea la ficha de tu propiedad en 60 segundos y compártela por WhatsApp. Diseñado para asesores inmobiliarios colombianos.",
   },
   verification: {
     google: "3L9SqbwkEe2EMtjeK8_ife3MMmCukkGx1us6Z0f65WA",
