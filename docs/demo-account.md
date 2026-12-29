@@ -33,6 +33,10 @@ En producción lo corre solo Luis, con las variables de producción en esa termi
 
 Después de restaurar en producción, oculta y vuelve a publicar una propiedad desde el dashboard: eso limpia la caché de las fichas públicas, que el script no puede limpiar y dura hasta 24 horas.
 
+## Visitas de ejemplo
+
+El cron diario `/api/cron/lifecycle` reemplaza las visitas de las propiedades de ejemplo por otras recientes (`lib/demo-visits.ts`), para que «las más visitadas esta semana» siempre tenga respuesta. No cambia nada más: si un revisor edita o borra una propiedad, hay que correr el script.
+
 ## Cuándo se niega
 
 - La cuenta no existe o no tiene contraseña.

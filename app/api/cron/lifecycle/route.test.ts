@@ -1,5 +1,6 @@
 import { describe, test, expect, mock, beforeEach, afterAll, spyOn } from "bun:test"
 import { Prisma } from "@prisma/client"
+import * as demoVisits from "@/lib/demo-visits"
 import * as email from "@/lib/email"
 import * as errors from "@/lib/report-error"
 
@@ -30,7 +31,9 @@ mock.module("@/lib/prisma", () => ({
 
 const mockSendReengagement = spyOn(email, "sendReengagement").mockImplementation(() => Promise.resolve())
 const mockSendWinback = spyOn(email, "sendWinback").mockImplementation(() => Promise.resolve())
+const mockRefreshDemoVisits = spyOn(demoVisits, "refreshDemoVisits").mockImplementation(() => Promise.resolve(44))
 afterAll(() => {
+  mockRefreshDemoVisits.mockRestore()
   mockSendReengagement.mockRestore()
   mockSendWinback.mockRestore()
 })
@@ -60,6 +63,7 @@ beforeEach(() => {
   mockLifecycleCreate.mockClear()
   mockSendReengagement.mockClear()
   mockSendWinback.mockClear()
+  mockRefreshDemoVisits.mockClear()
 })
 
 describe("GET /api/cron/lifecycle — auth", () => {
@@ -67,6 +71,7 @@ describe("GET /api/cron/lifecycle — auth", () => {
     const res = await GET(new Request("https://conexory.com/api/cron/lifecycle"))
     expect(res.status).toBe(401)
     expect(mockUserFindMany).not.toHaveBeenCalled()
+    expect(mockRefreshDemoVisits).not.toHaveBeenCalled()
   })
 
   test("returns 401 when CRON_SECRET is unset", async () => {
@@ -133,6 +138,27 @@ describe("send failures", () => {
         expect.any(Error),
         { userId: "u1" },
       )
+    } finally {
+      mockReportError.mockRestore()
+    }
+  })
+})
+
+describe("demo visits", () => {
+  test("are refreshed on every run", async () => {
+    const body = await (await GET(authedRequest())).json()
+    expect(body.demoVisits).toBe(44)
+    expect(mockRefreshDemoVisits).toHaveBeenCalledTimes(1)
+  })
+
+  test("a failure is reported without failing the run", async () => {
+    const mockReportError = spyOn(errors, "reportError").mockImplementation(() => Promise.resolve())
+    try {
+      mockRefreshDemoVisits.mockImplementationOnce(() => Promise.reject(new Error("db down")))
+      const res = await GET(authedRequest())
+      expect(res.status).toBe(200)
+      expect(await res.json()).toMatchObject({ ok: true, demoVisits: 0 })
+      expect(mockReportError).toHaveBeenCalledWith("Demo visits refresh failed", expect.any(Error))
     } finally {
       mockReportError.mockRestore()
     }
