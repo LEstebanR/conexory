@@ -571,7 +571,7 @@ export default function NewPropertyForm({ isPremium, askWhatsapp }: { isPremium:
                 className="h-11"
               />
               <p className="text-xs text-body">
-                Con tu número, la ficha muestra un botón de WhatsApp en vez del correo. Solo el número local, sin +57. Lo puedes cambiar en Ajustes.
+                Lo guardamos como tu WhatsApp: las fichas que muestran tus datos de contacto tendrán el botón de WhatsApp. Solo el número local, sin +57. Lo puedes cambiar en Ajustes.
               </p>
               <FieldError message={fieldErrors.whatsapp} />
             </div>

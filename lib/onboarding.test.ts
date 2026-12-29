@@ -40,7 +40,7 @@ describe("parseOnboarding", () => {
   })
 })
 
-const noProgress = { firstPropertyCreated: false, firstPropertyShared: false, hasPhone: false }
+const noProgress = { firstPropertyCreated: false, firstPropertyShared: false, hasWhatsapp: false }
 
 describe("onboardingSteps", () => {
   test("adds a WhatsApp step that links to the phone field in settings", () => {
@@ -53,9 +53,9 @@ describe("onboardingSteps", () => {
     expect(steps[2].href).toBe("/dashboard/settings#phone")
   })
 
-  test("marks the WhatsApp step done only once a phone is saved", () => {
+  test("marks the WhatsApp step done only once WhatsApp is enabled", () => {
     expect(onboardingSteps(noProgress, null)[2].done).toBe(false)
-    expect(onboardingSteps({ ...noProgress, hasPhone: true }, null)[2].done).toBe(true)
+    expect(onboardingSteps({ ...noProgress, hasWhatsapp: true }, null)[2].done).toBe(true)
   })
 
   test("links the share step to the first property once it exists", () => {
@@ -65,9 +65,9 @@ describe("onboardingSteps", () => {
 })
 
 describe("isOnboardingComplete", () => {
-  test("requires the phone besides creating and sharing a property", () => {
-    const sharedWithoutPhone = { firstPropertyCreated: true, firstPropertyShared: true, hasPhone: false }
-    expect(isOnboardingComplete(sharedWithoutPhone)).toBe(false)
-    expect(isOnboardingComplete({ ...sharedWithoutPhone, hasPhone: true })).toBe(true)
+  test("requires WhatsApp besides creating and sharing a property", () => {
+    const sharedWithoutWhatsapp = { firstPropertyCreated: true, firstPropertyShared: true, hasWhatsapp: false }
+    expect(isOnboardingComplete(sharedWithoutWhatsapp)).toBe(false)
+    expect(isOnboardingComplete({ ...sharedWithoutWhatsapp, hasWhatsapp: true })).toBe(true)
   })
 })

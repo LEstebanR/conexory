@@ -17,6 +17,7 @@ import { getAppUrl } from "@/lib/urls"
 import { daysAgo, formatColombiaDate, colombiaHour } from "@/lib/dates"
 import { formatCOPCompact } from "@/lib/format"
 import { getTrial, isTrialEndingSoon, type Trial } from "@/lib/subscription"
+import { hasWhatsappContact } from "@/lib/phone"
 
 function greeting(name: string): string {
   const hour = colombiaHour()
@@ -43,7 +44,7 @@ export default async function DashboardPage({
 
   const agentProfile = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { agentSlug: true, profilePublished: true, onboarding: true, phone: true },
+    select: { agentSlug: true, profilePublished: true, onboarding: true, phone: true, phoneIsWhatsapp: true },
   })
   const onboarding = parseOnboarding(agentProfile?.onboarding)
 
@@ -97,7 +98,7 @@ export default async function DashboardPage({
   const onboardingProgress: OnboardingProgress = {
     firstPropertyCreated: onboarding.firstPropertyCreated,
     firstPropertyShared: onboarding.firstPropertyShared,
-    hasPhone: !!agentProfile?.phone,
+    hasWhatsapp: !!agentProfile && hasWhatsappContact(agentProfile),
   }
   const onboardingComplete = isOnboardingComplete(onboardingProgress)
   const firstPropertyId = hasProperty

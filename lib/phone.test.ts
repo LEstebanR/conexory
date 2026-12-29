@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test"
-import { toWhatsAppNumber, sanitizePhoneInput } from "./phone"
+import { toWhatsAppNumber, sanitizePhoneInput, hasWhatsappContact } from "./phone"
 
 describe("toWhatsAppNumber", () => {
   test("prepends the Colombia country code to a bare local number", () => {
@@ -34,5 +34,20 @@ describe("sanitizePhoneInput", () => {
 
   test("leaves a plain 10-digit local number untouched", () => {
     expect(sanitizePhoneInput("3001234567")).toBe("3001234567")
+  })
+})
+
+describe("hasWhatsappContact", () => {
+  test("is true only with a number and WhatsApp enabled", () => {
+    expect(hasWhatsappContact({ phone: "3001234567", phoneIsWhatsapp: true })).toBe(true)
+  })
+
+  test("is false for a saved phone with WhatsApp turned off", () => {
+    expect(hasWhatsappContact({ phone: "3001234567", phoneIsWhatsapp: false })).toBe(false)
+  })
+
+  test("is false without a phone, even with WhatsApp enabled", () => {
+    expect(hasWhatsappContact({ phone: null, phoneIsWhatsapp: true })).toBe(false)
+    expect(hasWhatsappContact({ phone: "", phoneIsWhatsapp: true })).toBe(false)
   })
 })

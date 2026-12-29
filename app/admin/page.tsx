@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Users, Building2, Zap, TrendingUp, Layers, ListChecks, Eye, Inbox, Phone } from "lucide-react"
+import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { requireAdmin } from "@/lib/require-admin"
 import { DEMO_ROLE, LISTED_PROPERTY, REAL_USER } from "@/lib/demo-account"
@@ -10,6 +11,8 @@ import { FREE_PROPERTY_LIMIT } from "@/lib/plans"
 import { PROPERTY_TYPE_LABELS } from "@/lib/property-types"
 import { cn } from "@/lib/utils"
 import AdminNav from "./admin-nav"
+
+const HAS_PHONE = { AND: [{ phone: { not: null } }, { phone: { not: "" } }] } satisfies Prisma.UserWhereInput
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -121,6 +124,8 @@ export default async function AdminPage() {
     topVisitedPropertyVisits,
     usersWithPhone,
     newUsersWithPhone30d,
+    usersWithWhatsapp,
+    newUsersWithWhatsapp30d,
   ] = await Promise.all([
     prisma.user.count({ where: REAL_USER }),
     prisma.user.count({ where: { ...REAL_USER, createdAt: { gte: week } } }),
@@ -140,10 +145,10 @@ export default async function AdminPage() {
       orderBy: { _count: { propertyId: "desc" } },
       take: 10,
     }),
-    prisma.user.count({ where: { ...REAL_USER, AND: [{ phone: { not: null } }, { phone: { not: "" } }] } }),
-    prisma.user.count({
-      where: { ...REAL_USER, createdAt: { gte: month }, AND: [{ phone: { not: null } }, { phone: { not: "" } }] },
-    }),
+    prisma.user.count({ where: { ...REAL_USER, ...HAS_PHONE } }),
+    prisma.user.count({ where: { ...REAL_USER, ...HAS_PHONE, createdAt: { gte: month } } }),
+    prisma.user.count({ where: { ...REAL_USER, ...HAS_PHONE, phoneIsWhatsapp: true } }),
+    prisma.user.count({ where: { ...REAL_USER, ...HAS_PHONE, phoneIsWhatsapp: true, createdAt: { gte: month } } }),
   ])
 
   const topVisitedPropertyIds = topVisitedPropertyVisits.map((v) => v.propertyId)
@@ -197,9 +202,12 @@ export default async function AdminPage() {
             <MiniStat label="Nuevos (7 días)" value={newUsers7d} />
             <MiniStat label="Con propiedad publicada" value={usersWithPublishedProperty} />
           </div>
-          <Card title="Con teléfono (WhatsApp)" icon={Phone}>
-            <DistributionRow label="Todos" count={usersWithPhone} total={totalUsers} />
-            <DistributionRow label="Nuevos (30 días)" count={newUsersWithPhone30d} total={newUsers30d} emphasize />
+          <Card title="Teléfono y WhatsApp" icon={Phone}>
+            <DistributionRow label="Con teléfono" count={usersWithPhone} total={totalUsers} />
+            <DistributionRow label="Con WhatsApp" count={usersWithWhatsapp} total={totalUsers} emphasize />
+            <DistributionRow label="Nuevos con teléfono" count={newUsersWithPhone30d} total={newUsers30d} />
+            <DistributionRow label="Nuevos con WhatsApp" count={newUsersWithWhatsapp30d} total={newUsers30d} emphasize />
+            <p className="text-xs text-body mt-2">Nuevos: registrados en los últimos 30 días.</p>
           </Card>
         </div>
       </div>

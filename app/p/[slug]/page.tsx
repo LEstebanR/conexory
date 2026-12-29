@@ -27,6 +27,7 @@ import TrackVisit from "./track-visit"
 import { socialProfileUrl } from "@/lib/social"
 import { serializeJsonLd } from "@/lib/json-ld"
 import { cn } from "@/lib/utils"
+import { hasWhatsappContact } from "@/lib/phone"
 
 
 // ── Social icon SVGs (same as agent page) ─────────────────────────────────
@@ -113,7 +114,7 @@ export async function generateMetadata({
 
   const price = `${formatCOP(property.price)}${priceSuffix(property.transactionType, english)}`
   const reachableOnWhatsapp =
-    c !== "0" && property.showContact && !!property.user.phone && property.user.phoneIsWhatsapp
+    c !== "0" && property.showContact && hasWhatsappContact(property.user)
   const descParts = [
     `${type}${location ? english ? ` in ${location}` : ` en ${location}` : ""}`,
     price,

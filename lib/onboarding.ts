@@ -38,9 +38,9 @@ export type OnboardingStep = {
 export type OnboardingProgress = {
   firstPropertyCreated: boolean
   firstPropertyShared: boolean
-  // Derived from the saved phone, not persisted: removing the number brings the
-  // step back, since the public page loses its WhatsApp button too.
-  hasPhone: boolean
+  // Derived with the same condition as the public WhatsApp button, not
+  // persisted: removing the number or turning WhatsApp off brings the step back.
+  hasWhatsapp: boolean
 }
 
 export function onboardingSteps(progress: OnboardingProgress, firstPropertyId: string | null): OnboardingStep[] {
@@ -61,11 +61,11 @@ export function onboardingSteps(progress: OnboardingProgress, firstPropertyId: s
       n: 3,
       label: "Agrega tu WhatsApp",
       href: "/dashboard/settings#phone",
-      done: progress.hasPhone,
+      done: progress.hasWhatsapp,
     },
   ]
 }
 
 export function isOnboardingComplete(progress: OnboardingProgress): boolean {
-  return progress.firstPropertyCreated && progress.firstPropertyShared && progress.hasPhone
+  return progress.firstPropertyCreated && progress.firstPropertyShared && progress.hasWhatsapp
 }
