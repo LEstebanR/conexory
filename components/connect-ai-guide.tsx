@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react"
 import CopyButton from "@/components/copy-button"
 import { Button } from "@/components/ui/button"
 import { MCP_RESOURCE_PATH } from "@/lib/oauth"
-import { CLAUDE_DIRECTORY_URL, CONNECT_AI_PATH, getAppUrl, SUPPORT_EMAIL } from "@/lib/urls"
+import { CLAUDE_DIRECTORY_URL, getAppUrl, SUPPORT_EMAIL } from "@/lib/urls"
 import { cn } from "@/lib/utils"
 import chatgptChat from "@/public/marketing/connect-ai/chatgpt-chat.png"
 import chatgptForm from "@/public/marketing/connect-ai/chatgpt-form.png"
@@ -13,20 +13,6 @@ import consentChatgpt from "@/public/marketing/connect-ai/consent-chatgpt.png"
 import consentClaude from "@/public/marketing/connect-ai/consent-claude.png"
 
 const SERVER_URL = `${getAppUrl()}${MCP_RESOURCE_PATH}`
-
-const CONNECT_PROMPT = `Quiero conectar contigo mi cuenta de Conexory, la app donde publico mis propiedades. Conexory tiene un servidor MCP remoto con inicio de sesión OAuth en esta dirección:
-
-${SERVER_URL}
-
-Si puedes agregar servidores MCP por tu cuenta, agrégalo con el nombre "Conexory" y dime cómo autorizar el acceso.
-
-Si eres Claude y no puedes agregarlo, guíame para instalarlo desde tu directorio: ${CLAUDE_DIRECTORY_URL}
-
-Si eres otro asistente y no puedes, guíame para agregarlo como conector personalizado en la configuración de esta app.
-
-Dame un solo paso a la vez, en español sencillo, y espera a que te confirme antes de seguir. La guía oficial está en ${getAppUrl()}${CONNECT_AI_PATH}
-
-No me pidas mi contraseña: solo la escribo en la página de Conexory. Cuando quede conectado, dime cuántas propiedades activas tengo.`
 
 type Step = {
   title: string
@@ -38,54 +24,48 @@ type Step = {
 
 const consentStep = (assistant: string, src: StaticImageData): Step => ({
   title: "Permite el acceso",
-  text: `Se abre Conexory. Inicia sesión si te lo pide, revisa lo que ${assistant} podrá ver y hacer, y pulsa «Permitir acceso».`,
+  text: "Entra a tu cuenta de Conexory, revisa los permisos y pulsa «Permitir acceso».",
   image: { src, alt: `Pantalla de Conexory con los permisos que pide ${assistant} y el botón Permitir acceso` },
 })
+
+const FIRST_QUESTION = "En un chat nuevo escribe: «¿Cuántas propiedades activas tengo en Conexory?»."
 
 const assistants: { id: string; name: string; requirement: string; steps: Step[] }[] = [
   {
     id: "claude",
     name: "Claude",
-    requirement:
-      "Funciona en todos los planes. Haz la conexión desde un computador. Si usas Claude con el plan de una empresa, un administrador debe agregar Conexory primero.",
+    requirement: "Funciona en todos los planes. Hazlo desde un computador.",
     steps: [
       {
-        title: "Abre Conexory en el directorio de Claude",
-        text: "Este botón te lleva a la página de Conexory en Claude. Inicia sesión en Claude si te lo pide.",
+        title: "Agrega Conexory",
+        text: "Abre Conexory en Claude y pulsa «Add» (agregar).",
         link: { href: CLAUDE_DIRECTORY_URL, label: "Abrir en Claude" },
       },
-      {
-        title: "Conéctalo",
-        text: "Pulsa «Add» (agregar). No tienes que copiar ninguna dirección.",
-      },
       consentStep("Claude", consentClaude),
-      {
-        title: "Haz tu primera pregunta",
-        text: "En un chat nuevo escribe: «¿Cuántas propiedades activas tengo en Conexory?». Si no responde con tus datos, pulsa «+», entra a «Connectors» (conectores) y activa Conexory.",
-      },
+      { title: "Haz tu primera pregunta", text: FIRST_QUESTION },
     ],
   },
   {
     id: "chatgpt",
     name: "ChatGPT",
-    requirement:
-      "OpenAI lo ofrece en Business, Enterprise y Edu, y también lo probamos con Plus. Según tu plan, ChatGPT puede limitar las acciones a solo consultas. Haz la conexión desde la versión web.",
+    requirement: "Depende de tu plan de ChatGPT. Hazlo desde un computador.",
     steps: [
       {
-        title: "Abre los complementos de ChatGPT",
-        text: "Entra a chatgpt.com/plugins, pulsa «Agregar» y elige «Agregar servidor MCP personalizado». Si usas ChatGPT en inglés, son «Add» y «Add custom MCP server». Si no ves esa opción, tu plan no la incluye.",
+        title: "Abre los complementos",
+        text: "Pulsa «Agregar» y elige «Agregar servidor MCP personalizado». Si no aparece, tu plan no lo incluye.",
+        link: { href: "https://chatgpt.com/plugins", label: "Abrir en ChatGPT" },
         image: { src: chatgptMenu, alt: "Menú Agregar de ChatGPT con la opción Agregar servidor MCP personalizado" },
       },
       {
         title: "Llena el formulario",
-        text: "En «Nombre» escribe Conexory, en «URL del servidor» pega esta dirección y deja «OAuth» en «Autenticación». Lee el aviso de riesgo, marca «Entiendo y quiero continuar» y pulsa «Crear como complemento».",
+        text: "Escribe el nombre «Conexory» y pega esta dirección en «URL del servidor». Lee el aviso, marca «Entiendo y quiero continuar» y pulsa «Crear como complemento».",
         copy: { text: SERVER_URL, label: "Copiar dirección" },
         image: { src: chatgptForm, alt: "Formulario de ChatGPT con el nombre Conexory, la dirección del servidor y OAuth" },
       },
       consentStep("ChatGPT", consentChatgpt),
       {
         title: "Haz tu primera pregunta",
-        text: "En un chat nuevo escribe: «¿Cuántas propiedades activas tengo en Conexory?».",
+        text: FIRST_QUESTION,
         image: { src: chatgptChat, alt: "ChatGPT responde cuántas propiedades activas tiene la cuenta de Conexory" },
       },
     ],
@@ -93,63 +73,49 @@ const assistants: { id: string; name: string; requirement: string; steps: Step[]
 ]
 
 const examplePrompts = [
-  "Publica en Conexory un apartamento en arriendo en Laureles, Medellín: 3 habitaciones, 2 baños, 85 m², $2.800.000.",
-  "Muéstrame mis propiedades en arriendo.",
-  "¿Cuál de mis propiedades tuvo más visitas en los últimos 7 días?",
+  "Publica un apartamento en arriendo en Laureles, Medellín: 3 habitaciones, 2 baños, 85 m², $2.800.000.",
+  "¿Cuál de mis propiedades tuvo más visitas esta semana?",
   "Baja el precio de la casa de Envigado a $620.000.000.",
-  "Dame el link del apartamento de Chapinero y escríbeme un mensaje de WhatsApp para enviárselo a un cliente.",
-  "Oculta la bodega de Itagüí, ya se arrendó.",
-  "Agrega esta foto a mi apartamento de Laureles y ponla de portada. (Solo en ChatGPT)",
-  "Revisa las descripciones de mis propiedades y dime cuáles debería mejorar.",
+  "Escríbeme un mensaje de WhatsApp con el link del apartamento de Chapinero.",
 ]
 
 const canSee = [
-  "Tu nombre, tu plan, tus límites y el link de tu perfil público, si lo publicaste",
-  "Tus propiedades y sus datos, incluidas las ocultas",
-  "Las visitas, los compartidos y los clics de contacto de cada propiedad",
+  "Tu nombre, tu plan y tu perfil público",
+  "Tus propiedades, incluidas las ocultas",
+  "Las visitas, los compartidos y los clics de contacto",
 ]
 
 const canDo = [
-  "Crear y editar tus propiedades",
-  "En ChatGPT, agregar las fotos que adjuntes en el chat",
-  "Publicarlas u ocultarlas",
-  "Borrarlas para siempre, con sus fotos y estadísticas",
+  "Crear y editar propiedades",
+  "Publicarlas, ocultarlas o borrarlas",
+  "Agregar fotos desde el chat, solo en ChatGPT",
 ]
 
 const cannotDo = [
   "Ver tu correo, tu contraseña o tus datos de pago",
-  "En Claude, subir fotos: te da un link para agregarlas en Conexory",
   "Ver o cambiar las cuentas de otros agentes",
 ]
 
 export const connectAiFaqs = [
   {
     q: "¿Tiene costo?",
-    a: "Conexory no cobra por la conexión y funciona con el plan gratuito. Los límites de propiedades de tu plan son los mismos desde el chat. Claude y ChatGPT tienen sus propios planes y precios.",
+    a: "Conexory no cobra por la conexión, ni siquiera en el plan gratuito. Claude y ChatGPT tienen sus propios planes y precios.",
   },
   {
     q: "¿Cómo quito el acceso?",
-    a: "En Conexory entra a Configuración, busca «Apps conectadas» y pulsa «Revocar». El asistente pierde el acceso de inmediato.",
-  },
-  {
-    q: "Mi asistente dice que solo tiene acceso de lectura. ¿Qué hago?",
-    a: "Elimina el conector de Conexory en tu asistente y agrégalo de nuevo con los pasos de esta guía. En la pantalla de permisos debe aparecer «Podrá hacer por ti». Si aparece y aun así no puede hacer cambios, es un límite de tu plan en el asistente.",
-  },
-  {
-    q: "Ya había agregado Conexory a Claude con la dirección. ¿Tengo que cambiarlo?",
-    a: "No, tu conexión sigue funcionando. Si prefieres usar la del directorio, elimina primero la anterior en Claude para no tener Conexory dos veces.",
+    a: "En Conexory entra a Configuración, busca «Apps conectadas» y pulsa «Revocar».",
   },
   {
     q: "¿Puede borrar una propiedad por error?",
-    a: "Le pedimos al asistente que confirme contigo antes de borrar, pero puede equivocarse y el borrado no se puede deshacer. Lee lo que va a hacer antes de aprobarlo. Si solo quieres que una propiedad deje de verse, pídele que la oculte.",
+    a: "Le pedimos que confirme contigo antes de borrar, pero puede equivocarse y el borrado no se puede deshacer. Si solo quieres que deje de verse, pídele que la oculte.",
   },
   {
     q: "¿Puedo usarlo desde el celular?",
-    a: "Haz la conexión desde un computador. Después, en la app de Claude para celular puedes usar los conectores que ya agregaste. En ChatGPT, los servidores personalizados solo funcionan en la versión web.",
+    a: "Claude sí, después de conectarlo en un computador. ChatGPT solo funciona en la versión web.",
   },
   {
-    q: "Algo no funciona. ¿Dónde pido ayuda?",
-    a: `Escríbenos a ${SUPPORT_EMAIL} y cuéntanos qué asistente usas, qué le pediste y qué te respondió. No nos envíes tu contraseña.`,
+    q: "No me funciona. ¿Qué hago?",
+    a: `Quita Conexory de tu asistente y agrégalo de nuevo. Si tu plan es de una empresa, pídele a tu administrador que lo active. Si sigue igual, escríbenos a ${SUPPORT_EMAIL}.`,
   },
 ]
 
@@ -177,8 +143,7 @@ export default function ConnectAiGuide({ heroClassName }: { heroClassName: strin
           Conecta Conexory con Claude y ChatGPT
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-body">
-          Pídele a tu asistente de IA que publique una propiedad, cambie un precio o te diga cuál tiene más visitas.
-          Solo necesitas tu cuenta de Conexory.
+          Publica, edita y consulta tus propiedades desde un chat.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           {assistants.map(({ id, name }) => (
@@ -233,22 +198,7 @@ export default function ConnectAiGuide({ heroClassName }: { heroClassName: strin
         </section>
       ))}
 
-      <section className="bg-canvas-softer">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-ink sm:text-3xl">¿Prefieres que tu asistente te guíe?</h2>
-          <p className="mt-3 max-w-2xl leading-relaxed text-body">
-            Copia este mensaje y pégalo en un chat. Claude y ChatGPT no pueden agregar el conector por ti, pero te
-            acompañan paso a paso. Los asistentes que ejecutan comandos, como Claude Code o Codex, sí pueden
-            configurarlo; tú solo autorizas el acceso.
-          </p>
-          <div className="mt-6 max-w-3xl rounded-2xl bg-white p-6">
-            <p className="whitespace-pre-line break-words text-sm leading-relaxed text-ink">{CONNECT_PROMPT}</p>
-            <CopyButton text={CONNECT_PROMPT} label="Copiar mensaje" className="mt-5" />
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-6xl border-t border-hairline px-4 py-16 sm:px-6 lg:px-8">
         <h2 className="text-2xl font-bold text-ink sm:text-3xl">Qué puedes pedirle</h2>
         <ul className="mt-8 grid gap-4 md:grid-cols-2">
           {examplePrompts.map((prompt) => (
@@ -268,8 +218,7 @@ export default function ConnectAiGuide({ heroClassName }: { heroClassName: strin
             <PermissionList title="No puede" items={cannotDo} />
           </div>
           <p className="mt-6 max-w-3xl text-sm leading-relaxed text-body">
-            Lo que el asistente consulta queda en manos de su proveedor (Anthropic u OpenAI) y se rige por las
-            políticas de ese servicio. Más detalles en nuestra{" "}
+            Lo que consulta el asistente también lo procesa su proveedor, Anthropic u OpenAI. Más detalles en la{" "}
             <Link href="/privacy#asistentes-ia" className="font-semibold text-ink hover:underline">
               Política de Privacidad
             </Link>

@@ -53,6 +53,6 @@ Es una tarea que casi nadie hace a mano. Pídele también una propuesta de descr
 
 ## Cómo empezar
 
-Conexory está en el [directorio de Claude](https://claude.ai/directory/conexory) y se puede conectar en todos sus planes, incluido el gratuito. En ChatGPT depende del plan. En la [guía para conectar Conexory con Claude y ChatGPT](/conecta-ia) están los pasos con capturas y un mensaje listo para que el mismo asistente te acompañe.
+Conexory está en el [directorio de Claude](https://claude.ai/directory/conexory) y se puede conectar en todos sus planes, incluido el gratuito. En ChatGPT depende del plan. En la [guía para conectar Conexory con Claude y ChatGPT](/conecta-ia) están los pasos con capturas.
 
 Empieza con una pregunta sencilla: «¿Cuántas propiedades activas tengo?». Cuando veas que responde con tus datos, pídele el primer cambio.
