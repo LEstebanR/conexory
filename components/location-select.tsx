@@ -1,11 +1,9 @@
 "use client"
 
 import { useEffect, useId, useRef, useState } from "react"
+import { Select } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 import { DEPARTAMENTOS, getCitiesForDepartamento } from "@/lib/colombia"
-
-const selectClass =
-  "w-full h-11 px-3.5 rounded-xl border border-hairline-strong bg-white text-sm text-ink placeholder:text-mute focus:outline-none focus:ring-2 focus:ring-ink/30 focus:border-ink transition-colors appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 
 type Props = {
   initialState?: string
@@ -172,21 +170,18 @@ export default function LocationSelect({
       {/* Department (state) — plain select, only 32 options */}
       <div className="space-y-1.5">
         <label htmlFor={stateId} className="block text-sm font-semibold text-ink">Departamento</label>
-        <div className="relative">
-          <select
-            id={stateId}
-            value={selectedState}
-            onChange={(e) => handleStateChange(e.target.value)}
-            className={selectClass}
-            required={required}
-          >
-            <option value="">Selecciona…</option>
-            {DEPARTAMENTOS.map((d) => (
-              <option key={d.name} value={d.name}>{d.name}</option>
-            ))}
-          </select>
-          <ChevronDown />
-        </div>
+        <Select
+          id={stateId}
+          value={selectedState}
+          onChange={(e) => handleStateChange(e.target.value)}
+          className="rounded-xl pl-3.5 focus:ring-ink/30"
+          required={required}
+        >
+          <option value="">Selecciona…</option>
+          {DEPARTAMENTOS.map((d) => (
+            <option key={d.name} value={d.name}>{d.name}</option>
+          ))}
+        </Select>
       </div>
 
       {/* City — combobox with filtering */}

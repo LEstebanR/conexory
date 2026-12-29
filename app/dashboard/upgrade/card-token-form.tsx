@@ -6,6 +6,7 @@ import * as Dialog from "@radix-ui/react-dialog"
 import { Loader2, Lock, X } from "lucide-react"
 import { toast } from "sonner"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { captureClientError } from "@/lib/posthog-client"
 
@@ -269,10 +270,7 @@ export function CardTokenForm({
                 autoComplete="off"
               />
               <div className="grid grid-cols-[auto_1fr] gap-3">
-                <select
-                  id={FIELD_IDS.identificationType}
-                  className="h-11 rounded-lg border border-hairline-strong bg-white px-3 text-sm text-ink outline-none focus:ring-2 focus:ring-ink focus:border-ink"
-                />
+                <Select id={FIELD_IDS.identificationType} aria-label="Tipo de documento" />
                 <Input
                   id={FIELD_IDS.identificationNumber}
                   placeholder="Número de documento"

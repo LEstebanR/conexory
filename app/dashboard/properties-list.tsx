@@ -6,6 +6,7 @@ import Link from "next/link"
 import { toast } from "sonner"
 import { MapPin, BedDouble, Bath, Square, Share2, ChevronRight, EyeOff, Building2, Search, SlidersHorizontal, ArrowUpDown, Eye, MessageCircle, Pin, Loader2, TrendingDown } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Select } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
 import { pinnedLimit } from "@/lib/plans"
 import { togglePinned } from "./properties/[id]/actions"
@@ -240,9 +241,6 @@ function Row({
   )
 }
 
-const selectClass =
-  "h-9 rounded-full border border-hairline-strong bg-white pl-3.5 pr-8 text-sm font-semibold text-ink cursor-pointer focus:outline-none focus:ring-2 focus:ring-ink/30 focus:border-ink transition-colors appearance-none bg-[length:16px] bg-[right_0.6rem_center] bg-no-repeat bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 fill=%22none%22 viewBox=%220 0 24 24%22 stroke=%22%23afafaf%22 stroke-width=%222%22><path stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M19 9l-7 7-7-7%22/></svg>')]"
-
 function MinSelect({
   label,
   value,
@@ -255,17 +253,18 @@ function MinSelect({
   return (
     <div className="space-y-1">
       <span className="text-[11px] text-body font-medium block">{label}</span>
-      <select
+      <Select
         value={value}
         onChange={(e) => set(e.target.value)}
         aria-label={`${label} mínimo`}
-        className={cn(selectClass, "w-full pl-3 pr-7 text-[13px]")}
+        variant="pill"
+        className="pl-3 pr-7 text-[13px]"
       >
         <option value="">Cualq.</option>
         {[1, 2, 3, 4, 5].map((n) => (
           <option key={n} value={n}>{n}+</option>
         ))}
-      </select>
+      </Select>
     </div>
   )
 }
@@ -466,16 +465,16 @@ export default function PropertiesList({ items }: { items: PropertyItem[] }) {
               {types.length > 1 && (
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-body">Tipo</label>
-                  <select
+                  <Select
                     value={typeFilter}
                     onChange={(e) => setTypeFilter(e.target.value)}
-                    className={cn(selectClass, "w-full")}
+                    variant="pill"
                   >
                     <option value="all">Todos los tipos</option>
                     {types.map(([value, label]) => (
                       <option key={value} value={value}>{label}</option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               )}
 
@@ -511,34 +510,34 @@ export default function PropertiesList({ items }: { items: PropertyItem[] }) {
           )}
         </div>
 
-        <div className="relative flex-shrink-0 hidden sm:block">
-          <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mute pointer-events-none" />
-          <select
+        <div className="flex-shrink-0 hidden sm:block">
+          <Select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
             aria-label="Ordenar"
-            className={cn(selectClass, "pl-9")}
+            variant="pill"
+            icon={ArrowUpDown}
           >
             {SORT_OPTIONS.map((o) => (
               <option key={o.key} value={o.key}>{o.label}</option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
       {/* Sort on mobile (no room on the controls line) */}
-      <div className="relative w-full mb-4 sm:hidden">
-        <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mute pointer-events-none" />
-        <select
+      <div className="w-full mb-4 sm:hidden">
+        <Select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}
           aria-label="Ordenar"
-          className={cn(selectClass, "w-full pl-9")}
+          variant="pill"
+          icon={ArrowUpDown}
         >
           {SORT_OPTIONS.map((o) => (
             <option key={o.key} value={o.key}>{o.label}</option>
           ))}
-        </select>
+        </Select>
       </div>
       </>
       )}

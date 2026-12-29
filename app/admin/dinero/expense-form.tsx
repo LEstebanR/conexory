@@ -4,12 +4,10 @@ import { useState, useTransition } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import { createExpense } from "../actions"
 
 const EMPTY = { name: "", amount: "", currency: "COP", rate: "", recurring: "true" }
-
-const SELECT_CLASS =
-  "h-11 w-full rounded-lg border border-hairline-strong bg-white px-3 text-sm text-ink outline-none focus:ring-2 focus:ring-ink"
 
 export default function ExpenseForm({ months }: { months: { value: string; label: string }[] }) {
   const [values, setValues] = useState({ ...EMPTY, month: months[0].value })
@@ -45,10 +43,10 @@ export default function ExpenseForm({ months }: { months: { value: string; label
           <Input {...field("amount")} type="number" inputMode="decimal" min="0" step="any" required />
         </Field>
         <Field label="Moneda">
-          <select {...field("currency")} className={SELECT_CLASS}>
+          <Select {...field("currency")}>
             <option value="COP">Pesos</option>
             <option value="USD">Dólares</option>
-          </select>
+          </Select>
         </Field>
         {values.currency === "USD" && (
           <Field label="Pesos por dólar">
@@ -56,19 +54,19 @@ export default function ExpenseForm({ months }: { months: { value: string; label
           </Field>
         )}
         <Field label="Se paga">
-          <select {...field("recurring")} className={SELECT_CLASS}>
+          <Select {...field("recurring")}>
             <option value="true">Cada mes</option>
             <option value="false">Una vez</option>
-          </select>
+          </Select>
         </Field>
         <Field label={values.recurring === "true" ? "Desde" : "Mes"}>
-          <select {...field("month")} className={SELECT_CLASS}>
+          <Select {...field("month")}>
             {months.map(({ value, label }) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       </div>
       <div className="flex items-center gap-4 mt-4">

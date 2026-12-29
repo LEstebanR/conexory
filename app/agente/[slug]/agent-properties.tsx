@@ -10,6 +10,7 @@ import {
   SlidersHorizontal, ArrowUpDown, Check, Pin,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Select } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
 import { PROPERTY_TYPE_LABELS as TYPE_LABELS, TRANSACTION_TYPE_LABELS, TRANSACTION_TYPES } from "@/lib/property-types"
 import { formatCOPCompact } from "@/lib/format"
@@ -50,9 +51,6 @@ const SORT_OPTIONS: { key: PropertySort; label: string }[] = [
   { key: "price-desc", label: "Precio: mayor a menor" },
   { key: "price-asc", label: "Precio: menor a mayor" },
 ]
-
-const selectClass =
-  "h-9 rounded-full border border-hairline-strong bg-white pl-3.5 pr-8 text-sm font-semibold text-ink cursor-pointer focus:outline-none focus:ring-2 focus:ring-ink/30 focus:border-ink transition-colors appearance-none bg-[length:16px] bg-[right_0.6rem_center] bg-no-repeat bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 fill=%22none%22 viewBox=%220 0 24 24%22 stroke=%22%23afafaf%22 stroke-width=%222%22><path stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M19 9l-7 7-7-7%22/></svg>')]"
 
 function priceLabel(n: number): string {
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(n % 1_000_000 === 0 ? 0 : 1)}M`
@@ -97,11 +95,11 @@ function MinSelect({ label, value, set }: { label: string; value: string; set: (
   return (
     <div className="space-y-1">
       <span className="text-[11px] text-body font-medium block">{label}</span>
-      <select value={value} onChange={(e) => set(e.target.value)}
-        aria-label={`${label} mínimo`} className={cn(selectClass, "w-full pl-3 pr-7 text-[13px]")}>
+      <Select value={value} onChange={(e) => set(e.target.value)}
+        aria-label={`${label} mínimo`} variant="pill" className="pl-3 pr-7 text-[13px]">
         <option value="">Cualq.</option>
         {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}+</option>)}
-      </select>
+      </Select>
     </div>
   )
 }
@@ -295,27 +293,27 @@ export default function AgentProperties({
               {facets.types.length > 1 && (
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-body">Tipo</label>
-                  <select
+                  <Select
                     value={typeFilter}
                     onChange={(e) => updateParams({ type: e.target.value === "all" ? null : e.target.value })}
-                    className={cn(selectClass, "w-full")}
+                    variant="pill"
                   >
                     <option value="all">Todos los tipos</option>
                     {facets.types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                  </select>
+                  </Select>
                 </div>
               )}
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-body">Transacción</label>
-                <select
+                <Select
                   value={transactionFilter}
                   onChange={(e) => updateParams({ transaccion: e.target.value === "all" ? null : e.target.value })}
-                  className={cn(selectClass, "w-full")}
+                  variant="pill"
                 >
                   <option value="all">Venta y arriendo</option>
                   {TRANSACTION_TYPES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-                </select>
+                </Select>
               </div>
 
               {facets.priceBounds && facets.priceBounds[0] < facets.priceBounds[1] && (

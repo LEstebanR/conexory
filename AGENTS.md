@@ -194,6 +194,7 @@ A rename is never one step: add the new column → write to both / backfill → 
 - **Server Components** by default — only use `"use client"` when strictly necessary (interactivity, hooks, browser events)
 - The new/edit property form is a Client Component because of local state complexity
 - Atomic UI components in `components/ui/` — prefer extending these before creating new ones
+- Dropdowns always use `Select` from `components/ui/select.tsx` (`variant="field"` in forms, `"pill"` in filters), never a raw `<select>`
 
 ### Styling (Tailwind CSS 4) — monochrome design system (Uber)
 
