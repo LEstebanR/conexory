@@ -3,7 +3,7 @@ import { faqs } from "@/lib/faq-data"
 
 export default function FAQ() {
   return (
-    <section id="faq" className="py-24 bg-white">
+    <section id="faq" className="py-24 bg-canvas-softer">
       <div className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal className="mb-16">
           <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink leading-none">
@@ -13,7 +13,7 @@ export default function FAQ() {
           </h2>
         </Reveal>
 
-        <div className="divide-y divide-hairline">
+        <div className="divide-y divide-hairline-strong">
           {faqs.map((faq, i) => (
             <Reveal key={faq.q} delay={i * 40}>
               <details className="group py-6">

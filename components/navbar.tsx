@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
@@ -9,120 +9,120 @@ import { Menu, X } from "lucide-react"
 import { FLYER_TOOL_PATH } from "@/lib/urls"
 import { cn } from "@/lib/utils"
 
-const navLinks = [
-  { label: "Funciones", href: "/#features" },
-  { label: "Precios", href: "/#pricing" },
-  // Between md and lg the desktop row has no room for a third link; the hero CTA covers it there.
-  { label: "Generador de flyers", href: FLYER_TOOL_PATH, desktopFromLg: true, cta: "flyer_tool" as const },
-]
+const MENU_ID = "navbar-menu"
+const SCROLLED_AFTER_PX = 16
+
+const linkClass =
+  "whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-body transition-colors hover:bg-canvas-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
+const mobileLinkClass =
+  "block rounded-full px-4 py-3 text-base font-medium text-ink transition-colors hover:bg-canvas-soft focus-visible:outline-2 focus-visible:outline-ink"
+
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true })
+  return () => window.removeEventListener("scroll", onChange)
+}
+
+function useScrolled() {
+  return useSyncExternalStore(
+    subscribeToScroll,
+    () => window.scrollY > SCROLLED_AFTER_PX,
+    () => false
+  )
+}
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
+  const scrolled = useScrolled()
+  const floating = scrolled || isOpen
+
+  useEffect(() => {
+    if (!isOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false)
+    }
+    window.addEventListener("keydown", closeOnEscape)
+    return () => window.removeEventListener("keydown", closeOnEscape)
+  }, [isOpen])
+
+  const closeMenu = () => setIsOpen(false)
 
   return (
-    <>
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-hairline">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-ink flex items-center justify-center">
-              <Image
-                src="/mark-white.png"
-                alt="Conexory"
-                width={20}
-                height={20}
-                className="w-5 h-5"
-              />
-            </div>
-            <span className="text-lg font-bold text-ink">
-              Conexory
+    <header
+      className={cn(
+        "pointer-events-none fixed inset-x-0 top-0 z-50 mx-auto max-w-6xl px-5 transition-[padding] duration-300 ease-out sm:px-6 lg:px-8",
+        floating ? "pt-3" : "pt-2"
+      )}
+    >
+      <nav
+        aria-label="Principal"
+        className={cn(
+          "pointer-events-auto rounded-[1.75rem] border transition-[padding,background-color,border-color,box-shadow] duration-300 ease-out",
+          floating
+            ? "border-hairline pr-2 pl-4 shadow-lg shadow-black/5"
+            : "border-transparent max-md:-mr-3",
+          isOpen ? "bg-white" : scrolled && "bg-white/90 backdrop-blur-md"
+        )}
+      >
+        <div className="flex h-14 items-center justify-between gap-3">
+          <Link href="/" aria-label="Conexory, inicio" className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink">
+              <Image src="/mark-white.png" alt="" width={20} height={20} className="h-5 w-5" />
             </span>
+            <span className="text-lg font-bold text-ink max-[374px]:hidden">Conexory</span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => {
-              const className = cn(
-                "whitespace-nowrap text-sm font-medium text-body hover:text-ink hover:bg-canvas-soft rounded-full px-4 py-2 transition-colors",
-                link.desktopFromLg && "hidden lg:inline-block"
-              )
-              return link.cta ? (
-                <TrackedLink key={link.label} href={link.href} cta={link.cta} location="navbar" className={className}>
-                  {link.label}
-                </TrackedLink>
-              ) : (
-                <a key={link.label} href={link.href} className={className}>
-                  {link.label}
-                </a>
-              )
-            })}
-          </div>
-
-          <div className="hidden md:flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/login">Iniciar sesión</Link>
-            </Button>
-            <Button size="sm" asChild>
-              <TrackedLink href="/register" cta="register" location="navbar">
-                Crear cuenta gratis
+          <div className="flex items-center gap-1">
+            <div className="hidden items-center md:flex">
+              <Link href="/precios" className={linkClass}>
+                Precios
+              </Link>
+              <TrackedLink href={FLYER_TOOL_PATH} cta="flyer_tool" location="navbar" className={linkClass}>
+                Flyers gratis
               </TrackedLink>
-            </Button>
-          </div>
-
-          <button
-            className="md:hidden p-2 rounded-full text-ink hover:bg-canvas-soft transition-colors"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Abrir menú"
-          >
-            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
-
-      </div>
-    </nav>
-
-    {isOpen && (
-      <div className="md:hidden fixed inset-x-0 top-16 bottom-0 z-40 bg-white overflow-y-auto">
-        <div className="px-4 py-4 space-y-1">
-          {navLinks.map((link) => {
-            const className =
-              "block px-3 py-3 text-base font-medium text-ink hover:bg-canvas-soft rounded-full transition-colors"
-            return link.cta ? (
-              <TrackedLink
-                key={link.label}
-                href={link.href}
-                cta={link.cta}
-                location="navbar_mobile"
-                className={className}
-                onClick={() => setIsOpen(false)}
-              >
-                {link.label}
-              </TrackedLink>
-            ) : (
-              <a key={link.label} href={link.href} className={className} onClick={() => setIsOpen(false)}>
-                {link.label}
-              </a>
-            )
-          })}
-          <div className="pt-3 flex flex-col gap-2">
-            <Button variant="secondary" size="sm" className="w-full" asChild>
-              <Link href="/login" onClick={() => setIsOpen(false)}>
+              <Link href="/login" className={linkClass}>
                 Iniciar sesión
               </Link>
-            </Button>
-            <Button size="sm" className="w-full" asChild>
-              <TrackedLink
-                href="/register"
-                cta="register"
-                location="navbar_mobile"
-                onClick={() => setIsOpen(false)}
-              >
-                Crear cuenta gratis
+            </div>
+
+            <Button size="sm" className="h-10 text-sm md:ml-2" asChild>
+              <TrackedLink href="/register" cta="register" location="navbar">
+                <span>
+                  Crear cuenta<span className="hidden md:inline"> gratis</span>
+                </span>
               </TrackedLink>
             </Button>
+
+            <button
+              type="button"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-canvas-soft focus-visible:outline-2 focus-visible:outline-ink md:hidden"
+              onClick={() => setIsOpen(!isOpen)}
+              aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={isOpen}
+              aria-controls={MENU_ID}
+            >
+              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
-      </div>
-    )}
-    </>
+
+        <div id={MENU_ID} hidden={!isOpen} className="-ml-2 border-t border-hairline py-2 md:hidden">
+          <Link href="/precios" className={mobileLinkClass} onClick={closeMenu}>
+            Precios
+          </Link>
+          <TrackedLink
+            href={FLYER_TOOL_PATH}
+            cta="flyer_tool"
+            location="navbar_mobile"
+            className={mobileLinkClass}
+            onClick={closeMenu}
+          >
+            Flyers gratis
+          </TrackedLink>
+          <Link href="/login" className={mobileLinkClass} onClick={closeMenu}>
+            Iniciar sesión
+          </Link>
+        </div>
+      </nav>
+    </header>
   )
 }

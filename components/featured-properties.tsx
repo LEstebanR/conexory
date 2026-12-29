@@ -74,7 +74,7 @@ export default function FeaturedProperties({ properties }: { properties: Feature
       <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
         <Reveal className="max-w-2xl mb-14">
           <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink leading-none">
-            Así lucen las fichas
+            Así se ven las propiedades
             <br />
             <span className="text-body">de nuestros agentes.</span>
           </h2>

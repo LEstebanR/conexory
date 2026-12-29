@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { del, list, put } from "@vercel/blob"
 import { DEMO_PROPERTIES, DEMO_ROLE, demoAccountProblem, type DemoProperty } from "@/lib/demo-account"
+import { demoVisitRows } from "@/lib/demo-visits"
 import { prisma } from "@/lib/prisma"
 import { readMetrics } from "@/lib/property-metrics"
 import { PropertySchema } from "@/lib/validations/property"
@@ -80,11 +81,9 @@ async function restore(userId: string) {
       },
     })
   }
-  const visits = rows.flatMap(({ property }) =>
-    Array.from({ length: property.visits }, (_, i) => ({
-      propertyId: property.slug,
-      createdAt: new Date(now - (i % 14) * DAY_MS),
-    })),
+  const visits = demoVisitRows(
+    rows.map(({ data }) => ({ id: data.id, slug: data.slug })),
+    new Date(now),
   )
 
   await prisma.$transaction([

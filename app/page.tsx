@@ -6,7 +6,6 @@ import Navbar from "@/components/navbar"
 import Hero from "@/components/hero"
 import Features from "@/components/features"
 import FeaturedProperties from "@/components/featured-properties"
-import Stats from "@/components/stats"
 import FAQ from "@/components/faq"
 import PricingTeaser from "@/components/pricing-teaser"
 import SignupCTA from "@/components/signup-cta"
@@ -83,9 +82,8 @@ export default async function Home() {
       <Hero />
       <Features />
       <FeaturedProperties properties={featuredProperties} />
-      <Stats />
-      <FAQ />
       <PricingTeaser />
+      <FAQ />
       <SignupCTA />
       <Footer />
       <AccountDeletedToast />

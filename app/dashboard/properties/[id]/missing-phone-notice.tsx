@@ -14,15 +14,15 @@ export default function MissingPhoneNotice({ hasPhone }: { hasPhone: boolean }) 
           <p className="text-sm font-bold text-warning-900">Tu ficha no tiene botón de WhatsApp</p>
           <p className="text-xs text-warning-700 mt-0.5">
             {hasPhone
-              ? "Tus clientes solo pueden llamarte. Si tu número también es WhatsApp, márcalo en Ajustes para que te escriban con un toque."
-              : "Sin teléfono, tus clientes solo pueden escribirte por correo. Agrega tu WhatsApp en Ajustes para que te contacten con un toque."}
+              ? "Tus clientes solo pueden llamarte. Si tu número también es WhatsApp, márcalo en Configuración para que te escriban con un toque."
+              : "Sin teléfono, tus clientes solo pueden escribirte por correo. Agrega tu WhatsApp en Configuración para que te contacten con un toque."}
           </p>
         </div>
       </div>
-      <div className="flex flex-shrink-0 items-center gap-2">
+      <div className="flex flex-shrink-0 flex-wrap items-center justify-end gap-2">
         <DismissWhatsappButton />
         <Button size="sm" asChild>
-          <Link href="/dashboard/settings#phone">{hasPhone ? "Ir a Ajustes" : "Agregar mi WhatsApp"}</Link>
+          <Link href="/dashboard/settings#phone">{hasPhone ? "Ir a Configuración" : "Agregar mi WhatsApp"}</Link>
         </Button>
       </div>
     </div>

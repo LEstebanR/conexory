@@ -68,7 +68,7 @@ export function onboardingSteps(progress: OnboardingProgress, firstPropertyId: s
     },
     {
       n: 3,
-      label: "Agrega tu WhatsApp",
+      label: "Agregar mi WhatsApp",
       href: "/dashboard/settings#phone",
       done: isWhatsappStepDone(progress),
     },

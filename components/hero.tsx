@@ -1,47 +1,21 @@
-import HeroListing from "@/components/hero-listing";
+import HeroChat from "@/components/hero-chat";
 import { Button } from "@/components/ui/button";
 import TrackedLink from "@/components/tracked-link";
+import { FREE_PROPERTY_LIMIT } from "@/lib/plans";
 import { FLYER_TOOL_PATH } from "@/lib/urls";
-
-function ListingMock() {
-  return (
-    <div className="relative mx-auto w-full max-w-xs sm:max-w-sm">
-      <HeroListing />
-
-      {/* Floating: link copied */}
-      <div
-        className="hidden lg:flex absolute -top-8 -left-6 bg-white rounded-full shadow-xl border border-hairline px-4 py-2.5 items-center z-10 animate-fade-up"
-        style={{ animationDelay: "500ms" }}
-      >
-        <span className="text-xs font-bold text-ink">Link copiado</span>
-      </div>
-
-      {/* Floating: shares count */}
-      <div
-        className="hidden lg:flex absolute -bottom-5 -right-6 bg-white rounded-full shadow-xl border border-hairline px-4 py-2.5 items-center z-10 animate-fade-up"
-        style={{ animationDelay: "650ms" }}
-      >
-        <span className="text-xs font-bold text-ink">+3 interesados hoy</span>
-      </div>
-    </div>
-  );
-}
 
 export default function Hero() {
   return (
-    <section className="pt-28 pb-20 lg:pt-36 lg:pb-28 bg-white">
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 grid lg:grid-cols-[1.2fr_0.8fr] gap-16 lg:gap-12 items-center">
+    <section className="pt-28 pb-10 lg:pt-28 lg:pb-12 bg-white">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 grid lg:grid-cols-[1.1fr_1fr] gap-14 lg:gap-12 items-center">
         <div>
-          <h1
-            className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] text-ink animate-fade-up text-balance"
-            style={{ animationDelay: "80ms" }}
-          >
-            Publica y comparte propiedades en{" "}
+          <h1 className="font-display text-5xl sm:text-6xl xl:text-7xl font-bold leading-none text-ink text-balance">
+            No mandes 15 fotos. Manda{" "}
             <span className="relative whitespace-nowrap">
-              segundos
+              un link.
               <svg
                 aria-hidden="true"
-                className="absolute -bottom-2 sm:-bottom-3 left-0 w-full text-ink"
+                className="absolute -bottom-2 sm:-bottom-3 left-0 w-full animate-type text-ink [animation-delay:600ms] [animation-timing-function:ease-out]"
                 height="14"
                 viewBox="0 0 200 14"
                 fill="none"
@@ -57,13 +31,8 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p
-            className="text-lg sm:text-xl text-body leading-relaxed max-w-xl mt-8 animate-fade-up"
-            style={{ animationDelay: "160ms" }}
-          >
-            Sube las fotos, escribe el precio y obtén un link único por propiedad.
-            Compártelo donde quieras con una preview profesional. Sin portales, sin
-            complicaciones.
+          <p className="text-lg sm:text-xl text-body leading-relaxed max-w-xl mt-8">
+            Publica tu propiedad en menos de 60 segundos y compártela por WhatsApp con fotos, precio y tu contacto.
           </p>
 
           <div
@@ -85,12 +54,12 @@ export default function Hero() {
             className="text-sm text-body mt-5 animate-fade-up"
             style={{ animationDelay: "300ms" }}
           >
-            Gratis para siempre · Sin tarjeta de crédito · 100% desde el celular
+            {FREE_PROPERTY_LIMIT} propiedades gratis para siempre · Sin tarjeta de crédito
           </p>
         </div>
 
         <div className="animate-fade-up" style={{ animationDelay: "360ms" }}>
-          <ListingMock />
+          <HeroChat />
         </div>
       </div>
     </section>

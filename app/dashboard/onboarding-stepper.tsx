@@ -83,7 +83,7 @@ export default function OnboardingStepper({
         )
       })}
       </ol>
-      {!isWhatsappStepDone(progress) && (
+      {progress.firstPropertyCreated && progress.firstPropertyShared && !isWhatsappStepDone(progress) && (
         <DismissWhatsappButton className="mt-3 flex justify-center" />
       )}
     </div>

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { getSessionCookie } from "better-auth/cookies"
-import { MISSING_LISTING_HEADER, publicListingSlug } from "@/lib/listing-seo"
+import { MISSING_LISTING_PATH, publicListingSlug } from "@/lib/listing-seo"
 import {
   SIGNUP_SOURCE_COOKIE,
   SIGNUP_SOURCE_COOKIE_OPTIONS,
@@ -35,10 +35,8 @@ export async function proxy(request: NextRequest) {
     const published = await isPublishedListing(slug)
     if (published === false) {
       const url = request.nextUrl.clone()
-      url.pathname = "/__missing"
-      const headers = new Headers(request.headers)
-      headers.set(MISSING_LISTING_HEADER, "1")
-      return NextResponse.rewrite(url, { request: { headers } })
+      url.pathname = MISSING_LISTING_PATH
+      return NextResponse.rewrite(url, { status: 404 })
     }
     return NextResponse.next()
   }

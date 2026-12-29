@@ -22,7 +22,7 @@ export default async function PropertiesIndexPage() {
     <div className="min-h-screen bg-canvas flex flex-col">
       <Navbar />
 
-      <section className="pt-12 pb-6 px-5">
+      <section className="pt-28 pb-6 px-5">
         <div className="max-w-lg mx-auto">
           <h1 className="text-2xl font-bold text-ink leading-tight">Propiedades por ciudad</h1>
           <p className="text-sm text-body font-medium mt-1">

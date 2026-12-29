@@ -577,7 +577,7 @@ export default function NewPropertyForm({ isPremium, askWhatsapp }: { isPremium:
                 className="h-11"
               />
               <p className="text-xs text-body">
-                Lo guardamos como tu WhatsApp y activamos «Mostrar mis datos de contacto» para que esta ficha tenga el botón de WhatsApp. Solo el número local, sin +57. Lo puedes cambiar en Ajustes.
+                Escríbelo sin +57. Lo guardamos en tu cuenta y tu cliente podrá escribirte desde esta propiedad.
               </p>
               <FieldError message={fieldErrors.whatsapp} />
             </div>

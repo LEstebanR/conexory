@@ -52,7 +52,7 @@ describe("onboardingSteps", () => {
     expect(steps.map((s) => s.label)).toEqual([
       "Crear mi primera propiedad",
       "Compartir mi primera propiedad",
-      "Agrega tu WhatsApp",
+      "Agregar mi WhatsApp",
     ])
     expect(steps[2].href).toBe("/dashboard/settings#phone")
   })

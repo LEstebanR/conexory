@@ -49,7 +49,6 @@ function PhotoCarousel() {
           aria-hidden={i !== current}
           fill
           sizes="(max-width: 640px) 320px, 384px"
-          priority={i === 0}
           className={cn(
             "object-cover transition-[opacity,scale] duration-700 ease-out motion-reduce:transition-none",
             i === current ? "scale-100 opacity-100" : "scale-105 opacity-0"
@@ -112,7 +111,7 @@ function PhotoCarousel() {
   )
 }
 
-export default function HeroListing() {
+export default function ListingMock() {
   return (
     <div className="overflow-hidden rounded-[2rem] border border-hairline bg-white shadow-2xl shadow-black/10">
       <PhotoCarousel />

@@ -122,8 +122,8 @@ describe("proxy on a public listing", () => {
   test("rewrites an unpublished listing to the missing page", async () => {
     getPublicProperty = spyOn(publicPages, "getPublicProperty").mockResolvedValue({ published: false } as never)
     const response = await proxy(listing())
-    expect(new URL(response.headers.get("x-middleware-rewrite") ?? "").pathname).toBe("/__missing")
-    expect(response.headers.get("x-middleware-request-x-missing-listing")).toBe("1")
+    expect(new URL(response.headers.get("x-middleware-rewrite") ?? "").pathname).toBe("/missing-listing")
+    expect(response.status).toBe(404)
   })
 
   test("lets the page decide when the lookup fails", async () => {
