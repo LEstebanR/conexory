@@ -61,9 +61,7 @@ export default function Hero() {
             className="text-lg sm:text-xl text-body leading-relaxed max-w-xl mt-8 animate-fade-up"
             style={{ animationDelay: "160ms" }}
           >
-            Sube las fotos, escribe el precio y obtén un link único por propiedad.
-            Compártelo donde quieras con una preview profesional. Sin portales, sin
-            complicaciones.
+            Sube las fotos, escribe el precio y comparte un link profesional por WhatsApp.
           </p>
 
           <div
@@ -85,7 +83,7 @@ export default function Hero() {
             className="text-sm text-body mt-5 animate-fade-up"
             style={{ animationDelay: "300ms" }}
           >
-            Gratis para siempre · Sin tarjeta de crédito · 100% desde el celular
+            Gratis para siempre · Sin tarjeta de crédito
           </p>
         </div>
 

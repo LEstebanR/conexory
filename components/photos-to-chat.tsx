@@ -96,7 +96,7 @@ export default function PhotosToChat() {
           De las fotos en tu celular <span className="block text-mute">al chat de tu cliente.</span>
         </h2>
         <p className="mt-6 max-w-sm text-lg leading-relaxed text-white/80">
-          Tú eliges las fotos y pones el precio. Tu cliente recibe un link que se ve así.
+          Tu cliente recibe un link que se ve así.
         </p>
       </div>
 

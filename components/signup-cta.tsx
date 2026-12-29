@@ -12,8 +12,7 @@ export default function SignupCTA() {
         </h2>
 
         <p className="text-xl text-white/80 mb-12 max-w-xl mx-auto leading-relaxed">
-          Sin configuración. Sin tutoriales. Crea tu primera propiedad y
-          compártela en menos de 60 segundos.
+          Crea tu primera propiedad y compártela en menos de 60 segundos.
         </p>
 
         <Button
@@ -26,10 +25,6 @@ export default function SignupCTA() {
             Crear cuenta gratis
           </TrackedLink>
         </Button>
-
-        <p className="text-mute text-sm mt-6">
-          Sin tarjeta de crédito · Cancela cuando quieras · Hecho en Colombia
-        </p>
       </div>
     </section>
   )
