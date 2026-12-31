@@ -113,7 +113,7 @@ export default async function InstallAppPage() {
           <p className="mt-4 max-w-md leading-relaxed text-white/80">
             Agrégala a tu pantalla de inicio y ábrela con un toque, en pantalla completa. No tienes que descargarla de una tienda.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3 lg:hidden">
             {phones.map(({ id, name }) => (
               <Button key={id} variant="secondary" className="border-0" asChild>
                 <a href={`#${id}`}>Pasos para {name}</a>
