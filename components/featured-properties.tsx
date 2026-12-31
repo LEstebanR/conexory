@@ -17,7 +17,7 @@ export type FeaturedProperty = {
   images: string[]
 }
 
-const VISIBLE_COUNT = 6
+const VISIBLE_COUNT = 3
 
 function PropertyCard({ property }: { property: FeaturedProperty }) {
   const typeLabel = PROPERTY_TYPE_LABELS[property.type] ?? property.type
@@ -32,7 +32,7 @@ function PropertyCard({ property }: { property: FeaturedProperty }) {
       href={`/p/${property.slug}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="group rounded-2xl overflow-hidden border border-hairline bg-white shadow-sm hover:shadow-xl hover:shadow-black/10 transition-shadow duration-300"
+      className="group block rounded-2xl overflow-hidden border border-hairline bg-white shadow-sm hover:shadow-xl hover:shadow-black/10 transition-shadow duration-300"
     >
       <div className="relative aspect-[4/3] bg-canvas-soft overflow-hidden">
         {image ? (
@@ -70,9 +70,9 @@ export default function FeaturedProperties({ properties }: { properties: Feature
   if (properties.length === 0) return null
 
   return (
-    <section id="featured" className="py-24 bg-canvas-softer">
+    <section id="featured" className="py-14 lg:py-16 bg-canvas-softer">
       <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-        <Reveal className="max-w-2xl mb-14">
+        <Reveal className="max-w-2xl mb-8 lg:mb-10">
           <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink leading-none">
             Así se ven las propiedades
             <br />
@@ -80,9 +80,11 @@ export default function FeaturedProperties({ properties }: { properties: Feature
           </h2>
         </Reveal>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {properties.slice(0, VISIBLE_COUNT).map((property) => (
-            <PropertyCard key={property.id} property={property} />
+        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0">
+          {properties.slice(0, VISIBLE_COUNT).map((property, i) => (
+            <Reveal key={property.id} delay={i * 100} className="w-[78%] flex-shrink-0 snap-center sm:w-[45%] lg:w-auto">
+              <PropertyCard property={property} />
+            </Reveal>
           ))}
         </div>
       </div>

@@ -1,10 +1,8 @@
 import type { CSSProperties, ReactNode } from "react"
 import Image from "next/image"
 import { Check, Contact, Eye, MessageCircle, TrendingUp, Users, type LucideIcon } from "lucide-react"
-import AgentProfileMock from "@/components/agent-profile-mock"
 import { EXAMPLE_LISTING, EXAMPLE_PHOTOS } from "@/components/example-listing"
 import ListingMock from "@/components/listing-mock"
-import Reveal from "@/components/reveal"
 import Scene from "@/components/scene"
 import TrackedLink from "@/components/tracked-link"
 import TypingDots from "@/components/typing-dots"
@@ -96,7 +94,7 @@ function ChatMock() {
   return (
     <Scene className={cn(mockCard, "space-y-5")}>
       <div className="ml-auto w-fit max-w-[85%] space-y-2">
-        <div className="relative ml-auto h-24 w-32 animate-pop rounded-2xl overflow-hidden [animation-delay:200ms]">
+        <div className="relative ml-auto h-16 w-24 animate-pop sm:h-24 sm:w-32 rounded-2xl overflow-hidden [animation-delay:200ms]">
           <Image src={EXAMPLE_PHOTOS.kitchen.src} alt="Foto adjunta en el chat" fill sizes="128px" className="object-cover" />
         </div>
         <p className="animate-fade-up rounded-2xl bg-canvas-soft px-4 py-3 text-sm text-ink [animation-delay:600ms]">
@@ -108,7 +106,7 @@ function ChatMock() {
         <p className="animate-fade-up text-sm text-ink leading-relaxed [animation-delay:2600ms]">
           Listo. El apartamento de El Poblado ya tiene 4 fotos y el nuevo precio es {EXAMPLE_LISTING.price}.
         </p>
-        <div className="flex animate-fade-up items-center gap-3 rounded-xl border border-hairline p-3 [animation-delay:3100ms]">
+        <div className="hidden animate-fade-up items-center gap-3 rounded-xl border sm:flex border-hairline p-3 [animation-delay:3100ms]">
           <div className="relative h-14 w-14 flex-shrink-0 rounded-lg overflow-hidden">
             <Image src={EXAMPLE_PHOTOS.balcony.src} alt={EXAMPLE_LISTING.name} fill sizes="56px" className="object-cover" />
           </div>
@@ -122,103 +120,104 @@ function ChatMock() {
   )
 }
 
-type BentoCardProps = {
+type DeckCardProps = {
   title: string
   description: string
   children: ReactNode
   cta?: ReactNode
   dark?: boolean
-  wide?: boolean
-  className?: string
 }
 
-function BentoCard({ title, description, children, cta, dark = false, wide = false, className }: BentoCardProps) {
+function DeckCard({ title, description, children, cta, dark = false }: DeckCardProps) {
   return (
-    <Reveal className={cn(wide && "lg:col-span-2", className)}>
+    <li className="deck-card">
       <div
         className={cn(
-          "flex h-full flex-col gap-8 overflow-clip rounded-3xl p-6 sm:p-8",
-          wide && "lg:grid lg:grid-cols-[0.8fr_1fr] lg:items-center lg:gap-10",
-          dark ? "bg-ink" : "bg-canvas-softer"
+          "deck-card-surface flex h-full flex-col gap-5 overflow-clip rounded-3xl p-6 sm:p-8 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-12 lg:py-8",
+          dark ? "bg-ink" : "bg-canvas-soft"
         )}
       >
-        <div className={cn(wide && "lg:pl-2")}>
-          <h3 className={cn("text-2xl font-bold leading-tight text-balance sm:text-3xl", dark ? "text-white" : "text-ink")}>
+        <div>
+          <h3
+            className={cn(
+              "text-[1.75rem] leading-none font-bold text-balance sm:text-4xl lg:text-5xl",
+              dark ? "text-white" : "text-ink"
+            )}
+          >
             {title}
           </h3>
-          <p className={cn("mt-3 max-w-md leading-relaxed", dark ? "text-white/80" : "text-body")}>{description}</p>
+          <p className={cn("mt-3 max-w-md leading-relaxed lg:mt-5 lg:text-lg", dark ? "text-white/80" : "text-body")}>
+            {description}
+          </p>
           {cta}
         </div>
-        {children}
+        <div className="mx-auto w-full max-w-sm lg:max-w-md">{children}</div>
       </div>
-    </Reveal>
+    </li>
   )
 }
 
+const HEADLINE = [
+  { text: "Quedas bien con tu cliente.", start: 0 },
+  { text: "Y ahorras tiempo.", start: 5 },
+]
+
 export default function Features() {
   return (
-    <section id="features" className="bg-white py-20 lg:py-24">
+    <section id="features" className="scroll-mt-10 bg-white pt-10 pb-14 lg:pt-12 lg:pb-16">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <Reveal className="mb-12">
-          <h2 className="text-4xl font-bold leading-none text-ink sm:text-5xl">
-            Quedas bien con tu cliente.
-            <span className="mt-1 block text-body">Y ahorras tiempo.</span>
-          </h2>
-        </Reveal>
+        <h2 className="ink-fill mb-8 text-4xl leading-none font-bold text-ink sm:text-6xl lg:mb-10">
+          {HEADLINE.map(({ text, start }) => (
+            <span key={text} className="block">
+              {text.split(" ").map((word, i) => (
+                <span key={word} style={{ "--word": start + i } as CSSProperties}>
+                  {word}{" "}
+                </span>
+              ))}
+            </span>
+          ))}
+        </h2>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <BentoCard
-            wide
+        <ol className="deck">
+          <DeckCard
+            title="Fotos, precio y listo."
+            description="La publicas desde el celular. Si cambia el precio, lo editas y el link sigue siendo el mismo."
+          >
+            <div className="lg:mx-auto lg:max-w-sm">
+              <FormMock />
+            </div>
+          </DeckCard>
+
+          <DeckCard
             dark
             title="Así la ve tu cliente."
-            description="Solo tu propiedad y tu contacto, sin las de otros asesores al lado. La abre sin registrarse."
+            description="Solo tu propiedad y tu contacto. La abre sin registrarse."
             cta={
-              <Button size="lg" variant="secondary" className="mt-8 border-0" asChild>
+              <Button size="lg" variant="secondary" className="mt-5 border-0 lg:mt-8" asChild>
                 <TrackedLink href={EXAMPLE_PROPERTY_PATH} cta="example_property" location="features">
                   Abrir el ejemplo
                 </TrackedLink>
               </Button>
             }
           >
-            <div className="-mb-6 h-[30rem] overflow-clip sm:-mb-8 lg:h-[34rem] lg:self-end lg:pt-4">
-              <div className="mx-auto max-w-sm">
-                <ListingMock />
-              </div>
+            <div className="mx-auto max-w-sm lg:-mb-40">
+              <ListingMock />
             </div>
-          </BentoCard>
+          </DeckCard>
 
-          <BentoCard title="Fotos, precio y listo." description="La publicas desde el celular, entre visita y visita. Si cambia el precio, lo editas y el link sigue siendo el mismo.">
-            <div className="mt-auto">
-              <FormMock />
-            </div>
-          </BentoCard>
-
-          <BentoCard
-            className="lg:row-span-2"
-            title="Tu portafolio en una página."
-            description="Pon el link en tu Instagram y muestra todas tus propiedades activas."
-          >
-            <div className="relative -mb-6 h-[30rem] sm:-mb-8 lg:h-auto lg:flex-1">
-              <div className="absolute inset-0">
-                <AgentProfileMock />
-              </div>
-            </div>
-          </BentoCard>
-
-          <BentoCard
-            wide
+          <DeckCard
             title="Descubre qué propiedad interesa más."
             description="Mira las visitas de cada propiedad y, con Pro, los clics en WhatsApp, redes y contacto."
           >
             <AnalyticsMock />
-          </BentoCard>
+          </DeckCard>
 
-          <BentoCard
-            wide
+          <DeckCard
+            dark
             title="¿Usas ChatGPT? Pídeselo por ahí."
-            description="Dile que publique una propiedad, cambie un precio o te cuente cuál tuvo más visitas. También funciona con Claude."
+            description="Publica, cambia un precio o pregunta cuál tuvo más visitas. También con Claude."
             cta={
-              <Button size="lg" variant="secondary" className="mt-6" asChild>
+              <Button size="lg" variant="secondary" className="mt-5 border-0 lg:mt-8" asChild>
                 <TrackedLink href={CONNECT_AI_PATH} cta="connect_ai" location="features">
                   Ver cómo conectarlo
                 </TrackedLink>
@@ -226,8 +225,8 @@ export default function Features() {
             }
           >
             <ChatMock />
-          </BentoCard>
-        </div>
+          </DeckCard>
+        </ol>
       </div>
     </section>
   )

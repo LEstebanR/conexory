@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button"
 export default function SignupCTA() {
   return (
     <section id="empezar" className="bg-ink">
-      <div className="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8 py-28 text-center">
-        <h2 className="font-display text-4xl sm:text-6xl font-bold text-white leading-none mb-6">
+      <div className="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8 py-20 text-center">
+        <h2 className="font-display text-4xl sm:text-6xl font-bold text-white leading-none mb-5">
           Publica hoy
           <br />
           <span className="text-mute">tu primera propiedad.</span>
         </h2>
 
-        <p className="text-xl text-white/80 mb-12 max-w-xl mx-auto leading-relaxed">
+        <p className="text-xl text-white/80 mb-9 max-w-xl mx-auto leading-relaxed">
           Es gratis. Sube las fotos, escribe el precio y mándale el link a tu cliente.
         </p>
 

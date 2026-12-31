@@ -147,6 +147,88 @@
   animation-play-state: paused !important;
 }
 
+/* Landing feature deck: each card pins under the navbar and the next one
+   slides over it. svh keeps the pin still while a phone's address bar hides;
+   on short screens the card pins higher, once all of it has been seen. */
+.deck {
+  --deck-height: 35rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.deck-card {
+  --deck-top: 5.25rem;
+  position: sticky;
+  top: min(var(--deck-top), 100svh - var(--deck-height) - 0.5rem);
+  height: var(--deck-height);
+}
+
+.deck-card:nth-child(2) {
+  --deck-top: 5.75rem;
+}
+
+.deck-card:nth-child(3) {
+  --deck-top: 6.25rem;
+}
+
+.deck-card:nth-child(4) {
+  --deck-top: 6.75rem;
+}
+
+@media (min-width: 64rem) {
+  .deck {
+    --deck-height: 29rem;
+  }
+}
+
+/* Large screens only: scaling a full-width card while scrolling makes its text
+   shimmer on phones. Browsers without scroll-driven animations just stack. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    .deck {
+      view-timeline: --deck block;
+    }
+
+    .deck-card:not(:last-child) .deck-card-surface {
+      transform-origin: top center;
+      animation: deck-recede linear both;
+      animation-timeline: --deck;
+      animation-range: exit-crossing 0% exit-crossing 25%;
+    }
+
+    .deck-card:nth-child(2):not(:last-child) .deck-card-surface {
+      animation-range: exit-crossing 25% exit-crossing 50%;
+    }
+
+    .deck-card:nth-child(3):not(:last-child) .deck-card-surface {
+      animation-range: exit-crossing 50% exit-crossing 75%;
+    }
+
+    .ink-fill {
+      view-timeline: --headline block;
+    }
+
+    .ink-fill span span {
+      animation: ink-fill linear both;
+      animation-timeline: --headline;
+      animation-range: cover calc(12% + var(--word) * 3%) cover calc(20% + var(--word) * 3%);
+    }
+  }
+}
+
+@keyframes deck-recede {
+  to {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes ink-fill {
+  from {
+    color: var(--color-hairline-strong);
+  }
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;
