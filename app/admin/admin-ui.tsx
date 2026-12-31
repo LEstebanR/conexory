@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { cn } from "@/lib/utils"
 import AdminNav from "./admin-nav"
 
@@ -54,14 +55,20 @@ export function Empty({ children }: { children: React.ReactNode }) {
   return <p className="px-5 pb-5 text-sm text-body">{children}</p>
 }
 
-export function BarList({ items }: { items: { label: string; value: number; note?: string }[] }) {
+export function BarList({ items }: { items: { label: string; value: number; note?: string; href?: string }[] }) {
   const max = Math.max(1, ...items.map(({ value }) => value))
   return (
     <ul className="px-5 pb-5 flex flex-col gap-3">
-      {items.map(({ label, value, note }) => (
+      {items.map(({ label, value, note, href }) => (
         <li key={label}>
           <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="text-ink truncate">{label}</span>
+            {href ? (
+              <Link href={href} className="text-ink truncate underline underline-offset-4 decoration-hairline-strong hover:decoration-ink">
+                {label}
+              </Link>
+            ) : (
+              <span className="text-ink truncate">{label}</span>
+            )}
             <span className="text-ink font-semibold tabular-nums whitespace-nowrap">
               {value}
               {note && <span className="ml-2 font-normal text-body">{note}</span>}
