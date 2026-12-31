@@ -85,7 +85,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es" className={`${inter.variable} ${bricolage.variable} h-full`}>
+    <html lang="es" data-scroll-behavior="smooth" className={`${inter.variable} ${bricolage.variable} h-full`}>
       <body className="min-h-full flex flex-col antialiased">
         <script
           type="application/ld+json"

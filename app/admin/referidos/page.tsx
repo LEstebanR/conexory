@@ -4,7 +4,6 @@ import { Users } from "lucide-react"
 import { prisma } from "@/lib/prisma"
 import { requireAdmin } from "@/lib/require-admin"
 import { hasProAccess } from "@/lib/plans"
-import AdminNav from "../admin-nav"
 import { formatColombiaDate } from "@/lib/dates"
 
 export const metadata: Metadata = {
@@ -70,14 +69,7 @@ export default async function AdminReferralsPage({
   }
 
   return (
-    <div className="flex-1 p-6 lg:p-10 max-w-5xl w-full mx-auto">
-      <div className="mb-8">
-        <p className="text-sm font-medium text-body mb-1">Admin</p>
-        <h1 className="text-3xl sm:text-4xl font-bold text-ink">Referidos</h1>
-      </div>
-
-      <AdminNav />
-
+    <div>
       <form method="get" className="mb-4">
         <input
           type="text"
