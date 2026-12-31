@@ -1,18 +1,8 @@
 import Link from "next/link"
 import { cn } from "@/lib/utils"
-import AdminNav from "./admin-nav"
 
-export function AdminPage({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex-1 p-6 lg:p-10 max-w-5xl w-full mx-auto">
-      <div className="mb-8">
-        <p className="text-sm font-medium text-body mb-1">Admin</p>
-        <h1 className="text-3xl sm:text-4xl font-bold text-ink">{title}</h1>
-      </div>
-      <AdminNav />
-      <div className="flex flex-col gap-6">{children}</div>
-    </div>
-  )
+export function AdminPage({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-col gap-6">{children}</div>
 }
 
 export function StatGrid({ columns = 4, children }: { columns?: 3 | 4; children: React.ReactNode }) {

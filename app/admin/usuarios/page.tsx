@@ -11,7 +11,6 @@ import { prisma } from "@/lib/prisma"
 import { requireAdmin } from "@/lib/require-admin"
 import { hasProAccess } from "@/lib/plans"
 import { parseSignupSource, SIGNUP_SOURCE_LABELS } from "@/lib/attribution"
-import AdminNav from "../admin-nav"
 import PremiumToggle from "./premium-toggle"
 
 export const metadata: Metadata = {
@@ -81,14 +80,7 @@ export default async function AdminUsersPage({
   }
 
   return (
-    <div className="flex-1 p-6 lg:p-10 max-w-5xl w-full mx-auto">
-      <div className="mb-8">
-        <p className="text-sm font-medium text-body mb-1">Admin</p>
-        <h1 className="text-3xl sm:text-4xl font-bold text-ink">Agentes</h1>
-      </div>
-
-      <AdminNav />
-
+    <div>
       <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
         <SegmentChip label="Todos" active={!segment} href="/admin/usuarios" />
         {(Object.keys(SEGMENTS) as Segment[]).map((key) => (
