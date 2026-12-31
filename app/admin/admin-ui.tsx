@@ -21,7 +21,7 @@ export function StatGrid({ columns = 4, children }: { columns?: 3 | 4; children:
 
 export function Stat({ label, value, note }: { label: string; value: string | number; note?: string }) {
   return (
-    <div className="bg-white rounded-2xl border border-hairline p-4 sm:p-5 min-w-0">
+    <div className="row-span-3 grid grid-rows-subgrid gap-y-0 bg-white rounded-2xl border border-hairline p-4 sm:p-5 min-w-0">
       <dt className="text-sm text-body">{label}</dt>
       <dd className="mt-1 text-xl sm:text-3xl font-bold text-ink tabular-nums tracking-tight">{value}</dd>
       {note && <dd className="mt-1 text-xs text-body tabular-nums">{note}</dd>}
