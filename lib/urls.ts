@@ -18,4 +18,5 @@ export const EXAMPLE_PROPERTY_PATH = "/ejemplo"
 
 export const CONNECT_AI_PATH = "/conecta-ia"
 export const DASHBOARD_CONNECT_AI_PATH = `/dashboard${CONNECT_AI_PATH}`
+export const DASHBOARD_INSTALL_APP_PATH = "/dashboard/instalar-app"
 export const CLAUDE_DIRECTORY_URL = "https://claude.ai/directory/conexory"
