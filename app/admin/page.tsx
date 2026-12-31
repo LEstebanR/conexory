@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { buildAlerts } from "@/lib/admin/alerts"
-import { countSegments } from "@/lib/admin/agents"
+import { countSegments, getAgentTotals, SEGMENTS, type Segment } from "@/lib/admin/agents"
 import { orDash, percent, previousNote, withoutEmptyTail } from "@/lib/admin/history-view"
 import { AGENT, getFunnel, getMonthlyHistory } from "@/lib/admin/metrics"
 import { getErrorGroups } from "@/lib/admin/posthog"
@@ -16,12 +16,15 @@ export const metadata: Metadata = {
   title: "Admin",
 }
 
+const PENDING_SEGMENTS: Segment[] = ["sin-propiedad", "sin-compartir", "en-el-limite", "inactivos"]
+
 export default async function AdminSummaryPage() {
   await requireAdmin()
 
-  const [history, funnel, segments, errors, failedPayments, pendingFeedback, lastSignup] = await Promise.all([
+  const [history, funnel, agents, segments, errors, failedPayments, pendingFeedback, lastSignup] = await Promise.all([
     getMonthlyHistory(12),
     getFunnel(),
+    getAgentTotals(),
     countSegments(),
     getErrorGroups(),
     prisma.subscription.count({ where: { user: AGENT, status: "past_due" } }),
@@ -61,7 +64,18 @@ export default async function AdminSummaryPage() {
       )}
 
       <StatGrid>
-        <Stat label="Registros" value={current.signups} note={previousNote(previous.signups)} />
+        <Stat label="Agentes en total" value={agents.total} note={`+${current.signups} este mes`} />
+        <Stat label="Nuevos en 7 días" value={agents.recent} note={`${agents.previousRecent} los 7 días anteriores`} />
+        <Stat
+          label="Con propiedades activas"
+          value={agents.withActiveProperty}
+          note={`${percent(agents.withActiveProperty, agents.total)} del total`}
+        />
+        <Stat label="Con plan Pro" value={agents.pro} note={`${percent(agents.pro, agents.total)} del total`} />
+      </StatGrid>
+
+      <StatGrid>
+        <Stat label="Registros del mes" value={current.signups} note={previousNote(previous.signups)} />
         <Stat label="Agentes activos" value={orDash(current.activeAgents)} note={previousNote(previous.activeAgents)} />
         <Stat label="MRR" value={formatCOP(current.mrrCop)} note={previousNote(formatCOP(previous.mrrCop))} />
         <Stat label="Resultado" value={formatCOP(current.resultCop)} note={previousNote(formatCOP(previous.resultCop))} />
@@ -83,16 +97,35 @@ export default async function AdminSummaryPage() {
         />
       </Panel>
 
-      <Panel title="Del registro al pago">
-        <BarList
-          items={[
-            { label: "Se registraron", value: funnel.signups },
-            { label: "Crearon una propiedad", value: funnel.created, note: percent(funnel.created, funnel.signups) },
-            { label: "La compartieron", value: funnel.shared, note: percent(funnel.shared, funnel.signups) },
-            { label: "Pagan Pro", value: funnel.paying, note: percent(funnel.paying, funnel.signups) },
-          ]}
-        />
-      </Panel>
+      <div className="grid lg:grid-cols-2 gap-6">
+        <Panel title="Del registro al pago">
+          <BarList
+            items={[
+              { label: "Se registraron", value: funnel.signups },
+              { label: "Crearon una propiedad", value: funnel.created, note: percent(funnel.created, funnel.signups) },
+              { label: "La compartieron", value: funnel.shared, note: percent(funnel.shared, funnel.signups) },
+              { label: "Pagan Pro", value: funnel.paying, note: percent(funnel.paying, funnel.signups) },
+            ]}
+          />
+        </Panel>
+        <Panel
+          title="Dónde se quedan"
+          action={
+            <Link href="/admin/usuarios" className="text-sm font-medium text-ink underline underline-offset-4">
+              Ver agentes
+            </Link>
+          }
+        >
+          <BarList
+            items={PENDING_SEGMENTS.map((segment) => ({
+              label: SEGMENTS[segment],
+              value: segments[segment],
+              note: percent(segments[segment], agents.total),
+              href: `/admin/usuarios?estado=${segment}`,
+            }))}
+          />
+        </Panel>
+      </div>
     </AdminPage>
   )
 }
