@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test"
 
-const count = mock((...args: [{ where: Record<string, unknown> }]) => Promise.resolve(args.length))
+const count = mock((...args: [{ where: Record<string, unknown> }]) => Promise.resolve<number>(args.length))
 const groupBy = mock((...args: [unknown]) => {
   void args
   return Promise.resolve([{ userId: "u1" }])
 })
 mock.module("@/lib/prisma", () => ({ prisma: { user: { count }, property: { groupBy } } }))
 
-const { countSegments, parseSegment, segmentWhere, SEGMENTS } = await import("./agents")
+const { countSegments, getAgentTotals, parseSegment, segmentWhere, SEGMENTS } = await import("./agents")
 const now = new Date("2026-12-29T12:00:00Z")
 
 beforeEach(() => {
@@ -49,4 +49,16 @@ describe("agent segments", () => {
     expect(Object.keys(await countSegments(now))).toEqual(Object.keys(SEGMENTS))
     expect(count).toHaveBeenCalledTimes(5)
   })
+})
+
+test("agent totals compare the last week with the one before, without our own accounts", async () => {
+  const results = [40, 6, 4, 25, 3]
+  results.forEach((value) => count.mockImplementationOnce(() => Promise.resolve(value)))
+
+  expect(await getAgentTotals(now)).toEqual({ total: 40, recent: 6, previousRecent: 4, withActiveProperty: 25, pro: 3 })
+  const filters = count.mock.calls.map(([{ where }]) => where)
+  expect(filters.every(({ role }) => role === "user")).toBe(true)
+  const recentSince = new Date("2026-12-22T12:00:00Z")
+  expect(filters[1]).toMatchObject({ createdAt: { gte: recentSince } })
+  expect(filters[2]).toMatchObject({ createdAt: { gte: new Date("2026-12-15T12:00:00Z"), lt: recentSince } })
 })
