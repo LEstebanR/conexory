@@ -1,16 +1,53 @@
 ---
-title: "Ficha de propiedad perfecta: más consultas en WhatsApp"
+title: "Cómo hacer una ficha de propiedad: plantilla y ejemplo"
 date: "2026-07-17"
-dateModified: "2026-12-04"
-description: "Precio, fotos con luz y un link con vista previa. Si falta uno, la ficha se queda sin consultas en WhatsApp."
+dateModified: "2026-12-31"
+description: "Aprende cómo hacer una ficha inmobiliaria en Colombia con una plantilla copiable, un ejemplo diligenciado y consejos para compartirla por WhatsApp."
 tags: ["ficha de propiedad", "inmobiliaria", "consejos", "ventas"]
 ---
 
-Una ficha de propiedad perfecta le responde al cliente antes de que escriba: tipo de inmueble, precio, área, barrio, habitaciones, baños y parqueaderos, un título con lo que la hace distinta, una descripción concreta, fotos con luz natural y un link con vista previa en WhatsApp.
+Una ficha de propiedad es un resumen comercial de un inmueble en venta o arriendo. Para hacerla, reúne tipo de inmueble, operación, precio, área, ubicación, características, fotos y un canal de contacto autorizado. Usa la plantilla de abajo y adapta los campos a la propiedad antes de compartirla por WhatsApp. No sustituye una ficha técnica, un avalúo ni la documentación jurídica del inmueble.
 
 La diferencia entre una propiedad que recibe consultas y una que lleva semanas en silencio no siempre es el precio. Muchas veces es cómo está presentada. Una ficha bien armada hace el trabajo de ventas antes de que el cliente te contacte: responde las preguntas más frecuentes, genera confianza y despierta el deseo de conocer el inmueble en persona.
 
 Esta guía recorre cada uno de esos elementos para que la ficha no solo se vea bien, sino que convierta ese interés en una consulta.
+
+## Plantilla de ficha inmobiliaria para copiar
+
+Copia estos campos en una nota, completa los datos que hayas confirmado con el propietario y elimina los que no apliquen (por ejemplo, habitaciones en un lote). No inventes información que falte.
+
+- **Título:** [Tipo de inmueble + diferencial + barrio]
+- **Operación:** [Venta o arriendo]
+- **Ciudad y barrio:** [Municipio, sector]
+- **Precio:** $[valor en COP] [por mes, si es arriendo]
+- **Administración:** $[valor mensual en COP] [incluida o aparte, si aplica]
+- **Estrato:** [si aplica]
+- **Área privada:** [m²]; **área construida:** [m²] — diferencia ambas si las conoces
+- **Habitaciones / baños / parqueaderos:** [cantidades, si aplica]
+- **Características:** [piso, ascensor, balcón, remodelaciones, servicios o zonas comunes verificadas]
+- **Disponibilidad:** [disponible desde cuándo; fecha de actualización]
+- **Descripción:** [qué distingue al inmueble y qué debe saber el interesado]
+- **Fotos:** [portada y recorrido de las zonas principales, con autorización]
+- **Contacto:** [nombre del asesor y canal de contacto autorizado]
+
+## Ejemplo de ficha de propiedad diligenciada
+
+**Datos ficticios, únicamente para ilustrar el formato; no es un anuncio real.**
+
+- **Título:** Apartamento con balcón en Laureles, Medellín
+- **Operación:** Venta
+- **Ciudad y barrio:** Medellín, Laureles
+- **Precio:** $540.000.000 COP
+- **Administración:** $380.000 COP al mes (aparte)
+- **Estrato:** 5
+- **Área privada:** 78 m²; **área construida:** 85 m²
+- **Habitaciones:** 3; **baños:** 2; **parqueaderos:** 1
+- **Características:** balcón, ascensor, cocina abierta
+- **Disponibilidad:** disponible para coordinar visitas
+- **Descripción:** Apartamento iluminado con sala conectada al balcón, cocina abierta y tres habitaciones. El edificio tiene ascensor y un parqueadero asignado. Las visitas se coordinan previamente con el asesor.
+- **Contacto:** datos del asesor autorizado (sin teléfono real en este ejemplo).
+
+Mira [una ficha de ejemplo en Conexory](/ejemplo) para ver cómo se organiza la información en una página compartible. Si necesitas una imagen para redes, prueba el [generador de flyers inmobiliarios gratuito](/herramientas/generador-de-flyers). La imagen no reemplaza los datos actualizados de una ficha por enlace.
 
 ## 1. Los datos que no pueden faltar
 
@@ -22,7 +59,7 @@ Antes de pensar en el título o en las fotos, asegúrate de tener completos esto
 - **Ubicación:** ciudad, barrio o zona. No tiene que ser la dirección exacta, pero el cliente necesita saber al menos en qué sector está.
 - **Habitaciones, baños y parqueaderos:** son las preguntas que más se repiten en cualquier consulta. Tenerlas en la ficha evita mensajes de "¿cuántas alcobas tiene?".
 
-Si falta alguno de estos datos, el cliente asume que hay algo que esconder, o simplemente busca la siguiente opción. Completa todos los campos antes de publicar.
+Los campos incompletos pueden generar preguntas adicionales. Completa los datos relevantes que hayas confirmado antes de publicar.
 
 ## 2. Cómo escribir un título que llama la atención
 
@@ -50,13 +87,13 @@ La descripción no es una lista de características: eso ya lo hacen los campos 
 
 **Incluye detalles concretos y recientes.** "Cocina remodelada en 2024 con mesón en cuarzo" genera más confianza que "cocina moderna". "Conjunto con portería 24 horas, piscina y salón comunal" es mejor que "excelentes amenidades".
 
-**Longitud ideal:** entre 120 y 250 palabras. Suficiente para dar contexto y despertar interés, sin abrumar al cliente con información que puede ver en persona.
+**Longitud:** usa las palabras necesarias para dar contexto y explicar lo relevante, sin repetir los campos de la ficha.
 
-**Qué omitir:** situaciones que generen preguntas incómodas (si hay daños pendientes de reparar, eso se resuelve antes de publicar), y frases vacías como "no pierdas esta oportunidad" o "llama ya".
+**Qué omitir:** frases vacías como "no pierdas esta oportunidad" o "llama ya". Si hay daños o restricciones relevantes, descríbelos con claridad; no ocultes información importante para el interesado.
 
 ## 4. Las fotos: qué mostrar y en qué orden
 
-Las fotos son el elemento que más influye en si el cliente decide seguir leyendo o cerrar la ficha. Una propiedad con fotos de calidad puede justificar el 100% del precio; una con fotos oscuras o mal encuadradas parece valer menos de lo que vale.
+Las fotos son el elemento que más influye en si el cliente decide seguir leyendo o cerrar la ficha. Las fotografías claras ayudan a entender lo que ofrece el inmueble; por sí solas no justifican su precio.
 
 **Foto de portada:** la más importante. Debe mostrar la fachada (si es casa) o el espacio más atractivo del inmueble: generalmente la sala, el comedor o la terraza. Luz natural, sin desorden visible.
 
@@ -66,9 +103,9 @@ Las fotos son el elemento que más influye en si el cliente decide seguir leyend
 
 Para más detalle sobre fotografía de propiedades, revisa [nuestra guía completa de fotografías](/blog/guia-fotografias-propiedades).
 
-## 5. El link compartible: por qué un PDF no funciona
+## 5. Cuándo compartir una ficha por link y cuándo usar PDF
 
-Muchos agentes todavía envían fichas en PDF por WhatsApp. El problema es que los PDFs no generan preview: el cliente ve solo un ícono de archivo, sin imagen y sin contexto. La tasa de apertura de un PDF frente a un link con preview es radicalmente diferente.
+Un PDF sirve para imprimir, archivar o enviar una ficha como documento. Un enlace resulta práctico cuando necesitas compartir información que puede cambiar y que el cliente pueda consultar desde su navegador. La vista previa depende de la plataforma y de cómo se comparte.
 
 Un link de propiedad bien construido muestra, al pegarlo en WhatsApp, una imagen de portada, el título y una descripción. El cliente puede ver de qué se trata antes de siquiera hacer clic. Eso genera el primer nivel de interés sin que tengas que vender nada.
 
@@ -97,7 +134,7 @@ Antes de publicar cualquier propiedad, recorre esta lista. Si algún punto está
 **Descripción:**
 - [ ] Empieza con el mayor atractivo
 - [ ] Tiene al menos un detalle concreto y específico
-- [ ] Tiene entre 120 y 250 palabras
+- [ ] Es concreta y no repite los campos de datos
 - [ ] No tiene frases vacías ni clichés
 
 **Fotos:**
@@ -112,6 +149,6 @@ Antes de publicar cualquier propiedad, recorre esta lista. Si algún punto está
 
 ---
 
-Una ficha que cumple con todo esto no solo atrae más consultas: atrae mejores consultas. El cliente que llega ya conoce la propiedad, ya sabe el precio y ya tiene un nivel de interés real. Tu trabajo en la llamada o en la visita es mucho más fácil cuando la ficha hizo bien su parte. Para mover esa misma propiedad en Instagram o en estados de WhatsApp, conviértela en una imagen con el [generador de flyers inmobiliarios gratis](/herramientas/generador-de-flyers).
+Una ficha que cumple con estos puntos facilita que el interesado decida si quiere consultar por la propiedad. El cliente que llega ya conoce la propiedad, ya sabe el precio y ya tiene un nivel de interés real. Tu trabajo en la llamada o en la visita es mucho más fácil cuando la ficha hizo bien su parte. Para mover esa misma propiedad en Instagram o en estados de WhatsApp, conviértela en una imagen con el [generador de flyers inmobiliarios gratis](/herramientas/generador-de-flyers).
 
-[Crea tu primera ficha en Conexory, es gratis y toma menos de 60 segundos.](/register)
+[Crea tu primera ficha en Conexory con el plan gratuito.](/register)
