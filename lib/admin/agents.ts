@@ -3,7 +3,9 @@ import { FREE_PROPERTY_LIMIT } from "@/lib/plans"
 import { prisma } from "@/lib/prisma"
 import { AGENT } from "./metrics"
 
+const DAY_MS = 24 * 60 * 60 * 1000
 const INACTIVE_AFTER_DAYS = 14
+const RECENT_DAYS = 7
 
 export const SEGMENTS = {
   "sin-propiedad": "Sin propiedad",
@@ -20,7 +22,7 @@ export function parseSegment(value: unknown): Segment | null {
 }
 
 export async function segmentWhere(segment: Segment, now: Date = new Date()): Promise<Prisma.UserWhereInput> {
-  const inactiveSince = new Date(now.getTime() - INACTIVE_AFTER_DAYS * 24 * 60 * 60 * 1000)
+  const inactiveSince = new Date(now.getTime() - INACTIVE_AFTER_DAYS * DAY_MS)
   switch (segment) {
     case "sin-propiedad":
       return { ...AGENT, properties: { none: {} } }
@@ -60,4 +62,27 @@ export async function countSegments(now: Date = new Date()): Promise<Record<Segm
     ]),
   )
   return Object.fromEntries(entries)
+}
+
+export type AgentTotals = {
+  total: number
+  recent: number
+  previousRecent: number
+  withActiveProperty: number
+  pro: number
+}
+
+export async function getAgentTotals(now: Date = new Date()): Promise<AgentTotals> {
+  const recentSince = new Date(now.getTime() - RECENT_DAYS * DAY_MS)
+  const previousSince = new Date(now.getTime() - 2 * RECENT_DAYS * DAY_MS)
+  const count = (where: Prisma.UserWhereInput) => prisma.user.count({ where: { ...AGENT, ...where } })
+
+  const [total, recent, previousRecent, withActiveProperty, pro] = await Promise.all([
+    count({}),
+    count({ createdAt: { gte: recentSince } }),
+    count({ createdAt: { gte: previousSince, lt: recentSince } }),
+    count({ properties: { some: { published: true } } }),
+    count({ isPremium: true }),
+  ])
+  return { total, recent, previousRecent, withActiveProperty, pro }
 }
