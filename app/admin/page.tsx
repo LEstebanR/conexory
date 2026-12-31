@@ -42,7 +42,7 @@ export default async function AdminSummaryPage() {
   })
 
   return (
-    <AdminPage title="Resumen">
+    <AdminPage>
       {alerts.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {alerts.map(({ text, href, urgent }) => (

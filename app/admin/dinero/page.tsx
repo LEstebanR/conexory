@@ -30,7 +30,7 @@ export default async function AdminMoneyPage() {
   const [current, previous] = history
 
   return (
-    <AdminPage title="Dinero">
+    <AdminPage>
       <StatGrid columns={3}>
         <Stat label="MRR" value={formatCOP(current.mrrCop)} note={previousNote(formatCOP(previous.mrrCop))} />
         <Stat label="Ingresos del mes" value={formatCOP(current.revenueCop)} note={previousNote(formatCOP(previous.revenueCop))} />

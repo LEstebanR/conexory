@@ -7,7 +7,6 @@ import { prisma } from "@/lib/prisma"
 import { requireAdmin } from "@/lib/require-admin"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
-import AdminNav from "../admin-nav"
 import ResolveToggle from "./resolve-toggle"
 import { formatColombiaDate } from "@/lib/dates"
 
@@ -100,17 +99,7 @@ export default async function AdminFeedbackPage({
   const empty = EMPTY_STATE[status]
 
   return (
-    <div className="flex-1 p-6 lg:p-10 max-w-5xl w-full mx-auto">
-      <div className="mb-8">
-        <p className="text-sm font-medium text-body mb-1">Admin</p>
-        <h1 className="text-3xl sm:text-4xl font-bold text-ink">Feedback</h1>
-        <p className="text-sm text-body mt-2">
-          Feedback pendiente: {pendingCount}
-        </p>
-      </div>
-
-      <AdminNav />
-
+    <div>
       <nav aria-label="Filtrar feedback" className="flex flex-wrap gap-2 mb-6">
         {StatusSchema.removeCatch().options.map((s) => (
           <Link

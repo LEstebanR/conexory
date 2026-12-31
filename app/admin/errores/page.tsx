@@ -13,7 +13,7 @@ export default async function AdminErrorsPage() {
   const errors = await getErrorGroups()
 
   return (
-    <AdminPage title="Errores">
+    <AdminPage>
       <Panel
         title="Últimos 7 días"
         action={

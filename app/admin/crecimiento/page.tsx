@@ -33,7 +33,7 @@ export default async function AdminGrowthPage() {
     .sort((a, b) => b.value - a.value)
 
   return (
-    <AdminPage title="Crecimiento">
+    <AdminPage>
       <StatGrid>
         <Stat label="Visitas al inicio" value={orDash(current.landingVisits)} note={previousNote(previous.landingVisits)} />
         <Stat label="Visitas a propiedades" value={current.visits} note={previousNote(previous.visits)} />
