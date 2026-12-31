@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test"
 
-const count = mock((...args: [{ where: Record<string, unknown> }]) => Promise.resolve(args.length))
+const count = mock((...args: [{ where: Record<string, unknown> }]) => Promise.resolve<number>(args.length))
 const groupBy = mock((...args: [unknown]) => {
   void args
   return Promise.resolve([{ userId: "u1" }])
