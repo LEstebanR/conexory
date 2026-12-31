@@ -44,14 +44,20 @@ const plans = [
 
 export default function PricingTeaser() {
   return (
-    <section id="pricing" className="py-24 bg-white">
-      <div className="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8">
-        <Reveal className="text-center mb-12">
+    <section id="pricing" className="py-14 lg:py-16 bg-white">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 lg:grid lg:grid-cols-[1fr_1.9fr] lg:items-center lg:gap-x-12">
+        <Reveal className="mb-8 lg:mb-0">
           <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink leading-none">
             {FREE_PROPERTY_LIMIT} propiedades gratis.
             <br />
             <span className="text-body">{PRO_PROPERTY_LIMIT} cuando necesites más.</span>
           </h2>
+          <Link
+            href="/precios"
+            className="mt-5 inline-block text-sm font-semibold text-body underline underline-offset-4 hover:text-ink transition-colors"
+          >
+            Comparar planes
+          </Link>
         </Reveal>
 
         <Reveal delay={80}>
@@ -105,17 +111,6 @@ export default function PricingTeaser() {
                 )}
               </div>
             ))}
-          </div>
-        </Reveal>
-
-        <Reveal delay={160}>
-          <div className="text-center mt-8">
-            <Link
-              href="/precios"
-              className="text-sm font-semibold text-body underline underline-offset-4 hover:text-ink transition-colors"
-            >
-              Comparar planes
-            </Link>
           </div>
         </Reveal>
       </div>

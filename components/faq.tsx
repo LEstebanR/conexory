@@ -3,9 +3,9 @@ import { faqs } from "@/lib/faq-data"
 
 export default function FAQ() {
   return (
-    <section id="faq" className="py-24 bg-canvas-softer">
-      <div className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8">
-        <Reveal className="mb-16">
+    <section id="faq" className="py-14 lg:py-16 bg-canvas-softer">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 lg:grid lg:grid-cols-[1fr_1.3fr] lg:gap-16">
+        <Reveal className="mb-6 lg:mb-0">
           <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink leading-none">
             Lo que nos preguntan
             <br />
@@ -16,7 +16,7 @@ export default function FAQ() {
         <div className="divide-y divide-hairline-strong">
           {faqs.map((faq, i) => (
             <Reveal key={faq.q} delay={i * 40}>
-              <details className="group py-6">
+              <details className="group py-5">
                 <summary className="flex items-center justify-between gap-4 cursor-pointer list-none">
                   <span className="text-base sm:text-lg font-bold text-ink leading-snug">
                     {faq.q}
