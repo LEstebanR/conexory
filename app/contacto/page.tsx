@@ -1,4 +1,5 @@
 import { Mail, MessageCircle, MapPin } from "lucide-react"
+import Link from "next/link"
 import { pageMetadata } from "@/lib/page-metadata"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
@@ -20,7 +21,7 @@ const channels = [
 const faqs = [
   {
     q: "¿Es gratis Conexory?",
-    a: "Sí, puedes empezar gratis con todas las funciones básicas. En el futuro habrá planes Pro con funcionalidades adicionales.",
+    a: "Sí. Puedes empezar con el plan Gratuito. Conexory también ofrece un plan Pro con funciones adicionales; consulta la página de precios para comparar los límites.",
   },
   {
     q: "¿Necesito instalar algo?",
@@ -61,6 +62,9 @@ export default function ContactoPage() {
           >
             ¿Tienes preguntas, sugerencias o necesitas soporte? Escríbenos y te
             respondemos en menos de 24 horas.
+          </p>
+          <p className="text-sm text-body leading-relaxed mt-4 max-w-xl mx-auto">
+            Conexory es operada por Luis Esteban Ramírez desde Medellín, Colombia. Consulta los <Link href="/terms" className="underline text-ink">términos de uso</Link> para conocer al responsable del servicio.
           </p>
         </div>
       </section>

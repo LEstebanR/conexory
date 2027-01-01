@@ -19,7 +19,7 @@ const bricolage = Bricolage_Grotesque({
 
 const APP_URL = getAppUrl()
 
-const HOME_TITLE = "Conexory — Comparte tus propiedades por WhatsApp en segundos"
+const HOME_TITLE = "Conexory — Fichas de propiedades para asesores inmobiliarios en Colombia"
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
@@ -71,12 +71,17 @@ export const metadata: Metadata = {
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": new URL("/#organization", APP_URL).href,
   name: "Conexory",
   url: APP_URL,
   logo: `${APP_URL}/logo.png`,
   description:
     "Herramienta para asesores inmobiliarios en Colombia. Crea fichas de propiedades y compártelas por WhatsApp en menos de 60 segundos.",
-  sameAs: ["https://www.instagram.com/conexory/", "https://www.facebook.com/conexory"],
+  sameAs: [
+    "https://www.instagram.com/conexory/",
+    "https://www.facebook.com/conexory",
+    "https://www.youtube.com/@Conexory",
+  ],
 }
 
 export default function RootLayout({
