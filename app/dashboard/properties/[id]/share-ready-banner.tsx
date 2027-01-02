@@ -1,23 +1,28 @@
 "use client"
 
+import { useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { X } from "lucide-react"
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon"
 import { SHARE_INFO_IDS } from "@/lib/share-message-options"
 import { buildBody, stripEmojis, type TemplateCtx } from "./share-panel"
 import { incrementShares } from "./actions"
+import ReferralPrompt from "../../referral-prompt"
 
 export default function ShareReadyBanner({
   propertyId,
   url,
   property,
+  referralUrl,
 }: {
   propertyId: string
   url: string
   property: Omit<TemplateCtx, "include">
+  referralUrl?: string
 }) {
   const router = useRouter()
   const pathname = usePathname()
+  const [shared, setShared] = useState(false)
 
   const body = buildBody("intro", { ...property, include: [...SHARE_INFO_IDS] })
   const waUrl = (text: string) => `https://wa.me/?text=${encodeURIComponent(text + "\n" + url)}`
@@ -31,7 +36,12 @@ export default function ShareReadyBanner({
     // time (not render) so the server-rendered href stays hydration-safe.
     if (window.matchMedia("(pointer: fine)").matches) e.currentTarget.href = waUrl(stripEmojis(body))
     incrementShares(propertyId).catch(() => {})
-    dismiss()
+    if (referralUrl) setShared(true)
+    else dismiss()
+  }
+
+  if (shared && referralUrl) {
+    return <ReferralPrompt url={referralUrl} location="share_banner" onClose={dismiss} className="mb-4" />
   }
 
   return (

@@ -1,5 +1,6 @@
 import { spyOn, afterAll, describe, test, expect, mock, beforeEach } from "bun:test"
 import * as onboardingServer from "@/lib/onboarding-server"
+import * as analytics from "@/lib/analytics"
 
 type Session = { user: { id: string } } | null
 
@@ -36,10 +37,20 @@ const mockSetOnboardingFlag = mock((...args: [unknown, unknown]) => {
 const mockSetOnboardingFlagSpy = spyOn(onboardingServer, "setOnboardingFlag").mockImplementation(mockSetOnboardingFlag)
 afterAll(() => mockSetOnboardingFlagSpy.mockRestore())
 
+const mockTrackEvent = spyOn(analytics, "trackEvent").mockImplementation(() => Promise.resolve())
+afterAll(() => mockTrackEvent.mockRestore())
+
 // next/headers is mocked globally in test-setup.ts.
 
-const { getIsPremium, markWelcomeModalSeen, completeDashboardTour, dismissWhatsappStep, submitFeedback } =
-  await import("./actions")
+const {
+  getIsPremium,
+  markWelcomeModalSeen,
+  completeDashboardTour,
+  dismissWhatsappStep,
+  dismissReferralPrompt,
+  trackReferralPromptEvent,
+  submitFeedback,
+} = await import("./actions")
 
 function feedbackForm(fields: Record<string, string>): FormData {
   const formData = new FormData()
@@ -51,6 +62,7 @@ beforeEach(() => {
   mockGetSession.mockImplementation(() => Promise.resolve({ user: { id: "u1" } }))
   mockUserFindUnique.mockImplementation(() => Promise.resolve({ isPremium: true }))
   mockSetOnboardingFlag.mockClear()
+  mockTrackEvent.mockClear()
   mockFeedbackCreate.mockClear()
   mockFeedbackCreate.mockImplementation(() => Promise.resolve({}))
 })
@@ -147,5 +159,37 @@ describe("dismissWhatsappStep", () => {
   test("persists the dismissal for the session user", async () => {
     await dismissWhatsappStep()
     expect(mockSetOnboardingFlag).toHaveBeenCalledWith("u1", "whatsappDismissed")
+  })
+})
+
+describe("dismissReferralPrompt", () => {
+  test("does nothing when unauthenticated", async () => {
+    mockGetSession.mockImplementation(() => Promise.resolve(null))
+    await dismissReferralPrompt()
+    expect(mockSetOnboardingFlag).not.toHaveBeenCalled()
+  })
+
+  test("persists the dismissal for the session user", async () => {
+    await dismissReferralPrompt()
+    expect(mockSetOnboardingFlag).toHaveBeenCalledWith("u1", "referralPromptDismissed")
+  })
+})
+
+describe("trackReferralPromptEvent", () => {
+  test("does nothing when unauthenticated", async () => {
+    mockGetSession.mockImplementation(() => Promise.resolve(null))
+    await trackReferralPromptEvent("referral_prompt_shown", "dashboard")
+    expect(mockTrackEvent).not.toHaveBeenCalled()
+  })
+
+  test("tracks the event for the session user with only its location", async () => {
+    await trackReferralPromptEvent("referral_whatsapp_clicked", "share_banner")
+    expect(mockTrackEvent).toHaveBeenCalledWith("u1", "referral_whatsapp_clicked", { location: "share_banner" })
+  })
+
+  test("ignores events and locations outside the referral prompt", async () => {
+    await trackReferralPromptEvent("upgrade_completed", "dashboard")
+    await trackReferralPromptEvent("referral_link_copied", "settings")
+    expect(mockTrackEvent).not.toHaveBeenCalled()
   })
 })

@@ -8,6 +8,8 @@ export type OnboardingState = {
   // "No uso WhatsApp": closes the WhatsApp step and the property notice for
   // agents whose number can't take WhatsApp.
   whatsappDismissed: boolean
+  // Closing the "Invita a un colega" card hides it for good.
+  referralPromptDismissed: boolean
 }
 
 export type OnboardingFlag = keyof OnboardingState
@@ -18,6 +20,7 @@ export const DEFAULT_ONBOARDING: OnboardingState = {
   firstPropertyCreated: false,
   firstPropertyShared: false,
   whatsappDismissed: false,
+  referralPromptDismissed: false,
 }
 
 // Unknown keys (e.g. flags from removed features) are ignored.

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { posthogContext } from "./posthog"
 import type { SignupSource } from "./attribution"
+import type { ReferralPromptLocation } from "./referral"
 import { getPostHogServer } from "./posthog-server"
 import { sendWithoutBlocking } from "./after"
 
@@ -13,6 +14,9 @@ type FunnelEventProperties = {
   upgrade_completed: { source: "card" | "webhook"; from_trial?: boolean }
   flyer_tool_generated: { template: string; watermark: boolean; photos: number }
   dashboard_flyer_generated: { template: string }
+  referral_prompt_shown: { location: ReferralPromptLocation }
+  referral_whatsapp_clicked: { location: ReferralPromptLocation }
+  referral_link_copied: { location: ReferralPromptLocation }
   mcp_tool_called: { tool: string; source: "mcp"; success: boolean; client_id: string }
 }
 

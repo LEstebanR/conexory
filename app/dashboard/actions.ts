@@ -6,6 +6,8 @@ import { getSession } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { setOnboardingFlag } from "@/lib/onboarding-server"
 import { reportError } from "@/lib/report-error"
+import { trackEvent } from "@/lib/analytics"
+import { REFERRAL_PROMPT_EVENTS, REFERRAL_PROMPT_LOCATIONS } from "@/lib/referral"
 
 export async function getIsPremium(): Promise<boolean> {
   const session = await getSession()
@@ -34,6 +36,26 @@ export async function dismissWhatsappStep(): Promise<void> {
   if (!session) return
   await setOnboardingFlag(session.user.id, "whatsappDismissed")
   revalidatePath("/dashboard", "layout")
+}
+
+export async function dismissReferralPrompt(): Promise<void> {
+  const session = await getSession()
+  if (!session) return
+  await setOnboardingFlag(session.user.id, "referralPromptDismissed")
+  revalidatePath("/dashboard", "layout")
+}
+
+const referralPromptEventSchema = z.object({
+  event: z.enum(REFERRAL_PROMPT_EVENTS),
+  location: z.enum(REFERRAL_PROMPT_LOCATIONS),
+})
+
+export async function trackReferralPromptEvent(event: string, location: string): Promise<void> {
+  const session = await getSession()
+  if (!session) return
+  const parsed = referralPromptEventSchema.safeParse({ event, location })
+  if (!parsed.success) return
+  await trackEvent(session.user.id, parsed.data.event, { location: parsed.data.location })
 }
 
 const feedbackSchema = z.object({

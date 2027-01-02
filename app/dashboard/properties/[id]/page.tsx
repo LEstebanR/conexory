@@ -17,6 +17,7 @@ import ShareReadyBanner from "./share-ready-banner"
 import MissingPhoneNotice from "./missing-phone-notice"
 import { hasWhatsappContact } from "@/lib/phone"
 import { parseOnboarding } from "@/lib/onboarding"
+import { referralUrl } from "@/lib/referral"
 import PropertyCarousel from "@/components/property-carousel"
 import PropertyVideo from "@/components/property-video"
 import PropertyActions from "./property-actions"
@@ -44,7 +45,7 @@ export default async function PropertyDetailPage({
     prisma.propertyVisit.count({ where: { propertyId: id, createdAt: { gte: twoWeeksAgo, lt: weekAgo } } }),
     prisma.property.count({ where: { userId: session.user.id, published: true, id: { not: id } } }),
     prisma.property.count({ where: { userId: session.user.id, pinnedAt: { not: null }, id: { not: id } } }),
-    prisma.user.findUnique({ where: { id: session.user.id }, select: { brandColor: true, phone: true, phoneIsWhatsapp: true, onboarding: true } }),
+    prisma.user.findUnique({ where: { id: session.user.id }, select: { brandColor: true, phone: true, phoneIsWhatsapp: true, onboarding: true, agentSlug: true } }),
   ])
 
   if (!property) notFound()
@@ -71,6 +72,13 @@ export default async function PropertyDetailPage({
   const totalWhatsapp = metrics.whatsapp
   const totalSocial = socialTotal(metrics)
   const totalContact = contactTotal(metrics)
+
+  // The banner offers the referral card right after this share, which is at
+  // least the agent's first one, so only the dismissal and the slug matter here.
+  const bannerReferralUrl =
+    agent?.agentSlug && !parseOnboarding(agent.onboarding).referralPromptDismissed
+      ? referralUrl(getAppUrl(), agent.agentSlug)
+      : undefined
 
   const publicUrl = `${getAppUrl()}/p/${property.slug}`
   const publicUrlNoContact = `${getAppUrl()}/p/${property.slug}?c=0`
@@ -132,6 +140,7 @@ export default async function PropertyDetailPage({
         <ShareReadyBanner
           propertyId={property.id}
           url={property.showContact ? publicUrl : publicUrlNoContact}
+          referralUrl={bannerReferralUrl}
           property={{
             title: property.title,
             type: typeLabel,

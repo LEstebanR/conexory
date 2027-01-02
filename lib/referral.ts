@@ -1,0 +1,35 @@
+export const REFERRAL_PROMPT_LOCATIONS = ["share_banner", "dashboard"] as const
+export type ReferralPromptLocation = (typeof REFERRAL_PROMPT_LOCATIONS)[number]
+
+export const REFERRAL_PROMPT_EVENTS = [
+  "referral_prompt_shown",
+  "referral_whatsapp_clicked",
+  "referral_link_copied",
+] as const
+export type ReferralPromptEvent = (typeof REFERRAL_PROMPT_EVENTS)[number]
+
+export function referralUrl(appUrl: string, agentSlug: string): string {
+  return `${appUrl}/register?ref=${encodeURIComponent(agentSlug)}`
+}
+
+export function referralWhatsappMessage(url: string): string {
+  return `Hola, te recomiendo Conexory: creo fichas de mis propiedades en menos de un minuto y las comparto por WhatsApp con un link y vista previa. Regístrate gratis con mi link:\n\n${url}`
+}
+
+export function referralWhatsappUrl(url: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(referralWhatsappMessage(url))}`
+}
+
+// Offered only once the agent has shared a property (they've seen the value),
+// until they close it. Without a slug there is no referral link to offer.
+export function shouldShowReferralPrompt({
+  firstPropertyShared,
+  referralPromptDismissed,
+  agentSlug,
+}: {
+  firstPropertyShared: boolean
+  referralPromptDismissed: boolean
+  agentSlug: string | null | undefined
+}): boolean {
+  return firstPropertyShared && !referralPromptDismissed && !!agentSlug
+}
