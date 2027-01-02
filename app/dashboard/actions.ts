@@ -6,6 +6,8 @@ import { getSession } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { setOnboardingFlag } from "@/lib/onboarding-server"
 import { reportError } from "@/lib/report-error"
+import { trackEvent } from "@/lib/analytics"
+import { REFERRAL_PROMPT_EVENTS, REFERRAL_PROMPT_LOCATIONS } from "@/lib/referral"
 
 export async function getIsPremium(): Promise<boolean> {
   const session = await getSession()
@@ -34,6 +36,34 @@ export async function dismissWhatsappStep(): Promise<void> {
   if (!session) return
   await setOnboardingFlag(session.user.id, "whatsappDismissed")
   revalidatePath("/dashboard", "layout")
+}
+
+// Resolves ok only once the dismissal is stored, so the card never looks closed
+// while the flag is still false (and would come back on the next load).
+export async function dismissReferralPrompt(): Promise<{ ok: boolean }> {
+  const session = await getSession()
+  if (!session) return { ok: false }
+  try {
+    await setOnboardingFlag(session.user.id, "referralPromptDismissed")
+  } catch (err) {
+    await reportError("Referral prompt dismissal could not be saved", err, { userId: session.user.id })
+    return { ok: false }
+  }
+  revalidatePath("/dashboard", "layout")
+  return { ok: true }
+}
+
+const referralPromptEventSchema = z.object({
+  event: z.enum(REFERRAL_PROMPT_EVENTS),
+  location: z.enum(REFERRAL_PROMPT_LOCATIONS),
+})
+
+export async function trackReferralPromptEvent(event: string, location: string): Promise<void> {
+  const session = await getSession()
+  if (!session) return
+  const parsed = referralPromptEventSchema.safeParse({ event, location })
+  if (!parsed.success) return
+  await trackEvent(session.user.id, parsed.data.event, { location: parsed.data.location })
 }
 
 const feedbackSchema = z.object({

@@ -13,6 +13,8 @@ import { isOnboardingComplete, parseOnboarding, type OnboardingProgress } from "
 import { PROPERTY_TYPE_LABELS } from "@/lib/property-types"
 import { readMetrics } from "@/lib/property-metrics"
 import PortfolioPanel from "./portfolio-panel"
+import ReferralPrompt from "./referral-prompt"
+import { referralUrl, shouldShowReferralPrompt } from "@/lib/referral"
 import { getAppUrl } from "@/lib/urls"
 import { daysAgo, formatColombiaDate, colombiaHour } from "@/lib/dates"
 import { formatCOPCompact } from "@/lib/format"
@@ -102,6 +104,11 @@ export default async function DashboardPage({
     whatsappDismissed: onboarding.whatsappDismissed,
   }
   const onboardingComplete = isOnboardingComplete(onboardingProgress)
+  const showReferralPrompt = shouldShowReferralPrompt({
+    firstPropertyShared: onboarding.firstPropertyShared,
+    referralPromptDismissed: onboarding.referralPromptDismissed,
+    agentSlug: agentProfile?.agentSlug,
+  })
   const firstPropertyId = hasProperty
     ? properties.reduce((earliest: P, p: P) => (p.createdAt < earliest.createdAt ? p : earliest)).id
     : null
@@ -289,6 +296,14 @@ export default async function DashboardPage({
             name={session.user.name}
           />
         </div>
+      )}
+
+      {showReferralPrompt && agentProfile?.agentSlug && (
+        <ReferralPrompt
+          url={referralUrl(getAppUrl(), agentProfile.agentSlug)}
+          location="dashboard"
+          className="mb-6"
+        />
       )}
 
       {/* Pro upsell — always visible for free users */}
