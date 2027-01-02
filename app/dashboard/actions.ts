@@ -38,11 +38,19 @@ export async function dismissWhatsappStep(): Promise<void> {
   revalidatePath("/dashboard", "layout")
 }
 
-export async function dismissReferralPrompt(): Promise<void> {
+// Resolves ok only once the dismissal is stored, so the card never looks closed
+// while the flag is still false (and would come back on the next load).
+export async function dismissReferralPrompt(): Promise<{ ok: boolean }> {
   const session = await getSession()
-  if (!session) return
-  await setOnboardingFlag(session.user.id, "referralPromptDismissed")
+  if (!session) return { ok: false }
+  try {
+    await setOnboardingFlag(session.user.id, "referralPromptDismissed")
+  } catch (err) {
+    await reportError("Referral prompt dismissal could not be saved", err, { userId: session.user.id })
+    return { ok: false }
+  }
   revalidatePath("/dashboard", "layout")
+  return { ok: true }
 }
 
 const referralPromptEventSchema = z.object({

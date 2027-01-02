@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { Check, Copy, Users, X } from "lucide-react"
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon"
 import { cn } from "@/lib/utils"
-import { referralWhatsappUrl, type ReferralPromptLocation } from "@/lib/referral"
+import { confirmDismissal, referralWhatsappUrl, type ReferralPromptLocation } from "@/lib/referral"
 import { dismissReferralPrompt, trackReferralPromptEvent } from "./actions"
 
 export default function ReferralPrompt({
@@ -20,6 +20,8 @@ export default function ReferralPrompt({
 }) {
   const [hidden, setHidden] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [closing, setClosing] = useState(false)
+  const [closeFailed, setCloseFailed] = useState(false)
   const shownTracked = useRef(false)
 
   useEffect(() => {
@@ -28,9 +30,16 @@ export default function ReferralPrompt({
     trackReferralPromptEvent("referral_prompt_shown", location).catch(() => {})
   }, [location])
 
-  function close() {
+  async function close() {
+    setClosing(true)
+    setCloseFailed(false)
+    const dismissed = await confirmDismissal(dismissReferralPrompt)
+    setClosing(false)
+    if (!dismissed) {
+      setCloseFailed(true)
+      return
+    }
     setHidden(true)
-    dismissReferralPrompt().catch(() => {})
     onClose?.()
   }
 
@@ -56,8 +65,9 @@ export default function ReferralPrompt({
       <button
         type="button"
         onClick={close}
+        disabled={closing}
         aria-label="Cerrar"
-        className="absolute top-3 right-3 p-1.5 rounded-full text-body hover:bg-canvas-soft hover:text-ink transition-colors"
+        className="absolute top-3 right-3 p-1.5 rounded-full text-body hover:bg-canvas-soft hover:text-ink transition-colors disabled:opacity-60"
       >
         <X className="w-4 h-4" />
       </button>
@@ -88,6 +98,11 @@ export default function ReferralPrompt({
           {copied ? "Link copiado" : "Copiar link"}
         </button>
       </div>
+      {closeFailed && (
+        <p role="alert" className="text-sm text-danger-600 mt-3">
+          No pudimos cerrar la tarjeta. Revisa tu conexión e inténtalo de nuevo.
+        </p>
+      )}
     </div>
   )
 }

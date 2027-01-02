@@ -163,15 +163,25 @@ describe("dismissWhatsappStep", () => {
 })
 
 describe("dismissReferralPrompt", () => {
-  test("does nothing when unauthenticated", async () => {
+  test("reports failure without writing when the session expired", async () => {
     mockGetSession.mockImplementation(() => Promise.resolve(null))
-    await dismissReferralPrompt()
+    expect(await dismissReferralPrompt()).toEqual({ ok: false })
     expect(mockSetOnboardingFlag).not.toHaveBeenCalled()
   })
 
-  test("persists the dismissal for the session user", async () => {
-    await dismissReferralPrompt()
+  test("persists the dismissal for the session user and confirms it", async () => {
+    expect(await dismissReferralPrompt()).toEqual({ ok: true })
     expect(mockSetOnboardingFlag).toHaveBeenCalledWith("u1", "referralPromptDismissed")
+  })
+
+  test("confirms when the flag was already set by an earlier close", async () => {
+    mockSetOnboardingFlag.mockImplementationOnce(() => Promise.resolve(false))
+    expect(await dismissReferralPrompt()).toEqual({ ok: true })
+  })
+
+  test("reports failure when the write is rejected", async () => {
+    mockSetOnboardingFlag.mockImplementationOnce(() => Promise.reject(new Error("db down")))
+    expect(await dismissReferralPrompt()).toEqual({ ok: false })
   })
 })
 

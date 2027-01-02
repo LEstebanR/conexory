@@ -1,5 +1,12 @@
 import { describe, test, expect } from "bun:test"
-import { referralUrl, referralWhatsappMessage, referralWhatsappUrl, shouldShowReferralPrompt } from "./referral"
+import { parseOnboarding } from "./onboarding"
+import {
+  confirmDismissal,
+  referralUrl,
+  referralWhatsappMessage,
+  referralWhatsappUrl,
+  shouldShowReferralPrompt,
+} from "./referral"
 
 describe("referralUrl", () => {
   test("points to the register page with the agent slug as ref", () => {
@@ -44,8 +51,32 @@ describe("shouldShowReferralPrompt", () => {
     expect(shouldShowReferralPrompt({ ...eligible, referralPromptDismissed: true })).toBe(false)
   })
 
+  test("stays hidden on reload once the stored onboarding has the dismissal", () => {
+    const stored = parseOnboarding({ firstPropertyShared: true, referralPromptDismissed: true })
+    expect(shouldShowReferralPrompt({ ...stored, agentSlug: "ana-gomez" })).toBe(false)
+  })
+
+  test("still shows on reload when the dismissal never got stored", () => {
+    const stored = parseOnboarding({ firstPropertyShared: true })
+    expect(shouldShowReferralPrompt({ ...stored, agentSlug: "ana-gomez" })).toBe(true)
+  })
+
   test("hides without a slug to build the link", () => {
     expect(shouldShowReferralPrompt({ ...eligible, agentSlug: null })).toBe(false)
     expect(shouldShowReferralPrompt({ ...eligible, agentSlug: "" })).toBe(false)
+  })
+})
+
+describe("confirmDismissal", () => {
+  test("confirms only when the server stored the dismissal", async () => {
+    expect(await confirmDismissal(() => Promise.resolve({ ok: true }))).toBe(true)
+  })
+
+  test("keeps the card open when the server could not store it", async () => {
+    expect(await confirmDismissal(() => Promise.resolve({ ok: false }))).toBe(false)
+  })
+
+  test("keeps the card open when the call is rejected", async () => {
+    expect(await confirmDismissal(() => Promise.reject(new Error("network")))).toBe(false)
   })
 })

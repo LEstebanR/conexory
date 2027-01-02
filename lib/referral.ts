@@ -33,3 +33,13 @@ export function shouldShowReferralPrompt({
 }): boolean {
   return firstPropertyShared && !referralPromptDismissed && !!agentSlug
 }
+
+// The card hides only after the server confirms; a rejected call or an expired
+// session keeps it open so the agent can retry.
+export async function confirmDismissal(dismiss: () => Promise<{ ok: boolean }>): Promise<boolean> {
+  try {
+    return (await dismiss()).ok
+  } catch {
+    return false
+  }
+}
