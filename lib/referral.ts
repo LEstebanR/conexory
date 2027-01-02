@@ -20,18 +20,24 @@ export function referralWhatsappUrl(url: string): string {
   return `https://wa.me/?text=${encodeURIComponent(referralWhatsappMessage(url))}`
 }
 
-// Offered only once the agent has shared a property (they've seen the value),
-// until they close it. Without a slug there is no referral link to offer.
-export function shouldShowReferralPrompt({
-  firstPropertyShared,
-  referralPromptDismissed,
-  agentSlug,
-}: {
-  firstPropertyShared: boolean
+type ReferralPromptState = {
   referralPromptDismissed: boolean
   agentSlug: string | null | undefined
-}): boolean {
-  return firstPropertyShared && !referralPromptDismissed && !!agentSlug
+}
+
+// Right after a share, which is at least the agent's first one. Without a slug
+// there is no referral link to offer.
+export function shouldOfferReferralOnShare({ referralPromptDismissed, agentSlug }: ReferralPromptState): boolean {
+  return !referralPromptDismissed && !!agentSlug
+}
+
+// Offered only once the agent has shared a property (they've seen the value),
+// until they close it.
+export function shouldShowReferralPrompt({
+  firstPropertyShared,
+  ...state
+}: ReferralPromptState & { firstPropertyShared: boolean }): boolean {
+  return firstPropertyShared && shouldOfferReferralOnShare(state)
 }
 
 // The card hides only after the server confirms; a rejected call or an expired

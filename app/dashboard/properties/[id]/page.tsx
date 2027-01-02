@@ -17,7 +17,7 @@ import ShareReadyBanner from "./share-ready-banner"
 import MissingPhoneNotice from "./missing-phone-notice"
 import { hasWhatsappContact } from "@/lib/phone"
 import { parseOnboarding } from "@/lib/onboarding"
-import { referralUrl } from "@/lib/referral"
+import { referralUrl, shouldOfferReferralOnShare } from "@/lib/referral"
 import PropertyCarousel from "@/components/property-carousel"
 import PropertyVideo from "@/components/property-video"
 import PropertyActions from "./property-actions"
@@ -73,10 +73,12 @@ export default async function PropertyDetailPage({
   const totalSocial = socialTotal(metrics)
   const totalContact = contactTotal(metrics)
 
-  // The banner offers the referral card right after this share, which is at
-  // least the agent's first one, so only the dismissal and the slug matter here.
   const bannerReferralUrl =
-    agent?.agentSlug && !parseOnboarding(agent.onboarding).referralPromptDismissed
+    agent?.agentSlug &&
+    shouldOfferReferralOnShare({
+      referralPromptDismissed: parseOnboarding(agent.onboarding).referralPromptDismissed,
+      agentSlug: agent.agentSlug,
+    })
       ? referralUrl(getAppUrl(), agent.agentSlug)
       : undefined
 

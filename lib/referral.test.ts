@@ -5,6 +5,7 @@ import {
   referralUrl,
   referralWhatsappMessage,
   referralWhatsappUrl,
+  shouldOfferReferralOnShare,
   shouldShowReferralPrompt,
 } from "./referral"
 
@@ -64,6 +65,20 @@ describe("shouldShowReferralPrompt", () => {
   test("hides without a slug to build the link", () => {
     expect(shouldShowReferralPrompt({ ...eligible, agentSlug: null })).toBe(false)
     expect(shouldShowReferralPrompt({ ...eligible, agentSlug: "" })).toBe(false)
+  })
+})
+
+describe("shouldOfferReferralOnShare", () => {
+  test("offers the card right after a share while it hasn't been closed", () => {
+    expect(shouldOfferReferralOnShare({ referralPromptDismissed: false, agentSlug: "ana-gomez" })).toBe(true)
+  })
+
+  test("doesn't offer it once the agent closed it", () => {
+    expect(shouldOfferReferralOnShare({ referralPromptDismissed: true, agentSlug: "ana-gomez" })).toBe(false)
+  })
+
+  test("doesn't offer it without a slug", () => {
+    expect(shouldOfferReferralOnShare({ referralPromptDismissed: false, agentSlug: null })).toBe(false)
   })
 })
 

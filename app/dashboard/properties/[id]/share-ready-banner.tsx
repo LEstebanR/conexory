@@ -36,8 +36,12 @@ export default function ShareReadyBanner({
     // time (not render) so the server-rendered href stays hydration-safe.
     if (window.matchMedia("(pointer: fine)").matches) e.currentTarget.href = waUrl(stripEmojis(body))
     incrementShares(propertyId).catch(() => {})
-    if (referralUrl) setShared(true)
-    else dismiss()
+    if (referralUrl) {
+      // Drop ?nueva=1 without re-rendering the page, so a reload after coming
+      // back from WhatsApp doesn't offer (and count) the same share again.
+      window.history.replaceState(null, "", pathname)
+      setShared(true)
+    } else dismiss()
   }
 
   if (shared && referralUrl) {
